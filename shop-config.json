@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:21:45.126Z",
+  "updatedAt": "2026-11-30T14:42:37.774Z",
   "categories": [
     "似顏繪",
     "客製化商品",
@@ -145,7 +145,7 @@
               "outOfStock": false
             },
             {
-              "name": "其他（可打在備註）",
+              "name": "咩有喜歡的(打在結帳備註)",
               "priceMode": "none",
               "priceValue": null,
               "outOfStock": false
