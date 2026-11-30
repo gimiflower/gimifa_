@@ -252,6 +252,8 @@
                         </button>
                     </div>
 
+                    <p class="text-xs text-taupe">可拖曳左側 <span class="font-semibold text-espresso">⋮⋮</span> 或使用右側 <span class="font-semibold text-espresso">↑ / ↓</span> 手動調整分類順序</p>
+
                     <div id="admin-category-list" class="divide-y divide-sand border border-sand rounded-xl overflow-hidden bg-oat/50">
                         <!-- 分類列表由 JS 動態生成 -->
                     </div>
@@ -1225,6 +1227,7 @@
 
         let selectedCategoryFilter = 'ALL';
         let adminCategoryFilter = 'ALL';
+        let draggedCategoryIndex = null;
 
         function saveCategories() {
             localStorage.setItem('my_shop_categories', JSON.stringify(categories));
@@ -1315,6 +1318,8 @@
         function renderAdminCategories() {
             const listEl = document.getElementById('admin-category-list');
             if (!listEl) return;
+            // 重畫後舊的列已不存在，拖曳狀態一併清除
+            draggedCategoryIndex = null;
 
             if (categories.length === 0) {
                 listEl.innerHTML = `<div class="p-4 text-xs text-taupe text-center">尚未新增分類標題，可在上方輸入後新增。</div>`;
@@ -1324,8 +1329,14 @@
             listEl.innerHTML = categories.map((cat, idx) => {
                 const count = products.filter(p => (p.category || '未分類') === cat).length;
                 return `
-                    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white">
+                    <div draggable="true"
+                        ondragstart="handleCategoryDragStart(event, ${idx})"
+                        ondragover="handleCategoryDragOver(event, ${idx})"
+                        ondrop="handleCategoryDrop(event, ${idx})"
+                        ondragend="handleCategoryDragEnd()"
+                        class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white hover:bg-oat/70 transition">
                         <div class="flex items-center gap-2.5">
+                            <span title="按住拖曳調整分類順序" class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-lg text-taupe hover:text-espresso hover:bg-cream cursor-grab active:cursor-grabbing select-none font-bold tracking-tighter">⋮⋮</span>
                             <span class="font-medium text-sm text-espresso">${escapeHtml(cat)}</span>
                             <span class="text-[11px] text-taupe bg-cream border border-sand px-2 py-0.5 rounded-full">${count} 件商品</span>
                         </div>
@@ -1369,6 +1380,72 @@
             renderCategorySelects();
             renderAdminCategories();
             renderStore();
+        }
+
+        // 分類拖曳排序（做法與下方商品列表的拖曳相同）
+        function clearCategoryDragIndicators() {
+            document.querySelectorAll('#admin-category-list > div').forEach(row => {
+                row.classList.remove('drag-over-top', 'drag-over-bottom', 'opacity-50');
+            });
+        }
+
+        function handleCategoryDragStart(e, index) {
+            draggedCategoryIndex = index;
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                // 不放 text/plain：避免拖到商品列表被當成商品編號，或拖到輸入框被塞入文字
+                e.dataTransfer.setData('application/x-shop-category', String(index));
+            }
+            const row = e.currentTarget;
+            setTimeout(() => row.classList.add('opacity-50'), 0);
+        }
+
+        function handleCategoryDragOver(e, targetIndex) {
+            // 不是在拖分類（例如拖商品）就不理會
+            if (draggedCategoryIndex === null) return;
+            e.preventDefault();
+            if (e.dataTransfer) {
+                e.dataTransfer.dropEffect = 'move';
+            }
+            const row = e.currentTarget;
+            const rect = row.getBoundingClientRect();
+            const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
+
+            document.querySelectorAll('#admin-category-list > div').forEach(r => {
+                r.classList.remove('drag-over-top', 'drag-over-bottom');
+            });
+            if (draggedCategoryIndex === targetIndex) return;
+            row.classList.add(isTopHalf ? 'drag-over-top' : 'drag-over-bottom');
+        }
+
+        function handleCategoryDrop(e, targetIndex) {
+            if (draggedCategoryIndex === null) return;
+            e.preventDefault();
+            const fromIdx = draggedCategoryIndex;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const insertBeforeTarget = (e.clientY - rect.top) < rect.height / 2;
+
+            clearCategoryDragIndicators();
+            draggedCategoryIndex = null;
+
+            let insertIdx = insertBeforeTarget ? targetIndex : targetIndex + 1;
+            if (fromIdx < insertIdx) insertIdx -= 1;
+            // 位置沒變就不存檔，避免多一次同步
+            if (fromIdx === targetIndex || fromIdx === insertIdx) return;
+
+            const [movedCat] = categories.splice(fromIdx, 1);
+            categories.splice(insertIdx, 0, movedCat);
+
+            saveCategories();
+            renderCategorySelects();
+            renderAdminCategories();
+            renderAdmin();
+            renderStore();
+        }
+
+        function handleCategoryDragEnd() {
+            draggedCategoryIndex = null;
+            clearCategoryDragIndicators();
         }
 
         function renameCategory(index) {
