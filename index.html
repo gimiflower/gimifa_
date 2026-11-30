@@ -1920,6 +1920,40 @@
             return null;
         }
 
+        // 快速版圖片：fast/160（縮圖）、fast/1200（商品卡）、fast/1800（大圖），由原圖預先縮成 WebP。
+        // 不在清單內的新圖會直接用原圖；快速版讀取失敗也會自動退回原圖。
+        // 同檔名換圖時，要重做快速版並更新 FAST_IMAGE_VERSION。
+        const FAST_IMAGE_PREFIX = 'https://raw.githubusercontent.com/gimiflower/gimifa_/main/image/';
+        const FAST_IMAGE_VERSION = '20261130';
+        const FAST_IMAGES = new Set(['1.png', '10.png', '11.png', '12.png', '13.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png', '8.png', '9.png', 'DSC00367.JPG', 'DSC00379.JPG', 'DSC09675.JPG', 'DSC09704.JPG', 'DSC09708.JPG', 'DSC09739.JPG', 'IMG_0742.JPG', 'IMG_0939.JPG', 'IMG_7425.PNG', 'IMG_7426.PNG', 'IMG_7427.PNG', 'IMG_7428.PNG', 'IMG_7429.PNG', 'IMG_7519.PNG', 'IMG_7520.PNG', 'IMG_7521.PNG', 'IMG_7908.jpeg', 'IMG_7909.jpeg', 'IMG_7910.jpeg', 'IMG_7916.JPG', 'IMG_8768.PNG', 'IMG_8773.png', 'IMG_8774.png', 'IMG_8775.png', 'IMG_9545.JPG', 'IMG_9546.JPG', 'IMG_9547.JPG', 'IMG_9548.JPG']);
+
+        function getFastImageUrl(url, size) {
+            const raw = String(url || '');
+            if (!raw.startsWith(FAST_IMAGE_PREFIX)) return raw;
+            let name = '';
+            try {
+                name = decodeURIComponent(raw.slice(FAST_IMAGE_PREFIX.length));
+            } catch (err) {
+                return raw;
+            }
+            if (!FAST_IMAGES.has(name)) return raw;
+            return `./fast/${size}/${encodeURIComponent(name)}.webp?v=${FAST_IMAGE_VERSION}`;
+        }
+
+        function setLightboxImage(imgEl, url) {
+            if (!imgEl) return;
+            imgEl.dataset.full = url || '';
+            imgEl.src = getFastImageUrl(url, 1800);
+        }
+
+        document.addEventListener('error', (e) => {
+            const el = e.target;
+            if (!el || el.tagName !== 'IMG' || !el.dataset.full) return;
+            const full = el.dataset.full;
+            delete el.dataset.full;
+            if (el.getAttribute('src') !== full) el.src = full;
+        }, true);
+
         function getProductImageUrl(entry) {
             if (!entry) return '';
             if (typeof entry === 'string') return entry;
@@ -3109,9 +3143,9 @@
             const nextImg = document.querySelector('#lightbox-slot-next img');
             const track = document.getElementById('lightbox-track');
 
-            if (currImg) currImg.src = images[index] || '';
-            if (prevImg) prevImg.src = images[prevIdx] || '';
-            if (nextImg) nextImg.src = images[nextIdx] || '';
+            setLightboxImage(currImg, images[index]);
+            setLightboxImage(prevImg, images[prevIdx]);
+            setLightboxImage(nextImg, images[nextIdx]);
 
             if (track) {
                 track.style.transition = 'none';
@@ -3146,7 +3180,7 @@
                     class="w-14 h-14 rounded-lg overflow-hidden border shrink-0 transition cursor-pointer ${
                         idx === index ? 'border-espresso ring-2 ring-espresso' : 'border-sand opacity-65 hover:opacity-100'
                     }">
-                    <img src="${escapeHtml(u)}" alt="相簿縮圖 ${idx + 1}" class="w-full h-full object-cover">
+                    <img src="${escapeHtml(getFastImageUrl(u, 160))}" data-full="${escapeHtml(u)}" alt="相簿縮圖 ${idx + 1}" class="w-full h-full object-cover">
                 </button>
             `).join('');
         }
@@ -4035,7 +4069,7 @@
                                 class="w-11 h-11 rounded-lg overflow-hidden border shrink-0 transition cursor-pointer ${
                                     i === activeImgIdx ? 'border-espresso ring-1 ring-espresso' : 'border-sand opacity-70 hover:opacity-100'
                                 }">
-                                <img src="${escapeHtml(u)}" alt="縮圖 ${i + 1}" class="w-full h-full object-cover">
+                                <img loading="lazy" src="${escapeHtml(getFastImageUrl(u, 160))}" data-full="${escapeHtml(u)}" alt="縮圖 ${i + 1}" class="w-full h-full object-cover">
                             </button>
                         `).join('')}
                     </div>
@@ -4091,7 +4125,7 @@
                     <article class="bg-white border border-sand rounded-2xl overflow-hidden flex flex-col justify-between hover:border-taupe transition">
                         <div>
                             <div onclick="openLightbox(${p.id}, ${activeImgIdx})" title="點擊查看全螢幕大圖與商品簡介" class="relative aspect-[4/3] bg-cream overflow-hidden cursor-zoom-in group">
-                                <img src="${escapeHtml(imgs[activeImgIdx])}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300">
+                                <img loading="lazy" src="${escapeHtml(getFastImageUrl(imgs[activeImgIdx], 1200))}" data-full="${escapeHtml(imgs[activeImgIdx])}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300">
                                 ${imgs.length > 1 ? `
                                     <span class="absolute bottom-2 right-2 bg-espresso/75 text-white text-[11px] px-2 py-0.5 rounded-full">
                                         ${activeImgIdx + 1} / ${imgs.length}
