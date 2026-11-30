@@ -3,7 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>選物小舖｜購物車與商品管理系統</title>
+    <title>現炸雞米花 要稍等</title>
+    <meta name="description" content="似顏繪 | 客製化商品 | 年節春聯">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="現炸雞米花 要稍等">
+    <meta property="og:description" content="似顏繪 | 客製化商品 | 年節春聯">
+    <meta property="og:url" content="https://gimiflower.github.io/gimifa_/">
+    <meta property="og:image" content="https://gimiflower.github.io/gimifa_/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" sizes="180x180" href="./favicon.png">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3Epath{fill:%234A3B32}@media(prefers-color-scheme:dark){path{fill:%23E8DCCB}}%3C/style%3E%3Cpath d='M8 27C7 19 8 11 10.5 5.5c.9-2 3-2.3 4.6-.9L26 14c4-.8 8-.8 12 0L48.9 4.6C50.5 3.2 52.6 3.5 53.5 5.5 56 11 57 19 56 27 60 32 62 38 62 44 62 51 58 56 51 56H13C6 56 2 51 2 44 2 38 4 32 8 27z'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="./favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -78,7 +90,7 @@
     <!-- 頂部導覽列 -->
     <header class="bg-white/95 backdrop-blur border-b border-sand sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
-            <div onclick="handleBrandSecretTap()" title="選物小舖" class="flex items-center space-x-3 cursor-pointer select-none">
+            <div onclick="handleBrandSecretTap()" title="現炸雞米花 要稍等" class="flex items-center space-x-3 cursor-pointer select-none">
                 <img id="site-brand-logo" src="" alt="商店商標" style="height: 40px;" class="hidden w-auto max-w-[260px] object-contain shrink-0 transition-[height] duration-150">
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                     <span id="site-brand-title" class="text-xl sm:text-2xl font-semibold tracking-widest text-espresso">ATELIER GOODS</span>
@@ -331,7 +343,7 @@
                                     </div>
                                     <input type="text" id="app-font-zh-url" oninput="handleFontUrlInput('zh')" placeholder="或貼上中文字型檔網址 / Google Fonts 連結..." class="w-full bg-oat border border-sand rounded-lg px-3 py-2 text-xs text-espresso focus:outline-none focus:border-mocha">
                                     <div id="app-font-zh-preview" class="text-xs text-espresso bg-oat/70 border border-sand/80 rounded-lg px-3 py-2">
-                                        字型預覽：選物小舖 · 質感生活與客製選物 1234
+                                        字型預覽：雞米花小舖 · 質感生活與客製選物 1234
                                     </div>
                                 </div>
 
