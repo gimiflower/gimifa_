@@ -1,0 +1,56 @@
+# 上傳圖片到 image/ 後，自動產生快速圖（fast/）
+name: 更新快速圖
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'image/**'
+      - '.github/scripts/**'
+      - '.github/workflows/fast-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write # 把快速圖存回儲存庫
+  pages: write # 通知網站更新
+
+concurrency:
+  group: fast-images
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: 安裝圖片工具
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --only-binary :all: --require-hashes -r .github/scripts/requirements.txt
+      - name: 產生快速圖
+        run: '"$RUNNER_TEMP/venv/bin/python" .github/scripts/fast_images.py'
+      - name: 存回儲存庫
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A fast
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m '自動更新快速圖'
+          pushed=0
+          for i in 1 2 3 4 5; do
+            if git push -q origin HEAD:main; then pushed=1; break; fi
+            # 期間後台剛好有存檔：接在最新版後面再試
+            git fetch -q origin main && git rebase -q origin/main
+            sleep 3
+          done
+          [ "$pushed" = 1 ]
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+      - name: 有圖片處理失敗
+        if: env.FAST_FAILED == '1'
+        run: exit 1

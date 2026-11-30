@@ -1994,10 +1994,34 @@
 
         // 快速版圖片：fast/160（縮圖）、fast/1200（商品卡）、fast/1800（大圖），由原圖預先縮成 WebP。
         // 不在清單內的新圖會直接用原圖；快速版讀取失敗也會自動退回原圖。
-        // 同檔名換圖時，要重做快速版並更新 FAST_IMAGE_VERSION。
+        // 清單 fast/manifest.json 由 GitHub 自動更新（.github/workflows/fast-images.yml），不用手動修改。
         const FAST_IMAGE_PREFIX = 'https://raw.githubusercontent.com/gimiflower/gimifa_/main/image/';
-        const FAST_IMAGE_VERSION = '20261130';
-        const FAST_IMAGES = new Set(['1.png', '10.png', '11.png', '12.png', '13.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png', '8.png', '9.png', 'DSC00367.JPG', 'DSC00379.JPG', 'DSC09675.JPG', 'DSC09704.JPG', 'DSC09708.JPG', 'DSC09739.JPG', 'IMG_0742.JPG', 'IMG_0939.JPG', 'IMG_7425.PNG', 'IMG_7426.PNG', 'IMG_7427.PNG', 'IMG_7428.PNG', 'IMG_7429.PNG', 'IMG_7519.PNG', 'IMG_7520.PNG', 'IMG_7521.PNG', 'IMG_7908.jpeg', 'IMG_7909.jpeg', 'IMG_7910.jpeg', 'IMG_7916.JPG', 'IMG_8768.PNG', 'IMG_8773.png', 'IMG_8774.png', 'IMG_8775.png', 'IMG_9545.JPG', 'IMG_9546.JPG', 'IMG_9547.JPG', 'IMG_9548.JPG']);
+        let fastImages = new Map();
+
+        function setFastImages(obj) {
+            if (obj && typeof obj === 'object' && !Array.isArray(obj)) fastImages = new Map(Object.entries(obj));
+        }
+
+        // 先用上次的清單，避免清單讀到之前就去抓原圖
+        try {
+            setFastImages(JSON.parse(localStorage.getItem('my_shop_fast_images')));
+        } catch (err) { /* 沒有舊清單就算了 */ }
+
+        // 最多等 3 秒；讀不到清單就用原圖，不影響商品顯示
+        async function loadFastImages() {
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 3000);
+                const res = await fetch('./fast/manifest.json', { cache: 'no-cache', signal: ctrl.signal });
+                const data = res.ok ? await res.json() : null;
+                clearTimeout(timer);
+                if (!data) return;
+                setFastImages(data);
+                localStorage.setItem('my_shop_fast_images', JSON.stringify(data));
+            } catch (err) {
+                console.warn('快速圖清單載入失敗，改用原圖:', err);
+            }
+        }
 
         function getFastImageUrl(url, size) {
             const raw = String(url || '');
@@ -2008,8 +2032,9 @@
             } catch (err) {
                 return raw;
             }
-            if (!FAST_IMAGES.has(name)) return raw;
-            return `./fast/${size}/${encodeURIComponent(name)}.webp?v=${FAST_IMAGE_VERSION}`;
+            const version = fastImages.get(name);
+            if (!version) return raw;
+            return `./fast/${size}/${encodeURIComponent(name)}.webp?v=${encodeURIComponent(version)}`;
         }
 
         function setLightboxImage(imgEl, url) {
@@ -2400,12 +2425,14 @@
                 return;
             }
             try {
+                const fastReady = loadFastImages();
                 const res = await fetch(`./shop-config.json?t=${Date.now()}`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (!data || (!Array.isArray(data.products) && !Array.isArray(data.categories) && !data.appearance)) {
                     throw new Error('設定檔格式不正確');
                 }
+                await fastReady;
                 applyImportedConfigObject(data, false);
                 hideShopLoading();
             } catch (err) {
