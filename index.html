@@ -19,6 +19,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            future: { hoverOnlyWhenSupported: true },
             theme: {
                 extend: {
                     colors: {
@@ -70,9 +71,19 @@
         .btn-added-anim {
             animation: btnAddedPop 0.45s ease-out;
         }
+        /* 觸控：取消點按灰框；商品區不做淡入淡出，避免閃爍 */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (hover: none) {
+            #store-product-list article,
+            #store-product-list button,
+            #store-product-list img {
+                transition: none !important;
+            }
+        }
     </style>
-</head>
-<body class="font-sans antialiased selection:bg-cream selection:text-espresso">
+</head><body class="font-sans antialiased selection:bg-cream selection:text-espresso">
     <!-- 載入中畫面：設定檔讀完才顯示商店，避免先閃出內建範例商品 -->
     <div id="shop-loading" style="position:fixed;inset:0;z-index:9999;background:#faf7f2;color:#5c4a3d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:sans-serif;">
         <p id="shop-loading-text" style="margin:0;font-size:16px;">商品載入中，請稍候…</p>
@@ -4013,6 +4024,48 @@
             renderStore();
         }
 
+        // 只更新有變動的地方，不整塊重畫，避免手機點選項時圖片與外框閃爍
+        function morphNode(oldEl, newEl) {
+            Array.from(oldEl.attributes).forEach(a => {
+                if (!newEl.hasAttribute(a.name)) oldEl.removeAttribute(a.name);
+            });
+            Array.from(newEl.attributes).forEach(a => {
+                if (oldEl.getAttribute(a.name) !== a.value) oldEl.setAttribute(a.name, a.value);
+            });
+            if (oldEl.tagName === 'INPUT') oldEl.value = newEl.getAttribute('value') || '';
+            morphChildren(oldEl, newEl);
+        }
+
+        function morphChildren(oldParent, newParent) {
+            const newNodes = Array.from(newParent.childNodes);
+            newNodes.forEach((newNode, i) => {
+                const oldNode = oldParent.childNodes[i];
+                if (!oldNode) {
+                    oldParent.appendChild(newNode);
+                    return;
+                }
+                const sameKind = oldNode.nodeType === newNode.nodeType && oldNode.nodeName === newNode.nodeName;
+                const sameKey = newNode.nodeType !== 1 || oldNode.nodeType !== 1
+                    || oldNode.getAttribute('data-key') === newNode.getAttribute('data-key');
+                if (!sameKind || !sameKey) {
+                    oldParent.replaceChild(newNode, oldNode);
+                } else if (newNode.nodeType === 1) {
+                    morphNode(oldNode, newNode);
+                } else if (oldNode.nodeValue !== newNode.nodeValue) {
+                    oldNode.nodeValue = newNode.nodeValue;
+                }
+            });
+            while (oldParent.childNodes.length > newNodes.length) {
+                oldParent.removeChild(oldParent.lastChild);
+            }
+        }
+
+        function morphInnerHtml(container, html) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = html;
+            morphChildren(container, tpl.content);
+        }
+
         function renderStore() {
             const container = document.getElementById('store-product-list');
             const activeCountEl = document.getElementById('active-count');
@@ -4035,7 +4088,7 @@
                 return;
             }
 
-            container.innerHTML = filteredProducts.map(p => {
+            morphInnerHtml(container, filteredProducts.map(p => {
                 const rawImgs = Array.isArray(p.images) && p.images.length > 0
                     ? p.images.map(getProductImageUrl).filter(Boolean)
                     : ['https://placehold.co/600x450/F2EDE6/7A6252?text=ATELIER+GOODS'];
@@ -4122,7 +4175,7 @@
                     : '';
 
                 return `
-                    <article class="bg-white border border-sand rounded-2xl overflow-hidden flex flex-col justify-between hover:border-taupe transition">
+                    <article data-key="p${p.id}" class="bg-white border border-sand rounded-2xl overflow-hidden flex flex-col justify-between hover:border-taupe transition">
                         <div>
                             <div onclick="openLightbox(${p.id}, ${activeImgIdx})" title="點擊查看全螢幕大圖與商品簡介" class="relative aspect-[4/3] bg-cream overflow-hidden cursor-zoom-in group">
                                 <img loading="lazy" src="${escapeHtml(getFastImageUrl(imgs[activeImgIdx], 1200))}" data-full="${escapeHtml(imgs[activeImgIdx])}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300">
@@ -4172,7 +4225,7 @@
                         </div>
                     </article>
                 `;
-            }).join('');
+            }).join(''));
         }
 
         function triggerAddToCartAnimation(productId) {
