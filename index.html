@@ -47,6 +47,44 @@
             75% { transform: scale(1.03); }
             100% { transform: scale(1); }
         }
+        /* 選寵物與畫風的視窗 */
+        #pet-modal:not(.hidden) { position: fixed; inset: 0; z-index: 60; background: rgba(74, 59, 50, .5); display: flex; align-items: flex-end; justify-content: center; }
+        #pet-modal > div { background: #fff; width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); color: #4A3B32; }
+        @media (min-width: 640px) { #pet-modal:not(.hidden) { align-items: center; } #pet-modal > div { border-radius: 20px; } }
+        .pet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 12px; color: #857262; }
+        .pet-head button { font-size: 18px; line-height: 1; padding: 4px 8px 8px; cursor: pointer; }
+        #pet-modal h3 { font-size: 19px; font-weight: 600; margin: 4px 0 14px; overflow-wrap: anywhere; }
+        .pet-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
+        .pet-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .pet-chip { border: 1px solid #E4DCD1; background: #FAF8F5; border-radius: 14px; padding: 11px 18px; font-size: 16px; color: #4A3B32; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+        .pet-chip small { display: block; font-size: 12px; color: #857262; margin-top: 2px; }
+        .pet-chip.is-on { background: #7A6252; border-color: #7A6252; color: #fff; }
+        .pet-chip.is-add { border-style: dashed; background: #fff; }
+        .pet-chip:disabled { opacity: .5; cursor: not-allowed; }
+        .pet-main { background: #4A3B32; color: #fff; border-radius: 14px; padding: 12px 20px; font-size: 15px; cursor: pointer; flex-shrink: 0; margin-top: 14px; width: 100%; }
+        .pet-main:disabled { opacity: .4; cursor: not-allowed; }
+        .pet-list .pet-main { margin-top: 0; }
+        .pet-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .pet-row .pet-main { width: auto; margin-top: 0; padding: 10px 18px; }
+        .pet-input { flex: 1; width: 100%; min-width: 0; border: 1px solid #E4DCD1; background: #FAF8F5; border-radius: 12px; padding: 10px 14px; font-size: 16px; color: #4A3B32; }
+        .pet-label { display: block; font-size: 13px; margin: 16px 0 6px; }
+        .pet-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #857262; margin-top: 14px; }
+        .pet-hint { font-size: 13px; line-height: 1.6; color: #857262; margin: 0 0 12px; }
+        .pet-link { font-size: 12px; color: #857262; text-decoration: underline; text-underline-offset: 3px; padding: 6px 6px 0 0; cursor: pointer; }
+        #pet-modal .pet-link { font-size: 13px; padding: 14px 10px 0 0; }
+        .pet-row .pet-link { padding: 0 !important; flex-shrink: 0; }
+        .pet-group { background: #F2EDE6; border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #4A3B32; overflow-wrap: anywhere; }
+        .pet-old { color: #B4501E; }
+        .pet-drag { cursor: grab; touch-action: none; padding: 8px; color: #9C8A7B; user-select: none; }
+        .pet-style-row.is-drag { opacity: .5; }
+        .pet-style-row.is-drop { box-shadow: inset 0 0 0 2px #7A6252; }
+        .pet-art-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .pet-art-row > span { flex: 1 1 70px; }
+        .pet-form-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #4A3B32; }
+        .pet-form-line select { max-width: 100%; }
+        .pet-rule { border: 1px solid #E4DCD1; background: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .pet-rule-pos { background: #FAF8F5; border-radius: 10px; padding: 10px; }
+        .pet-rule-parts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin-top: 8px; color: #4A3B32; }
         .cart-pulse-anim {
             animation: cartPulse 0.65s ease-out;
         }
@@ -477,6 +515,28 @@
                 </div>
             </section>
 
+            <!-- 畫風設定 -->
+            <section id="section-petstyle" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
+                <p class="text-xs uppercase tracking-widest text-taupe mb-1">ART STYLES</p>
+                <h2 class="text-xl font-semibold text-espresso">畫風設定</h2>
+                <div class="mt-5 pt-5 border-t border-sand space-y-4">
+                    <p class="text-xs text-taupe leading-relaxed">把似顏繪商品分到畫風裡，客人買周邊時就能選。商品改名不影響這裡的設定。每個商品可放幾隻、印在哪裡，請到「商品」→「編輯」設定。</p>
+                    <div id="pet-style-list" class="divide-y divide-sand border border-sand rounded-xl overflow-hidden bg-oat/50"></div>
+                    <button type="button" onclick="addPetStyle()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">＋ 新增畫風</button>
+                    <p class="text-sm font-semibold text-espresso">部位名稱</p>
+                    <div id="pet-part-list" class="space-y-2"></div>
+                    <button type="button" onclick="addPetPart()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">＋ 新增部位</button>
+                    <p class="text-sm font-semibold text-espresso">客人看到的問法</p>
+                    <p class="text-xs text-taupe leading-relaxed">可以直接改字。{寵物}、{位置}、{畫風}、{隻數} 會自動換成實際內容，請保留括號；清空就用預設文字。</p>
+                    <div id="pet-text-list" class="space-y-3"></div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="resetPetTexts()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">問法改回預設</button>
+                        <button type="button" onclick="savePetSettings()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-mocha hover:bg-espresso text-white transition cursor-pointer shrink-0">儲存畫風與問法</button>
+                        <span id="pet-style-unsaved" class="hidden text-xs text-mocha font-medium">有修改，尚未儲存</span>
+                    </div>
+                </div>
+            </section>
+
             <!-- 店家 IG、購物須知與個資說明 -->
             <section id="section-storeinfo" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <p class="text-xs uppercase tracking-widest text-taupe mb-1">STORE INFO</p>
@@ -775,6 +835,11 @@
                             </div>
                         </div>
 
+                <div class="bg-oat/70 border border-sand rounded-xl p-3.5 space-y-3">
+                    <span class="text-xs tracking-wider text-espresso font-medium">寵物與畫風設定</span>
+                    <div id="add-pet-form" class="space-y-3"></div>
+                </div>
+
                         <!-- 商品多張照片管理（新增表單） -->
                         <div class="bg-oat/50 border border-sand rounded-2xl p-4 sm:p-5 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1025,6 +1090,11 @@
                     </div>
                 </div>
 
+                <div class="bg-oat/70 border border-sand rounded-xl p-3.5 space-y-3">
+                    <span class="text-xs tracking-wider text-espresso font-medium">寵物與畫風設定</span>
+                    <div id="edit-pet-form" class="space-y-3"></div>
+                </div>
+
                 <!-- 編輯多張照片 -->
                 <div class="bg-oat/50 border border-sand rounded-xl p-3.5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1180,6 +1250,11 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- 選寵物與畫風 -->
+    <div id="pet-modal" class="hidden" onclick="if (event.target === this) closePetSheet()">
+        <div role="dialog" aria-modal="true" aria-labelledby="pet-modal-title"><div id="pet-modal-body"></div></div>
     </div>
 
     <!-- 訂單送出後：引導私訊店家 -->
@@ -1348,6 +1423,7 @@
                         appearance: appearanceSettings,
                         shipping: shippingMethods,
                         minGroups,
+                        petSettings,
                         storeInfo,
                         webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                         products
@@ -1491,6 +1567,7 @@
             { key: 'add', label: '新增商品', sections: ['add-product'] },
             { key: 'category', label: '分類', sections: ['category'] },
             { key: 'rules', label: '運費・滿額', sections: ['shipping', 'mingroup'], unsaved: ['shipping-unsaved', 'min-group-unsaved'] },
+            { key: 'pets', label: '畫風', sections: ['petstyle'], unsaved: ['pet-style-unsaved'] },
             { key: 'store', label: '店家資訊', sections: ['storeinfo'], unsaved: ['store-info-unsaved'] },
             { key: 'look', label: '外觀', sections: ['appearance'] },
             { key: 'system', label: '同步・備份', sections: ['config-io', 'webhook'] }
@@ -1955,6 +2032,924 @@
             renderCart();
             syncConfigToGithub({ silent: true });
             alert('滿額出貨群組已儲存！');
+        }
+
+        // ===== 寵物、畫風與印製位置 =====
+        // 全部用編號對應，商品、畫風、部位改名都不會影響勾選
+        const PET_OTHER = 'other';
+        const defaultPetSettings = {
+            parts: [{ id: 'face', name: '正臉' }, { id: 'back', name: '後腦勺' }, { id: 'butt', name: '屁股' }],
+            styles: [
+                { id: 'cute', name: '可愛風', items: [{ productId: 1, part: 'face' }] },
+                { id: 'real', name: '寫實風', items: [{ productId: 1795947641731, part: 'face' }, { productId: 1795949168987, part: 'back' }, { productId: 1795949172743, part: 'butt' }] }
+            ]
+        };
+
+        // 選擇視窗的問法：後台可改，空白就用預設。{ } 裡的字會自動換成實際內容
+        const petTextFields = [
+            ['選寵物', [
+                ['one', '只能放 1 隻的商品', '這件給哪隻寵物？'],
+                ['many', '可以放多隻的商品', '這件要放哪幾隻？'],
+                ['manyHint', '可以放多隻的說明', '最多 {隻數} 隻，會做在同一件上。想各做一件，請分次加入購物車。'],
+                ['nameHint', '新增名字時的說明', '只要打一次，之後直接點。建議和照片資料夾用同樣的名字。']
+            ]],
+            ['選畫風和部位', [
+                ['style', '選畫風', '{寵物}要哪種畫風？'],
+                ['stylePos', '選畫風（各位置可不同畫風時）', '{寵物}的{位置}要哪種畫風？'],
+                ['same', '同畫風的說明', '{位置}會用同一種畫風。'],
+                ['part', '選部位', '{寵物}的{位置}要印哪一面？'],
+                ['other', '「其他畫風」按鈕', '其他畫風'],
+                ['otherHint', '「其他畫風」的小字', '以前畫過、上面沒有的'],
+                ['useOld', '想用舊圖的勾選', '想用以前畫的，不用這次訂的']
+            ]],
+            ['送單前確認', [
+                ['askOld', '這次沒訂那個畫風', '{寵物}的「{畫風}」以前畫過嗎？'],
+                ['askWhich', '這次訂了好幾張', '{寵物}的「{畫風}」要用哪一張？'],
+                ['askNote', '要用舊圖', '{寵物}的「{畫風}」是哪一張？'],
+                ['yesOld', '「畫過」按鈕', '有，用以前畫的'],
+                ['noOld', '「沒畫過」按鈕', '還沒畫過，先加購似顏繪'],
+                ['pickOld', '好幾張時，改用舊圖的按鈕', '用以前畫的'],
+                ['noteLabel', '舊圖說明欄的標題', '大概是哪一張？'],
+                ['noteExample', '舊圖說明欄的範例', '例：去年夏天、藍色背景那張'],
+                ['unsure', '「不確定」按鈕', '不確定是哪一張']
+            ]]
+        ];
+        const petTextDefaults = Object.fromEntries(petTextFields.flatMap(g => g[1]).map(([key, , text]) => [key, text]));
+
+        function petText(key, values = {}) {
+            const text = petSettings.texts[key] || petTextDefaults[key];
+            return text.replace(/\{(寵物|位置|畫風|隻數)\}/g, (all, name) => (values[name] === undefined ? all : String(values[name])));
+        }
+
+        function normalizePetTexts(raw) {
+            const texts = {};
+            Object.keys(petTextDefaults).forEach(key => {
+                const value = raw && typeof raw === 'object' && typeof raw[key] === 'string' ? raw[key].replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+                // 和預設一樣就不存
+                if (value && value !== petTextDefaults[key]) texts[key] = value;
+            });
+            return texts;
+        }
+
+        function clonePet(value) {
+            return JSON.parse(JSON.stringify(value));
+        }
+
+        function normalizePetSettings(raw) {
+            const src = raw && typeof raw === 'object' ? raw : defaultPetSettings;
+            const clean = (list, max) => {
+                const ids = new Set();
+                const names = new Set();
+                return (Array.isArray(list) ? list : []).map(x => {
+                    const name = String((x && x.name) || '').trim().slice(0, 20);
+                    if (!name || names.has(name) || ids.size >= max) return null;
+                    let id = String(x.id || '');
+                    if (!/^[a-z0-9]{1,20}$/.test(id) || ids.has(id) || id === PET_OTHER) id = newShippingId(ids);
+                    ids.add(id);
+                    names.add(name);
+                    return { id, name, items: x.items };
+                }).filter(Boolean);
+            };
+            let parts = clean(src.parts, 20).map(p => ({ id: p.id, name: p.name }));
+            if (parts.length === 0) parts = clonePet(defaultPetSettings.parts);
+            const taken = new Set();
+            const styles = clean(src.styles, 20).map(st => ({
+                id: st.id,
+                name: st.name,
+                items: (Array.isArray(st.items) ? st.items : []).filter(it => {
+                    if (!it || typeof it.productId !== 'number' || taken.has(it.productId) || !parts.some(p => p.id === it.part)) return false;
+                    taken.add(it.productId);
+                    return true;
+                }).map(it => ({ productId: it.productId, part: it.part }))
+            }));
+            return { parts, styles, texts: normalizePetTexts(src.texts) };
+        }
+
+        function defaultPetRule(id) {
+            const rule = { max: 1, extra: 0, art: false, rules: [] };
+            if (id === 1795951773512 || id === 1795953764673) rule.art = true;
+            if (id === 1795952162799) return { max: 3, extra: 0, art: true, rules: [{ value: '雙面不同圖(正臉+後腦勺)', same: true, positions: [{ name: '正面', parts: ['face'] }, { name: '背面', parts: ['back'] }] }] };
+            if (id === 1795952376466) return { max: 3, extra: 0, art: true, rules: [{ value: '雙面印刷', same: true, positions: [{ name: '正面', parts: ['face'] }, { name: '背面', parts: ['back', 'butt'] }] }] };
+            return rule;
+        }
+
+        function normalizePetRule(raw, id) {
+            if (!raw || typeof raw !== 'object') return defaultPetRule(id);
+            const int = (v, max, fallback) => {
+                const n = Math.round(Number(v));
+                return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : fallback;
+            };
+            const used = new Set();
+            return {
+                max: int(raw.max, 5, 1),
+                extra: int(raw.extra, 10000, 0),
+                art: raw.art === true,
+                rules: (Array.isArray(raw.rules) ? raw.rules : []).map(r => {
+                    const value = String((r && r.value) || '').trim();
+                    if (!value || used.has(value) || used.size >= 10) return null;
+                    const positions = (Array.isArray(r.positions) ? r.positions : []).slice(0, 4).map(p => ({
+                        name: String((p && p.name) || '').trim().slice(0, 20),
+                        parts: (p && Array.isArray(p.parts) ? p.parts : []).map(String).filter(x => /^[a-z0-9]{1,20}$/.test(x))
+                    }));
+                    if (positions.length === 0) return null;
+                    used.add(value);
+                    return { value, same: r.same !== false, positions };
+                }).filter(Boolean)
+            };
+        }
+
+        function getPetRule(product) {
+            if (!product) return { max: 0, extra: 0, art: false, rules: [] };
+            return product.pet || defaultPetRule(product.id);
+        }
+
+        function loadPetJson(key, fallback) {
+            try {
+                return JSON.parse(localStorage.getItem(key)) || fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        let petSettings = normalizePetSettings(loadPetJson('my_shop_pet_settings', null));
+        let petNames = loadPetJson('my_shop_pet_names', []);
+        petNames = Array.isArray(petNames) ? petNames.filter(n => typeof n === 'string' && n).slice(0, 20) : [];
+        // 「用哪一張圖」的回答：購物車有變動（同畫風的張數不同）就會重問
+        let petArt = loadPetJson('my_shop_pet_art', {});
+        if (typeof petArt !== 'object' || Array.isArray(petArt)) petArt = {};
+
+        function savePetLocal() {
+            localStorage.setItem('my_shop_pet_names', JSON.stringify(petNames));
+            localStorage.setItem('my_shop_pet_art', JSON.stringify(petArt));
+        }
+
+        function petStyleName(id) {
+            if (id === PET_OTHER) return petText('other');
+            const st = petSettings.styles.find(x => x.id === id);
+            return st ? st.name : '';
+        }
+
+        function petPartName(id) {
+            const p = petSettings.parts.find(x => x.id === id);
+            return p ? p.name : '';
+        }
+
+        // 這個商品畫出來的圖屬於哪個畫風、哪個部位
+        function findPetArtOf(productId) {
+            for (const st of petSettings.styles) {
+                const it = st.items.find(x => x.productId === productId);
+                if (it) return { s: st.id, p: it.part };
+            }
+            return null;
+        }
+
+        function getPetLayout(product, specPairs) {
+            const rule = getPetRule(product).rules.find(r => (specPairs || []).some(sp => sp.value === r.value));
+            return rule || { same: true, positions: [{ name: '', parts: [] }] };
+        }
+
+        function petAllowedParts(styleId, pos) {
+            const st = petSettings.styles.find(x => x.id === styleId);
+            if (!st) return [];
+            const has = st.items.filter(it => products.some(p => p.id === it.productId)).map(it => it.part);
+            return petSettings.parts.map(p => p.id).filter(id => has.includes(id) && (pos.parts.length === 0 || pos.parts.includes(id)));
+        }
+
+        function petsKey(item) {
+            return JSON.stringify((item && item.pets) || []);
+        }
+
+        // 購物車資料可能是舊的或被改過，只留安全的格式
+        function cleanItemPets(product, pets) {
+            if (getPetRule(product).max === 0 || !Array.isArray(pets)) return [];
+            return pets.filter(x => x && typeof x.name === 'string' && x.name).slice(0, 5).map(x => ({
+                name: x.name.slice(0, 20),
+                picks: (Array.isArray(x.picks) ? x.picks : []).slice(0, 4).map(k => ({ s: String((k && k.s) || ''), p: String((k && k.p) || ''), old: Boolean(k && k.old) }))
+            }));
+        }
+
+        function petExtraPrice(product, pets) {
+            const rule = getPetRule(product);
+            return rule.extra * Math.max(0, Math.min((pets || []).length, rule.max) - 1);
+        }
+
+        function itemNeedsPets(item) {
+            const product = products.find(p => p.id === item.productId);
+            const rule = getPetRule(product);
+            if (rule.max === 0) return false;
+            const pets = item.pets || [];
+            if (pets.length < 1 || pets.length > rule.max) return true;
+            if (!rule.art) return false;
+            const layout = getPetLayout(product, item.specPairs);
+            return pets.some(pet => pet.picks.length !== layout.positions.length || pet.picks.some((k, i) =>
+                k.s !== PET_OTHER && !petAllowedParts(k.s, layout.positions[i]).includes(k.p)
+            ) || (layout.same && new Set(pet.picks.map(k => k.s)).size > 1));
+        }
+
+        function petArtKey(name, pick) {
+            return JSON.stringify([name, pick.s, pick.p, pick.old ? 1 : 0]);
+        }
+
+        function paintKey(item) {
+            return JSON.stringify([item.productId, (item.specPairs || []).map(s => s.value)]);
+        }
+
+        // 購物車裡，這隻寵物這個畫風、部位的似顏繪（同規格只算一張）
+        function getPetPaintings(name, pick) {
+            const found = pick.s === PET_OTHER ? [] : cart.filter(item => {
+                const art = findPetArtOf(item.productId);
+                return art && art.s === pick.s && art.p === pick.p && (item.pets || []).some(x => x.name === name);
+            });
+            return found.filter((item, i) => found.findIndex(o => paintKey(o) === paintKey(item)) === i);
+        }
+
+        // 判斷要用這次新畫的、還是以前畫的；不能確定就要問客人
+        function resolvePetPick(name, pick) {
+            const options = getPetPaintings(name, pick);
+            const answer = petArt[petArtKey(name, pick)];
+            const fresh = answer && answer.n === options.length;
+            if (fresh && typeof answer.old === 'string') return { state: 'old', note: answer.old };
+            if (pick.s === PET_OTHER || pick.old) return { state: 'ask', options: [] };
+            if (options.length === 1) return { state: 'new', spec: '' };
+            const chosen = fresh && options.find(o => paintKey(o) === answer.key);
+            if (chosen) return { state: 'new', spec: chosen.spec };
+            return { state: 'ask', options };
+        }
+
+        function getPetQuestions() {
+            const seen = new Set();
+            const list = [];
+            cart.forEach(item => {
+                if (!getPetRule(products.find(p => p.id === item.productId)).art) return;
+                (item.pets || []).forEach(pet => pet.picks.forEach(pick => {
+                    const key = petArtKey(pet.name, pick);
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    const res = resolvePetPick(pet.name, pick);
+                    if (res.state === 'ask') list.push({ name: pet.name, pick, options: res.options });
+                }));
+            });
+            return list;
+        }
+
+        function petPickText(pick) {
+            const style = petStyleName(pick.s);
+            const st = petSettings.styles.find(x => x.id === pick.s);
+            const many = st && new Set(st.items.map(i => i.part)).size > 1;
+            return style + (many && petPartName(pick.p) ? `・${petPartName(pick.p)}` : '');
+        }
+
+        // 一件商品的畫風說明，每行 { text, old }；old 代表要找以前的圖
+        function describeItemPets(item) {
+            const product = products.find(p => p.id === item.productId);
+            if (!getPetRule(product).art) return [];
+            const layout = getPetLayout(product, item.specPairs);
+            const pets = item.pets || [];
+            return pets.flatMap(pet => pet.picks.map((pick, i) => {
+                const res = resolvePetPick(pet.name, pick);
+                const pos = layout.positions[i] && layout.positions[i].name;
+                const extra = res.state === 'old' ? `（＊${res.note}）` : (res.spec ? `（${res.spec}）` : '');
+                return { text: `${pets.length > 1 ? pet.name + '　' : ''}${pos || '畫風'}：${petPickText(pick)}${extra}`, old: res.state === 'old' };
+            }));
+        }
+
+        // 購物車和明細都按寵物分組；沒有任何寵物時就維持一整組、不顯示標題
+        function getCartGroups() {
+            const groups = [];
+            cart.forEach((item, index) => {
+                const names = (item.pets || []).map(p => p.name);
+                const key = JSON.stringify([...names].sort());
+                let grp = groups.find(g => g.key === key);
+                if (!grp) {
+                    grp = { key, count: names.length, label: names.length > 1 ? `${names.join('＋')}（合做一件）` : (names[0] || ''), rows: [] };
+                    groups.push(grp);
+                }
+                grp.rows.push({ item, index });
+            });
+            const rank = g => (g.count === 1 ? 0 : g.count > 1 ? 1 : 2);
+            groups.sort((a, b) => rank(a) - rank(b));
+            if (groups.length > 1) groups.forEach(g => { if (g.count === 0) g.label = '其他'; });
+            let no = 0;
+            groups.forEach(g => g.rows.forEach(r => { r.no = ++no; }));
+            return groups;
+        }
+
+        // ----- 客人的選擇視窗：一次一題 -----
+        let petSheet = null;
+
+        function openPetSheet(productId, editIndex = null) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const item = editIndex === null ? null : cart[editIndex];
+            const specPairs = item ? item.specPairs : getChosenSpecsForProduct(product).map(s => ({ label: s.label, value: s.value }));
+            const state = ensureProductSelectionState(productId);
+            cart.forEach(c => (c.pets || []).forEach(p => { if (!petNames.includes(p.name)) petNames.push(p.name); }));
+            const before = item && item.pets ? clonePet(item.pets) : [];
+            petSheet = {
+                mode: 'item', productId, specPairs, editIndex,
+                itemKey: item ? paintKey(item) + petsKey(item) : '',
+                qty: item ? item.qty : Math.max(1, parseInt(state.buyQty, 10) || 1),
+                names: before.map(p => p.name).slice(0, getPetRule(product).max),
+                namesDone: false, picks: {}, before, old: false,
+                adding: petNames.length === 0, managing: false, history: []
+            };
+            showPetSheet();
+        }
+
+        function showPetSheet() {
+            document.getElementById('pet-modal').classList.remove('hidden');
+            renderPetSheet();
+        }
+
+        function closePetSheet() {
+            petSheet = null;
+            document.getElementById('pet-modal').classList.add('hidden');
+        }
+
+        function pushPetHistory() {
+            petSheet.history.push(JSON.stringify([petSheet.names, petSheet.namesDone, petSheet.picks]));
+        }
+
+        function backPetSheet() {
+            if (!petSheet || petSheet.history.length === 0) return;
+            [petSheet.names, petSheet.namesDone, petSheet.picks] = JSON.parse(petSheet.history.pop());
+            petSheet.old = false;
+            renderPetSheet();
+        }
+
+        // 找出下一個還沒回答的問題；只有一個答案的不問
+        function nextPetStep() {
+            const product = products.find(p => p.id === petSheet.productId);
+            if (!petSheet.namesDone) return { type: 'names' };
+            if (!getPetRule(product).art) return null;
+            const layout = getPetLayout(product, petSheet.specPairs);
+            for (const name of petSheet.names) {
+                const picks = petSheet.picks[name] || [];
+                for (let i = 0; i < layout.positions.length; i++) {
+                    if (!picks[i]) return { type: 'style', name, i, layout };
+                    if (picks[i].s !== PET_OTHER && !picks[i].p) return { type: 'part', name, i, layout };
+                }
+            }
+            return null;
+        }
+
+        function advancePetSheet() {
+            if (nextPetStep()) renderPetSheet();
+            else finishPetSheet();
+        }
+
+        function togglePetName(idx) {
+            const max = getPetRule(products.find(p => p.id === petSheet.productId)).max;
+            const name = petNames[idx];
+            if (max === 1) {
+                pushPetHistory();
+                petSheet.names = [name];
+                petSheet.namesDone = true;
+                advancePetSheet();
+                return;
+            }
+            if (petSheet.names.includes(name)) petSheet.names = petSheet.names.filter(n => n !== name);
+            else if (petSheet.names.length >= max) {
+                alert(`一件最多放 ${max} 隻。`);
+                return;
+            } else petSheet.names.push(name);
+            renderPetSheet();
+        }
+
+        function confirmPetNames() {
+            const max = getPetRule(products.find(p => p.id === petSheet.productId)).max;
+            if (petSheet.names.length === 0 || petSheet.names.length > max) {
+                alert(`請選擇 1 到 ${max} 隻。`);
+                return;
+            }
+            pushPetHistory();
+            petSheet.namesDone = true;
+            advancePetSheet();
+        }
+
+        function showAddPet() {
+            petSheet.adding = true;
+            renderPetSheet();
+            document.getElementById('pet-new-name').focus();
+        }
+
+        function cleanPetName(value) {
+            return String(value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+        }
+
+        function addPetName() {
+            const name = cleanPetName(document.getElementById('pet-new-name').value);
+            if (!name) {
+                alert('請輸入寵物名字。');
+                return;
+            }
+            if (!petNames.includes(name)) {
+                if (petNames.length >= 20) {
+                    alert('名字最多 20 個，請先到「改名／刪除」整理。');
+                    return;
+                }
+                petNames.push(name);
+                savePetLocal();
+            }
+            petSheet.adding = false;
+            if (petSheet.names.includes(name)) renderPetSheet();
+            else togglePetName(petNames.indexOf(name));
+            if (petSheet && !petSheet.namesDone) renderPetSheet();
+        }
+
+        function togglePetManage() {
+            petSheet.managing = !petSheet.managing;
+            renderPetSheet();
+        }
+
+        function forgetPetAnswers(name) {
+            Object.keys(petArt).forEach(key => {
+                try {
+                    if (JSON.parse(key)[0] === name) delete petArt[key];
+                } catch (err) {
+                    delete petArt[key];
+                }
+            });
+        }
+
+        function renamePet(idx, value) {
+            const from = petNames[idx];
+            const to = cleanPetName(value);
+            if (to === from) return;
+            if (!to || petNames.includes(to)) {
+                alert(to ? '已經有這個名字了。' : '名字不能空白。');
+                renderPetSheet();
+                return;
+            }
+            petNames[idx] = to;
+            petSheet.names = petSheet.names.map(n => (n === from ? to : n));
+            petSheet.before.forEach(p => { if (p.name === from) p.name = to; });
+            const editing = petSheet.editIndex === null ? null : cart[petSheet.editIndex];
+            cart.forEach(item => (item.pets || []).forEach(p => { if (p.name === from) p.name = to; }));
+            if (editing) petSheet.itemKey = paintKey(editing) + petsKey(editing);
+            forgetPetAnswers(from);
+            savePetLocal();
+            saveData();
+            renderCart();
+            renderPetSheet();
+        }
+
+        function removePet(idx) {
+            const name = petNames[idx];
+            if (cart.some(item => (item.pets || []).some(p => p.name === name))) {
+                alert(`購物車裡還有「${name}」的商品，請先移除或修改那些商品。`);
+                return;
+            }
+            petNames.splice(idx, 1);
+            petSheet.names = petSheet.names.filter(n => n !== name);
+            if (petNames.length === 0) {
+                petSheet.managing = false;
+                petSheet.adding = true;
+            }
+            savePetLocal();
+            renderPetSheet();
+        }
+
+        function setPetPick(step, i, s, p) {
+            const picks = petSheet.picks[step.name] || (petSheet.picks[step.name] = []);
+            picks[i] = { s, p, old: s === PET_OTHER ? false : petSheet.old };
+        }
+
+        function choosePetStyle(styleId) {
+            const step = nextPetStep();
+            if (!step || step.type !== 'style') return;
+            pushPetHistory();
+            const targets = step.layout.same ? step.layout.positions.map((_, i) => i) : [step.i];
+            targets.forEach(i => {
+                const allowed = petAllowedParts(styleId, step.layout.positions[i]);
+                setPetPick(step, i, styleId, allowed.length === 1 ? allowed[0] : '');
+            });
+            if (!nextPetStep() || nextPetStep().type !== 'part') petSheet.old = false;
+            advancePetSheet();
+        }
+
+        function choosePetPart(partId) {
+            const step = nextPetStep();
+            if (!step || step.type !== 'part') return;
+            pushPetHistory();
+            petSheet.picks[step.name][step.i].p = partId;
+            petSheet.old = false;
+            advancePetSheet();
+        }
+
+        function finishPetSheet() {
+            const sheet = petSheet;
+            const product = products.find(p => p.id === sheet.productId);
+            const art = getPetRule(product).art;
+            const pets = sheet.names.map(name => ({ name, picks: art ? sheet.picks[name] : [] }));
+            closePetSheet();
+            if (sheet.editIndex !== null) {
+                const old = cart[sheet.editIndex];
+                if (!old || paintKey(old) + petsKey(old) !== sheet.itemKey) return;
+                pets.forEach(p => forgetPetAnswers(p.name));
+                old.pets = pets;
+                syncCartWithProducts();
+                savePetLocal();
+                saveData();
+                renderCart();
+                return;
+            }
+            putInCart(product, pets, sheet.qty, sheet.specPairs);
+        }
+
+        function renderPetSheet() {
+            const el = document.getElementById('pet-modal-body');
+            if (!petSheet) return;
+            const isItem = petSheet.mode === 'item';
+            const product = isItem ? products.find(p => p.id === petSheet.productId) : null;
+            const step = isItem ? nextPetStep() : null;
+            let title = '';
+            let body = '';
+            let eyebrow = isItem ? `${product.name}｜${formatSpecTextFromArray(petSheet.specPairs)}` : '送單前確認';
+            const chip = (text, click, on, disabled, hint) => `<button type="button" class="pet-chip${on ? ' is-on' : ''}" ${disabled ? 'disabled' : ''} onclick="${click}">${escapeHtml(text)}${hint ? `<small>${escapeHtml(hint)}</small>` : ''}</button>`;
+
+            if (!isItem) {
+                const q = getPetQuestions()[0];
+                if (!q) return;
+                const total = petSheet.done + getPetQuestions().length;
+                eyebrow = `送單前確認　${petSheet.done + 1} / ${total}`;
+                const forced = q.pick.old || q.pick.s === PET_OTHER;
+                title = petText(q.options.length > 0 ? 'askWhich' : (forced ? 'askNote' : 'askOld'), { 寵物: q.name, 畫風: petPickText(q.pick) });
+                const oldForm = `
+                    <label class="pet-label" for="pet-old-note">${escapeHtml(petText('noteLabel'))}</label>
+                    <input type="text" id="pet-old-note" class="pet-input" maxlength="40" placeholder="${escapeHtml(petText('noteExample'))}">
+                    <div class="pet-list"><button type="button" class="pet-main" onclick="answerPetOld(false)">確定</button>
+                    <button type="button" class="pet-chip" onclick="answerPetOld(true)">${escapeHtml(petText('unsure'))}</button></div>`;
+                body = forced || petSheet.showOld ? oldForm : `<div class="pet-list">${
+                    q.options.map((o, i) => chip(o.name, `answerPetNew(${i})`, false, false, `這次訂的：${o.spec}`)).join('')}
+                    ${chip(petText(q.options.length > 0 ? 'pickOld' : 'yesOld'), 'showPetOld()')}
+                    ${q.options.length === 0 ? chip(petText('noOld'), 'goBuyPetArt()') : ''}</div>`;
+            } else if (step.type === 'names') {
+                const rule = getPetRule(product);
+                title = petText(rule.max === 1 ? 'one' : 'many', { 隻數: rule.max });
+                const hint = rule.max > 1 ? `<p class="pet-hint">${escapeHtml(petText('manyHint', { 隻數: rule.max }))}${rule.extra > 0 ? `<br>每多 1 隻加 NT$ ${rule.extra.toLocaleString()}。` : ''}</p>` : '';
+                if (petSheet.managing) {
+                    body = petNames.map((n, i) => `<div class="pet-row"><input type="text" class="pet-input" maxlength="20" aria-label="寵物名字" value="${escapeHtml(n)}" onchange="renamePet(${i}, this.value)"><button type="button" class="pet-link" onclick="removePet(${i})">刪除</button></div>`).join('')
+                        + '<button type="button" class="pet-main" onclick="togglePetManage()">完成</button>';
+                } else {
+                    body = hint + `<div class="pet-wrap">${petNames.map((n, i) => chip(n, `togglePetName(${i})`, petSheet.names.includes(n))).join('')}
+                        ${petSheet.adding ? '' : '<button type="button" class="pet-chip is-add" onclick="showAddPet()">＋ 新增</button>'}</div>
+                        ${petSheet.adding ? `<label class="pet-label" for="pet-new-name">寵物名字</label><div class="pet-row"><input type="text" id="pet-new-name" class="pet-input" maxlength="20" placeholder="例：咪咪" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addPetName();}"><button type="button" class="pet-main" onclick="addPetName()">確定</button></div><p class="pet-hint">${escapeHtml(petText('nameHint'))}</p>` : ''}
+                        ${rule.max > 1 && petNames.length > 0 && !petSheet.adding ? `<button type="button" class="pet-main" ${petSheet.names.length === 0 ? 'disabled' : ''} onclick="confirmPetNames()">下一步</button>` : ''}
+                        ${petNames.length > 0 && !petSheet.adding ? '<button type="button" class="pet-link" onclick="togglePetManage()">改名／刪除名字</button>' : ''}`;
+                }
+            } else if (step.type === 'style') {
+                const pos = step.layout.positions[step.i];
+                title = petText(step.layout.same ? 'style' : 'stylePos', { 寵物: step.name, 位置: pos.name });
+                const need = step.layout.same ? step.layout.positions : [pos];
+                const prev = petSheet.before.find(p => p.name === step.name)
+                    || [...cart].reverse().flatMap(c => c.pets || []).find(p => p.name === step.name && p.picks.length > 0);
+                const last = prev && (prev.picks[step.i] || prev.picks[0]);
+                const multi = step.layout.same && need.length > 1;
+                body = `${multi ? `<p class="pet-hint">${escapeHtml(petText('same', { 位置: need.map(p => p.name).join('和') }))}</p>` : ''}<div class="pet-list">${petSettings.styles.map(st => {
+                    const lack = need.find(p => petAllowedParts(st.id, p).length === 0);
+                    const lackText = lack ? `還沒有${lack.parts.map(petPartName).filter(Boolean).join('／') || '對應'}的圖，這個規格不能選` : '';
+                    return chip(st.name, `choosePetStyle('${st.id}')`, false, Boolean(lack), lack ? lackText : (last && last.s === st.id ? '上次選這個' : ''));
+                }).join('')}${chip(petText('other'), `choosePetStyle('${PET_OTHER}')`, false, false, petText('otherHint'))}</div>
+                ${cart.some(c => findPetArtOf(c.productId) && (c.pets || []).some(p => p.name === step.name)) ? `<label class="pet-check"><input type="checkbox" ${petSheet.old ? 'checked' : ''} onchange="petSheet.old=this.checked"> ${escapeHtml(petText('useOld'))}</label>` : ''}`;
+            } else {
+                const pos = step.layout.positions[step.i];
+                const styleId = petSheet.picks[step.name][step.i].s;
+                title = petText('part', { 寵物: step.name, 位置: pos.name || petStyleName(styleId), 畫風: petStyleName(styleId) });
+                body = `<div class="pet-list">${petAllowedParts(styleId, pos).map(id => chip(petPartName(id), `choosePetPart('${id}')`)).join('')}</div>`;
+            }
+            const canBack = isItem ? petSheet.history.length > 0 : petSheet.showOld;
+            el.innerHTML = `
+                <div class="pet-head"><p>${escapeHtml(eyebrow)}</p><button type="button" aria-label="關閉" onclick="closePetSheet()">✕</button></div>
+                <h3 id="pet-modal-title" tabindex="-1">${escapeHtml(title)}</h3>
+                ${body}
+                ${canBack ? `<button type="button" class="pet-link" onclick="${isItem ? 'backPetSheet()' : 'petSheet.showOld=false;renderPetSheet()'}">← 上一步</button>` : ''}`;
+            el.parentElement.scrollTop = 0;
+        }
+
+        // ----- 預覽明細前，把不能確定用哪張圖的一次問完 -----
+        function askPetQuestions() {
+            if (getPetQuestions().length === 0) return false;
+            petSheet = { mode: 'ask', done: 0, showOld: false };
+            showPetSheet();
+            return true;
+        }
+
+        function showPetOld() {
+            petSheet.showOld = true;
+            renderPetSheet();
+            document.getElementById('pet-old-note').focus();
+        }
+
+        function savePetAnswer(q, answer) {
+            petArt[petArtKey(q.name, q.pick)] = answer;
+            savePetLocal();
+            petSheet.done++;
+            petSheet.showOld = false;
+            renderCart();
+            updateOrderPreview();
+            if (getPetQuestions().length > 0) {
+                renderPetSheet();
+                return;
+            }
+            closePetSheet();
+            previewOrderReceipt();
+        }
+
+        // 回答時記下目前同畫風有幾張，之後張數變了就重問
+        function countPetOptions(name, pick) {
+            return getPetPaintings(name, pick).length;
+        }
+
+        function answerPetNew(i) {
+            const q = getPetQuestions()[0];
+            if (q && q.options[i]) savePetAnswer(q, { key: paintKey(q.options[i]), n: q.options.length });
+        }
+
+        function answerPetOld(unsure) {
+            const q = getPetQuestions()[0];
+            if (!q) return;
+            const note = unsure ? '不確定哪一張' : cleanPetNote(document.getElementById('pet-old-note').value);
+            if (!note) {
+                alert(`請寫大概是哪一張，不記得可以按「${petText('unsure')}」。`);
+                return;
+            }
+            savePetAnswer(q, { old: note, n: q.pick.s === PET_OTHER ? 0 : countPetOptions(q.name, q.pick) });
+        }
+
+        function cleanPetNote(value) {
+            return String(value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        }
+
+        function goBuyPetArt() {
+            const q = getPetQuestions()[0];
+            const st = petSettings.styles.find(x => x.id === q.pick.s);
+            const names = (st ? st.items : []).filter(it => it.part === q.pick.p)
+                .map(it => products.find(p => p.id === it.productId && p.active)).filter(Boolean);
+            closePetSheet();
+            closeModal();
+            if (names.length > 0) {
+                handleCategoryFilterChange('ALL');
+                alert(`請加購「${names.map(p => p.name).join('」或「')}」，寵物選「${q.name}」，再回來送單。`);
+                const card = document.querySelector(`#store-product-list [data-key="p${names[0].id}"]`);
+                if (card) card.scrollIntoView({ block: 'center' });
+            } else {
+                alert('這個畫風目前沒有上架，請私訊店家，或在購物車按「修改」換一種畫風。');
+            }
+        }
+
+        // 有商品還沒選寵物或選項已失效時擋下，並直接打開那一件
+        function blockIfPetsMissing() {
+            const idx = cart.findIndex(itemNeedsPets);
+            if (idx < 0) return false;
+            closeModal();
+            alert(`「${cart[idx].name}」還沒選寵物，或選項已經變動，請重新選擇。`);
+            openPetSheet(cart[idx].productId, idx);
+            return true;
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && petSheet) closePetSheet();
+        });
+
+        // ----- 後台：畫風設定 -----
+        let petDraft = clonePet(petSettings);
+        let petDraftDirty = false;
+
+        function resetPetDraft() {
+            petDraft = clonePet(petSettings);
+            petDraftDirty = false;
+            renderPetDraft();
+            renderPetTexts();
+        }
+
+        function changePetDraft(redraw = true) {
+            petDraftDirty = true;
+            document.getElementById('pet-style-unsaved').classList.remove('hidden');
+            if (redraw) renderPetDraft();
+        }
+
+        function renderPetDraft() {
+            const el = document.getElementById('pet-style-list');
+            if (!el) return;
+            document.getElementById('pet-style-unsaved').classList.toggle('hidden', !petDraftDirty);
+            const btn = 'px-2.5 py-1 rounded-lg text-xs bg-oat hover:bg-cream text-espresso border border-sand transition cursor-pointer';
+            const input = 'bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha';
+            const usedIds = petDraft.styles.flatMap(s => s.items.map(i => i.productId));
+            el.innerHTML = petDraft.styles.map((st, si) => `
+                <div class="px-4 py-3 bg-white space-y-3 pet-style-row">
+                    <div class="flex items-center gap-2">
+                        <span class="pet-drag" title="拖移調整順序" onpointerdown="startPetDrag(event, ${si})">⋮⋮</span>
+                        <input type="text" aria-label="畫風名稱" maxlength="20" placeholder="畫風名稱" value="${escapeHtml(st.name)}" oninput="petDraft.styles[${si}].name=this.value;changePetDraft(false)" class="flex-1 min-w-0 ${input}">
+                    </div>
+                    ${st.items.map((it, ii) => {
+                        const p = products.find(x => x.id === it.productId);
+                        return `<div class="pet-art-row"><span class="text-sm text-espresso">${escapeHtml(p ? p.name : '（商品已刪除）')}${p && !p.active ? '（已下架）' : ''}</span>
+                            <select aria-label="部位" onchange="petDraft.styles[${si}].items[${ii}].part=this.value;changePetDraft(false)" class="${input}">${petDraft.parts.map(pt => `<option value="${pt.id}" ${pt.id === it.part ? 'selected' : ''}>${escapeHtml(pt.name || '未命名')}</option>`).join('')}</select>
+                            <button type="button" class="${btn}" onclick="petDraft.styles[${si}].items.splice(${ii},1);changePetDraft()">移除</button></div>`;
+                    }).join('') || '<p class="text-xs text-taupe">還沒加入似顏繪商品</p>'}
+                    <select aria-label="加入似顏繪商品" onchange="addPetArtItem(${si}, this.value)" class="w-full ${input}"><option value="">＋ 加入似顏繪商品…</option>${products.filter(p => !usedIds.includes(p.id)).map(p => `<option value="${Number(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select>
+                    <div class="flex items-center gap-2">
+                        <button type="button" class="${btn}" title="上移" ${si === 0 ? 'disabled' : ''} onclick="movePetStyle(${si}, ${si - 1})">↑</button>
+                        <button type="button" class="${btn}" title="下移" ${si === petDraft.styles.length - 1 ? 'disabled' : ''} onclick="movePetStyle(${si}, ${si + 1})">↓</button>
+                        <button type="button" class="${btn}" onclick="removePetStyle(${si})">刪除畫風</button>
+                    </div>
+                </div>`).join('') || '<div class="p-4 text-xs text-taupe text-center">還沒有畫風，周邊商品只能選「其他畫風」。</div>';
+            document.getElementById('pet-part-list').innerHTML = petDraft.parts.map((pt, i) => `
+                <div class="flex items-center gap-2"><input type="text" aria-label="部位名稱" maxlength="20" placeholder="部位名稱" value="${escapeHtml(pt.name)}" oninput="petDraft.parts[${i}].name=this.value;changePetDraft(false)" onchange="renderPetDraft()" class="flex-1 min-w-0 ${input}">
+                <button type="button" class="${btn}" onclick="removePetPart(${i})">刪除</button></div>`).join('');
+        }
+
+        function renderPetTexts() {
+            document.getElementById('pet-text-list').innerHTML = petTextFields.map(([title, rows]) => `
+                <div class="pet-rule"><p class="text-sm font-semibold text-espresso">${title}</p>${rows.map(([key, label, text]) => `
+                    <label class="text-xs text-taupe">${label}
+                        <textarea rows="2" maxlength="120" data-pet-text="${key}" oninput="petDraft.texts['${key}']=this.value;changePetDraft(false)" class="w-full bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha">${escapeHtml(petDraft.texts[key] || text)}</textarea></label>`).join('')}</div>`).join('');
+        }
+
+        function resetPetTexts() {
+            if (!confirm('確定要把所有問法改回預設文字嗎？（按儲存後才會生效）')) return;
+            petDraft.texts = {};
+            renderPetTexts();
+            changePetDraft(false);
+        }
+
+        function addPetStyle() {
+            if (petDraft.styles.length >= 20) return alert('畫風最多 20 種。');
+            petDraft.styles.push({ id: newShippingId(new Set(petDraft.styles.map(s => s.id))), name: '', items: [] });
+            changePetDraft();
+            document.querySelector('#pet-style-list > div:last-child input').focus();
+        }
+
+        function removePetStyle(i) {
+            if (!confirm(`確定要刪除畫風「${petDraft.styles[i].name.trim() || '未命名'}」嗎？商品不會被刪除。（按儲存後才會生效）`)) return;
+            petDraft.styles.splice(i, 1);
+            changePetDraft();
+        }
+
+        function movePetStyle(from, to) {
+            if (to < 0 || to >= petDraft.styles.length || from === to) return;
+            const [moved] = petDraft.styles.splice(from, 1);
+            petDraft.styles.splice(to, 0, moved);
+            changePetDraft();
+        }
+
+        function addPetArtItem(si, value) {
+            const productId = Number(value);
+            if (!value || !products.some(p => p.id === productId) || petDraft.styles.some(s => s.items.some(i => i.productId === productId))) return;
+            petDraft.styles[si].items.push({ productId, part: petDraft.parts[0].id });
+            changePetDraft();
+        }
+
+        function addPetPart() {
+            if (petDraft.parts.length >= 20) return alert('部位最多 20 種。');
+            petDraft.parts.push({ id: newShippingId(new Set(petDraft.parts.map(p => p.id))), name: '' });
+            changePetDraft();
+            document.querySelector('#pet-part-list > div:last-child input').focus();
+        }
+
+        function removePetPart(i) {
+            const part = petDraft.parts[i];
+            if (petDraft.parts.length === 1) return alert('至少要留一個部位。');
+            const used = petDraft.styles.some(s => s.items.some(it => it.part === part.id))
+                || products.some(p => getPetRule(p).rules.some(r => r.positions.some(x => x.parts.includes(part.id))));
+            if (used) return alert(`「${part.name.trim() || '未命名'}」還有商品在使用，請先改掉再刪除。`);
+            petDraft.parts.splice(i, 1);
+            changePetDraft();
+        }
+
+        function startPetDrag(e, from) {
+            if (e.button) return;
+            e.preventDefault();
+            const rows = [...document.querySelectorAll('#pet-style-list .pet-style-row')];
+            const target = y => {
+                const i = rows.findIndex(r => y < r.getBoundingClientRect().top + r.offsetHeight / 2);
+                const gap = i < 0 ? rows.length : i;
+                return gap > from ? gap - 1 : gap;
+            };
+            const clear = () => rows.forEach(r => r.classList.remove('is-drop', 'is-drag'));
+            const move = ev => {
+                if (ev.pointerId !== e.pointerId) return;
+                clear();
+                rows[from].classList.add('is-drag');
+                const to = target(ev.clientY);
+                if (to !== from) rows[to].classList.add('is-drop');
+            };
+            const end = ev => {
+                if (ev.pointerId !== e.pointerId) return;
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', end);
+                window.removeEventListener('pointercancel', end);
+                clear();
+                if (ev.type === 'pointerup') movePetStyle(from, target(ev.clientY));
+            };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', end);
+            window.addEventListener('pointercancel', end);
+        }
+
+        function savePetSettings() {
+            for (const [list, label] of [[petDraft.styles, '畫風'], [petDraft.parts, '部位']]) {
+                const names = new Set();
+                for (const x of list) {
+                    const name = x.name.trim();
+                    if (!name) return alert(`有${label}還沒填名稱。`);
+                    if (names.has(name) || (label === '畫風' && name === (petDraft.texts.other || petTextDefaults.other).trim())) return alert(`${label}「${name}」重複了，請改成不同的名稱。`);
+                    names.add(name);
+                }
+            }
+            const next = clonePet(petDraft);
+            next.styles.forEach(s => { s.items = s.items.filter(it => products.some(p => p.id === it.productId)); });
+            petSettings = normalizePetSettings(next);
+            localStorage.setItem('my_shop_pet_settings', JSON.stringify(petSettings));
+            resetPetDraft();
+            renderCart();
+            syncConfigToGithub({ silent: true });
+            alert('畫風與問法設定已儲存！');
+        }
+
+        // ----- 後台：每個商品的寵物設定（新增、編輯共用） -----
+        const petForms = { add: defaultPetRule(0), edit: defaultPetRule(0) };
+
+        function setPetForm(mode, rule) {
+            petForms[mode] = clonePet(rule);
+            renderPetForm(mode);
+        }
+
+        function getPetFormValues(mode) {
+            return specFormStates[mode].groups.flatMap(g => getGroupItems(g).map(it => it.name));
+        }
+
+        function renderPetForm(mode) {
+            const el = document.getElementById(`${mode}-pet-form`);
+            if (!el) return;
+            const f = petForms[mode];
+            const btn = 'px-2.5 py-1 rounded-lg text-xs bg-oat hover:bg-cream text-espresso border border-sand transition cursor-pointer';
+            const input = 'bg-white border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha';
+            const values = [...new Set(getPetFormValues(mode))];
+            const at = `petForms.${mode}`;
+            el.innerHTML = `
+                <label class="pet-form-line">一件可以放幾隻寵物？
+                    <select class="${input}" onchange="${at}.max=Number(this.value);renderPetForm('${mode}')">${['不用選寵物', '1 隻', '最多 2 隻', '最多 3 隻', '最多 4 隻', '最多 5 隻'].map((t, i) => `<option value="${i}" ${i === f.max ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+                ${f.max > 1 ? `<label class="pet-form-line">每多 1 隻加 NT$ <input type="number" min="0" max="10000" step="1" inputmode="numeric" class="${input}" style="width:110px" value="${escapeHtml(f.extra)}" oninput="${at}.extra=this.validity.badInput?'x':this.value"></label>` : ''}
+                ${f.max > 0 ? `<label class="pet-form-line"><span><input type="checkbox" class="accent-mocha" ${f.art ? 'checked' : ''} onchange="${at}.art=this.checked;renderPetForm('${mode}')"> 這是周邊商品，要問客人用哪種畫風</span></label>` : ''}
+                ${f.max > 0 && f.art ? `
+                    <p class="text-xs text-taupe">有正反面、刺繡等不同印製位置時，在下面設定；沒設定的規格只選一張圖。</p>
+                    ${f.rules.map((r, ri) => `
+                        <div class="pet-rule">
+                            <label class="pet-form-line">選到這個規格時
+                                <select class="${input}" onchange="${at}.rules[${ri}].value=this.value">${(values.includes(r.value) ? values : [r.value, ...values]).map(v => `<option value="${escapeHtml(v)}" ${v === r.value ? 'selected' : ''}>${escapeHtml(v || '請選擇')}${v && !values.includes(v) ? '（規格已不存在）' : ''}</option>`).join('')}</select></label>
+                            ${r.positions.map((p, pi) => `
+                                <div class="pet-rule-pos">
+                                    <div class="flex items-center gap-2"><input type="text" maxlength="20" aria-label="位置名稱" placeholder="位置名稱，例如：胸口刺繡" value="${escapeHtml(p.name)}" oninput="${at}.rules[${ri}].positions[${pi}].name=this.value" class="flex-1 min-w-0 ${input}">
+                                    ${r.positions.length > 1 ? `<button type="button" class="${btn}" onclick="${at}.rules[${ri}].positions.splice(${pi},1);renderPetForm('${mode}')">刪除</button>` : ''}</div>
+                                    <div class="pet-rule-parts">可選：${petSettings.parts.map(pt => `<label><input type="checkbox" class="accent-mocha" ${p.parts.includes(pt.id) ? 'checked' : ''} onchange="togglePetFormPart('${mode}',${ri},${pi},'${pt.id}',this.checked)"> ${escapeHtml(pt.name)}</label>`).join('')}</div>
+                                </div>`).join('')}
+                            <label class="pet-form-line"><span><input type="checkbox" class="accent-mocha" ${r.same ? 'checked' : ''} onchange="${at}.rules[${ri}].same=this.checked"> 各位置要同畫風</span></label>
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${r.positions.length < 4 ? `<button type="button" class="${btn}" onclick="${at}.rules[${ri}].positions.push({name:'',parts:[]});renderPetForm('${mode}')">＋ 新增位置</button>` : ''}
+                                <button type="button" class="${btn}" onclick="${at}.rules.splice(${ri},1);renderPetForm('${mode}')">刪除這組</button>
+                            </div>
+                        </div>`).join('')}
+                    ${f.rules.length < 10 ? `<button type="button" class="${btn}" onclick="${at}.rules.push({value:'',same:true,positions:[{name:'正面',parts:[]},{name:'背面',parts:[]}]});renderPetForm('${mode}')">＋ 新增印製位置設定</button>` : ''}` : ''}`;
+        }
+
+        function togglePetFormPart(mode, ri, pi, id, on) {
+            const pos = petForms[mode].rules[ri].positions[pi];
+            pos.parts = pos.parts.filter(x => x !== id);
+            if (on) pos.parts.push(id);
+        }
+
+        // 檢查後回傳設定；有問題就提醒並回傳 null
+        function collectPetForm(mode) {
+            const f = petForms[mode];
+            const extra = String(f.extra).trim() === '' ? 0 : Number(f.extra);
+            const values = getPetFormValues(mode);
+            let problem = '';
+            if (!Number.isInteger(extra) || extra < 0 || extra > 10000) problem = '寵物設定：「每多 1 隻加價」請填 0 到 10000 的整數。';
+            const rules = f.art && f.max > 0 ? f.rules.filter(r => r.value === '' || values.includes(r.value)) : f.rules;
+            if (f.art && f.max > 0) {
+                const used = new Set();
+                rules.forEach(r => {
+                    if (problem) return;
+                    if (!r.value) problem = '寵物設定：有一組印製位置還沒選規格。';
+                    else if (used.has(r.value)) problem = `寵物設定：規格「${r.value}」設定了兩次。`;
+                    else if (r.positions.length > 1 && r.positions.some(p => !p.name.trim())) problem = `寵物設定：「${r.value}」有位置還沒填名稱。`;
+                    else if (r.positions.some(p => !p.parts.some(id => petSettings.parts.some(x => x.id === id)))) problem = `寵物設定：「${r.value}」的每個位置至少要勾一個部位。`;
+                    used.add(r.value);
+                });
+            }
+            if (problem) {
+                alert(problem);
+                return null;
+            }
+            return normalizePetRule({ ...f, extra, rules }, 0);
+        }
+
+        // 規格改名時，印製位置的設定跟著改
+        function migratePetFormValue(mode, from, to) {
+            if (getPetFormValues(mode).includes(from)) return;
+            petForms[mode].rules.forEach(r => { if (r.value === from) r.value = to; });
         }
 
         // 店家資訊：IG、購物須知、個資說明。空白或含「【請填」的內容不會給客人看
@@ -3231,7 +4226,8 @@
                 specGroups,
                 variantPrices: normalizeVariantPricesMap(p.variantPrices),
                 variantOutOfStock: normalizeVariantOutOfStockMap(p.variantOutOfStock),
-                images: imgs
+                images: imgs,
+                pet: normalizePetRule(p.pet, p.id)
             };
         }
 
@@ -3286,6 +4282,11 @@
                 if (persistLocal) localStorage.setItem('my_shop_min_groups', JSON.stringify(minGroups));
             }
 
+            if (data.petSettings && typeof data.petSettings === 'object') {
+                petSettings = normalizePetSettings(data.petSettings);
+                if (persistLocal) localStorage.setItem('my_shop_pet_settings', JSON.stringify(petSettings));
+            }
+
             if (Array.isArray(data.shipping)) {
                 shippingMethods = normalizeShippingMethods(data.shipping);
                 if (persistLocal) localStorage.setItem('my_shop_shipping', JSON.stringify(shippingMethods));
@@ -3327,6 +4328,7 @@
             }
 
             resetMinGroupDraft();
+            resetPetDraft();
             applyAppearanceSettings();
             renderCategorySelects();
             renderAdminCategories();
@@ -3343,6 +4345,7 @@
                 appearance: appearanceSettings,
                 shipping: shippingMethods,
                 minGroups,
+                petSettings,
                 storeInfo,
                 webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                 products
@@ -3445,6 +4448,7 @@
         }
 
         function refreshPhotoSpecSelectors(mode) {
+            renderPetForm(mode);
             renderPhotoGallery(mode);
         }
 
@@ -3502,6 +4506,7 @@
                 if (v) nextOos[remapKey(k)] = true;
             });
             specState.variantOutOfStock = nextOos;
+            migratePetFormValue(mode, cleanOld, cleanNew);
         }
 
         function startRenameSpecTag(mode, gIdx, tIdx) {
@@ -4944,7 +5949,8 @@
                     resolvedSpecs = groups.map((grp, idx) => {
                         const items = getGroupItems(grp);
                         const safeItems = items.length > 0 ? items : [createOptionItem('單一規格')];
-                        const matchedPrev = prevPairs.find(sp => sp.label === grp.label) || prevPairs[idx];
+                        const matchedPrev = (prevPairs[idx] && prevPairs[idx].label === grp.label && prevPairs[idx])
+                            || prevPairs.find(sp => sp.label === grp.label) || prevPairs[idx];
                         const chosenItem = (matchedPrev && safeItems.find(it => it.name === matchedPrev.value))
                             || safeItems[0];
                         return {
@@ -4957,10 +5963,12 @@
 
                 const specLabel = formatSpecTextFromArray(resolvedSpecs);
                 const specKey = JSON.stringify(resolvedSpecs.map(s => [s.label, s.value]));
-                const unitPrice = getUnitPriceForProductAndSpecs(product, resolvedSpecs);
+                const pets = cleanItemPets(product, item.pets);
+                const petsJson = JSON.stringify(pets);
+                const unitPrice = getUnitPriceForProductAndSpecs(product, resolvedSpecs) + petExtraPrice(product, pets);
 
                 const mergedItem = updatedCart.find(
-                    c => c.productId === item.productId && JSON.stringify((c.specPairs || []).map(s => [s.label, s.value])) === specKey
+                    c => c.productId === item.productId && petsKey(c) === petsJson && JSON.stringify((c.specPairs || []).map(s => [s.label, s.value])) === specKey
                 );
 
                 if (mergedItem) {
@@ -4976,6 +5984,7 @@
                         price: unitPrice,
                         specPairs: resolvedSpecs.map(s => ({ label: s.label, value: s.value })),
                         spec: specLabel,
+                        pets,
                         qty: item.qty
                     });
                 }
@@ -5346,16 +6355,26 @@
                 return;
             }
 
+            // 要選寵物的商品先開選擇視窗，選完才放進購物車
+            if (getPetRule(product).max > 0) {
+                openPetSheet(productId);
+                return;
+            }
+
             const state = ensureProductSelectionState(productId);
             const addQty = Math.max(1, parseInt(state.buyQty, 10) || 1);
+            putInCart(product, [], addQty, specPairs);
+        }
 
+        function putInCart(product, pets, addQty, specPairs) {
+            const productId = product.id;
             const specLabel = formatSpecTextFromArray(specPairs);
             const cleanSpecPairs = specPairs.map(s => ({ label: s.label, value: s.value }));
             const specKey = JSON.stringify(cleanSpecPairs.map(s => [s.label, s.value]));
-            const unitPrice = getUnitPriceForProductAndSpecs(product, specPairs);
+            const unitPrice = getUnitPriceForProductAndSpecs(product, specPairs) + petExtraPrice(product, pets);
 
             const existingItem = cart.find(
-                item => item.productId === productId && JSON.stringify((item.specPairs || []).map(s => [s.label, s.value])) === specKey
+                item => item.productId === productId && petsKey(item) === JSON.stringify(pets) && JSON.stringify((item.specPairs || []).map(s => [s.label, s.value])) === specKey
             );
 
             if (existingItem) {
@@ -5368,6 +6387,7 @@
                     price: unitPrice,
                     specPairs: cleanSpecPairs,
                     spec: specLabel,
+                    pets,
                     qty: addQty
                 });
             }
@@ -5392,7 +6412,7 @@
             }
 
             let total = 0;
-            container.innerHTML = cart.map((item, index) => {
+            container.innerHTML = getCartGroups().map(grp => (grp.label ? `<div class="pet-group">${escapeHtml(grp.label)}</div>` : '') + grp.rows.map(({ item, index }) => {
                 const subtotal = item.price * item.qty;
                 total += subtotal;
                 return `
@@ -5400,6 +6420,9 @@
                         <div class="min-w-0">
                             <div class="font-medium text-sm text-espresso truncate">${escapeHtml(item.name)}</div>
                             <div class="text-xs text-taupe mt-0.5">規格：${escapeHtml(item.spec)}</div>
+                            ${describeItemPets(item).map(l => `<div class="text-xs mt-0.5 ${l.old ? 'pet-old' : 'text-taupe'}">${escapeHtml(l.text)}</div>`).join('')}
+                            ${itemNeedsPets(item) ? '<div class="text-xs mt-0.5 pet-old">還沒選寵物或選項已變動，請按修改</div>' : ''}
+                            ${getPetRule(products.find(p => p.id === item.productId)).max > 0 ? `<button type="button" class="pet-link" onclick="openPetSheet(${Number(item.productId)}, ${index})">修改寵物／畫風</button>` : ''}
                             <div class="text-xs text-mocha font-medium mt-1">
                                 NT$ ${item.price.toLocaleString()} × ${item.qty} = <span class="text-espresso font-semibold">NT$ ${subtotal.toLocaleString()}</span>
                             </div>
@@ -5411,7 +6434,7 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).join('')).join('');
 
             totalEl.textContent = total.toLocaleString();
             updateMobileFloatingButtons();
@@ -5515,6 +6538,8 @@
             if (cart.length === 0) return;
             if (confirm('確定要清空購物車明細嗎？')) {
                 cart = [];
+                petArt = {};
+                savePetLocal();
                 saveData();
                 renderCart();
             }
@@ -5539,11 +6564,12 @@
             const createdAt = new Date().toLocaleString('zh-TW');
 
             let subtotal = 0;
-            let itemsSummary = cart.map((item, idx) => {
+            let itemsSummary = getCartGroups().map(grp => grp.rows.map(({ item, no }, i) => {
                 const sub = item.price * item.qty;
                 subtotal += sub;
-                return `${idx + 1}. ${item.name} [${item.spec}] x ${item.qty} ($${sub.toLocaleString()})`;
-            }).join(' / ');
+                const petText = describeItemPets(item).map(l => l.text).join('；');
+                return `${i === 0 && grp.label ? `【${grp.label}】` : ''}${no}. ${item.name} [${item.spec}] x ${item.qty} ($${sub.toLocaleString()})${petText ? ` {${petText}}` : ''}`;
+            }).join(' / ')).join(' / ');
 
             const shippingFee = shippingMethod ? shippingMethod.fee : 0;
             const total = subtotal + shippingFee;
@@ -5553,7 +6579,8 @@
             // 試算表的商品明細最多 1500 字，太長時先縮短商品，確保公開意願和運費一定寫得進去
             const tailText = (consentText ? ` / 公開作品：${consentText}` : '')
                 + (shippingFee > 0 ? ` / 運費 ($${shippingFee.toLocaleString()})` : '');
-            if (tailText && itemsSummary.length + tailText.length > 1500) {
+            const summaryTooLong = itemsSummary.length + tailText.length > 1500;
+            if (tailText && summaryTooLong) {
                 itemsSummary = itemsSummary.slice(0, 1500 - tailText.length - 1) + '…';
             }
             itemsSummary += tailText;
@@ -5569,6 +6596,7 @@
                 shippingFee,
                 total,
                 itemsSummary,
+                summaryTooLong,
                 items: cart
             };
         }
@@ -5591,11 +6619,15 @@
                 text += `公開作品：${payload.consentText}\n`;
             }
             text += "--------------------------------\n";
-            cart.forEach((item, idx) => {
+            getCartGroups().forEach(grp => {
+                if (grp.label) text += `【${grp.label}】\n`;
+                grp.rows.forEach(({ item, no }) => {
                 const sub = item.price * item.qty;
-                text += `${idx + 1}. ${item.name}\n`;
+                text += `${no}. ${item.name}\n`;
                 text += `   規格：${item.spec}\n`;
+                describeItemPets(item).forEach(l => { text += `   ${l.text}\n`; });
                 text += `   小計：NT$ ${item.price.toLocaleString()} × ${item.qty} = NT$ ${sub.toLocaleString()}\n`;
+                });
             });
             text += "--------------------------------\n";
             if (payload.shippingFee > 0) {
@@ -5622,6 +6654,7 @@
             }
 
             if (blockIfBelowMinGroup()) return;
+            if (blockIfPetsMissing()) return;
 
             updateOrderPreview();
             document.getElementById('order-modal').classList.remove('hidden');
@@ -5741,9 +6774,9 @@
                 wrapCanvasLine(mCtx, line, contentWidth).forEach(w => wrappedInfo.push(w));
             });
 
-            const itemBlocks = cart.map((item, idx) => {
+            const itemBlocks = getCartGroups().flatMap(grp => grp.rows.map(({ item, no }, i) => {
                 const sub = item.price * item.qty;
-                const titleLine = `${idx + 1}. ${item.name}  × ${item.qty}`;
+                const titleLine = `${no}. ${item.name}  × ${item.qty}`;
                 const specLine = `規格：${item.spec}`;
                 const priceLine = `NT$ ${item.price.toLocaleString()} × ${item.qty} ＝ NT$ ${sub.toLocaleString()}`;
                 // 品名和右側價格同一行：用實際的粗體量寬度，留出價格的位置才不會疊字
@@ -5753,12 +6786,17 @@
                 const titleLines = wrapCanvasLine(mCtx, titleLine, titleWidth);
                 mCtx.font = `14px ${activeFontFamily}`;
                 const specLines = wrapCanvasLine(mCtx, specLine, contentWidth - 10);
+                const petLines = describeItemPets(item).flatMap(l => wrapCanvasLine(mCtx, l.text, contentWidth - 10).map(text => ({ text, old: l.old })));
+                mCtx.font = `bold 17px ${activeFontFamily}`;
+                const groupLines = i === 0 && grp.label ? wrapCanvasLine(mCtx, grp.label, contentWidth - 24) : [];
                 return {
+                    groupLines,
                     titleLines,
                     specLines,
+                    petLines,
                     priceLine
                 };
-            });
+            }));
 
             const feeLines = payload.shippingFee > 0
                 ? [['商品小計', payload.subtotal], ['運費', payload.shippingFee]]
@@ -5766,7 +6804,8 @@
 
             let itemsHeight = 0;
             itemBlocks.forEach(blk => {
-                itemsHeight += blk.titleLines.length * 24 + blk.specLines.length * 20 + 22;
+                itemsHeight += blk.titleLines.length * 24 + (blk.specLines.length + blk.petLines.length) * 20 + 22;
+                if (blk.groupLines.length > 0) itemsHeight += blk.groupLines.length * 24 + 42;
             });
 
             const totalHeight = 132 + wrappedInfo.length * lineHeight + 44 + Math.max(itemsHeight, 60) + 112 + feeLines.length * 28;
@@ -5825,7 +6864,17 @@
             ctx.stroke();
 
             y += 32;
-            itemBlocks.forEach(blk => {
+            itemBlocks.forEach((blk, blkIdx) => {
+                if (blk.groupLines.length > 0) {
+                    const boxHeight = blk.groupLines.length * 24 + 12;
+                    if (blkIdx > 0) y += 12;
+                    ctx.fillStyle = '#F2EDE6';
+                    ctx.fillRect(paddingX, y - 24, contentWidth, boxHeight);
+                    ctx.fillStyle = '#7A6252';
+                    ctx.font = `bold 17px ${activeFontFamily}`;
+                    blk.groupLines.forEach((line, i) => ctx.fillText(line, paddingX + 12, y + i * 24));
+                    y += boxHeight + 18;
+                }
                 ctx.fillStyle = '#4A3B32';
                 ctx.font = `bold 17px ${activeFontFamily}`;
                 blk.titleLines.forEach((tLine, i) => {
@@ -5844,6 +6893,11 @@
                 ctx.font = `14px ${activeFontFamily}`;
                 blk.specLines.forEach(sLine => {
                     ctx.fillText(sLine, paddingX + 10, y);
+                    y += 20;
+                });
+                blk.petLines.forEach(line => {
+                    ctx.fillStyle = line.old ? '#B4501E' : '#7A6252';
+                    ctx.fillText(line.text, paddingX + 10, y);
                     y += 20;
                 });
 
@@ -5901,7 +6955,9 @@
                 items: payload.items,
                 hasReceiptPng: Boolean(hasReceiptPng)
             };
-            const bodyStr = JSON.stringify(bodyPayload);
+            let bodyStr = JSON.stringify(bodyPayload);
+            // 接收端一次最多收 20000 字；太長時拿掉重複的商品清單，完整內容都在 itemsSummary
+            if (bodyStr.length > 18000) bodyStr = JSON.stringify({ ...bodyPayload, items: [] });
 
             let dispatched = false;
             try {
@@ -5944,6 +7000,7 @@
             }
 
             if (blockIfBelowMinGroup()) return;
+            if (blockIfPetsMissing()) return;
 
             // 訂購人和 IG 帳號必填（只打空白不算）
             for (const [id, label] of [['order-customer-name', '訂購人'], ['order-ig-account', 'IG 帳號']]) {
@@ -5968,7 +7025,14 @@
                 return;
             }
 
+            if (askPetQuestions()) return;
+
             const payload = getOrderPayload();
+            // 試算表的商品明細放不下時不送，避免後面的內容被截掉
+            if (payload.summaryTooLong) {
+                alert('這張訂單的內容太長，店家的紀錄會放不下。\n\n請先移除幾項商品，分成兩張訂單送出。');
+                return;
+            }
             payload.items = JSON.parse(JSON.stringify(payload.items));
             const receiptPngBase64 = generateOrderPngDataUrl(payload);
             pendingOrder = { payload, hasReceiptPng: Boolean(receiptPngBase64) };
@@ -5995,6 +7059,8 @@
             silentlySyncOrderToSheet(payload, hasReceiptPng);
 
             cart = [];
+            petArt = {};
+            savePetLocal();
             localStorage.setItem('my_shop_cart', JSON.stringify(cart));
             renderCart();
 
@@ -6281,11 +7347,13 @@
                 images: Array.isArray(source.images)
                     ? source.images.map(normalizeImageEntry).filter(Boolean).map(entry => ({ url: entry.url, specTags: [...(entry.specTags || [])] }))
                     : [],
+                pet: clonePet(getPetRule(source)),
                 active: true
             };
 
             products.unshift(cloned);
             saveData();
+            renderPetDraft();
             renderAdminCategories();
             renderAdmin();
             renderStore();
@@ -6307,6 +7375,7 @@
             document.getElementById('edit-photo-url-input').value = '';
 
             setSpecGroups('edit', product.specGroups || [], product.variantPrices || {}, product.variantOutOfStock || {});
+            setPetForm('edit', getPetRule(product));
             setPhotoList('edit', product.images || []);
 
             document.getElementById('edit-modal').classList.remove('hidden');
@@ -6336,6 +7405,8 @@
             if (!product) return;
 
             const specGroups = collectFinalSpecGroups('edit');
+            const pet = collectPetForm('edit');
+            if (!pet) return;
             const variantPrices = collectFinalVariantPrices('edit', specGroups);
             const variantOutOfStock = collectFinalVariantOutOfStock('edit', specGroups);
 
@@ -6345,6 +7416,7 @@
             product.description = description;
             product.active = active;
             product.specGroups = specGroups;
+            product.pet = pet;
             product.variantPrices = variantPrices;
             product.variantOutOfStock = variantOutOfStock;
             product.images = collectFinalPhotoList('edit');
@@ -6355,6 +7427,7 @@
 
             syncCartWithProducts();
             saveData();
+            renderPetDraft();
             closeEditModal();
             renderCategorySelects();
             renderAdminCategories();
@@ -6376,6 +7449,8 @@
             const price = parseInt(document.getElementById('p-price').value, 10);
             const description = document.getElementById('p-description').value.trim();
             const specGroups = collectFinalSpecGroups('add');
+            const pet = collectPetForm('add');
+            if (!pet) return;
             const variantPrices = collectFinalVariantPrices('add', specGroups);
             const variantOutOfStock = collectFinalVariantOutOfStock('add', specGroups);
 
@@ -6389,16 +7464,19 @@
                 variantPrices,
                 variantOutOfStock,
                 images: collectFinalPhotoList('add'),
+                pet,
                 active: true
             };
 
             products.unshift(newProduct);
             saveData();
+            renderPetDraft();
 
             document.getElementById('add-product-form').reset();
             initGithubFolderInputs();
             renderCategorySelects('未分類');
             setPhotoList('add', []);
+            setPetForm('add', defaultPetRule(0));
             setSpecGroups('add', [
                 { label: '款式', items: [] }
             ], {}, {});
@@ -6425,6 +7503,7 @@
                 cart = cart.filter(item => item.productId !== id);
                 delete selectedOptions[id];
                 saveData();
+                renderPetDraft();
                 renderAdminCategories();
                 renderAdmin();
                 renderCart();
@@ -6439,6 +7518,8 @@
         resetStoreInfoDraft();
         renderStoreInfo();
         resetMinGroupDraft();
+        resetPetDraft();
+        renderPetForm('add');
         applyAppearanceSettings();
         initGithubSyncUI();
         initGithubFolderInputs();
