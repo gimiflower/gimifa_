@@ -66,6 +66,68 @@
         }
     </style>
     <style>
+        /* 後台分頁 */
+        #view-admin .admin-tab-off {
+            display: none;
+        }
+        #admin-nav {
+            background: #FAF8F5;
+            padding: 4px 0 8px;
+        }
+        #admin-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        #admin-tabs button {
+            position: relative;
+            padding: 10px 4px;
+            border: 1px solid #E4DCD1;
+            border-radius: 12px;
+            background: #fff;
+            color: #4A3B32;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        #admin-tabs button[aria-selected="true"] {
+            background: #7A6252;
+            border-color: #7A6252;
+            color: #fff;
+            font-weight: 600;
+        }
+        .admin-tab-dot {
+            display: none;
+            position: absolute;
+            top: 5px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #D9822B;
+        }
+        #admin-tabs .is-dirty .admin-tab-dot {
+            display: block;
+        }
+        #admin-sync-line {
+            margin: 8px 4px 0;
+        }
+        @media (min-width: 1024px) {
+            #admin-nav {
+                position: sticky;
+                top: var(--header-h, 96px);
+                z-index: 30;
+            }
+            #admin-tabs {
+                grid-template-columns: repeat(7, 1fr);
+            }
+            #admin-tabs button {
+                font-size: 14px;
+            }
+        }
+        .info-text {
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
         /* 明細圖上的「長按儲存」動畫：不接收觸控，手指會直接按到底下的圖 */
         .save-hint {
             position: absolute;
@@ -284,17 +346,18 @@
 
         <!-- ==================== 後台管理區塊 ==================== -->
         <div id="view-admin" class="hidden space-y-6">
+            <div id="admin-nav">
+                <div id="admin-tabs" role="tablist" aria-label="後台功能"></div>
+                <p id="admin-sync-line" class="text-[11px] text-taupe"></p>
+            </div>
 
             <!-- 商店設定檔備份與同步（JSON + GitHub 自動同步） -->
             <section id="section-config-io" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <div onclick="toggleAdminSection('config-io')" class="flex-1 cursor-pointer select-none">
+                    <div class="flex-1">
                         <p class="text-xs uppercase tracking-widest text-taupe mb-1">CONFIG EXPORT, IMPORT & GITHUB SYNC</p>
                         <h2 class="text-xl font-semibold text-espresso">商店設定檔備份與同步（JSON / GitHub）</h2>
                     </div>
-                    <button type="button" id="btn-toggle-config-io" onclick="toggleAdminSection('config-io')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
-                        收合 ▴
-                    </button>
                 </div>
 
                 <div id="body-config-io" class="mt-5 pt-5 border-t border-sand space-y-4">
@@ -340,13 +403,10 @@
             <!-- 商品分類管理 -->
             <section id="section-category" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <div onclick="toggleAdminSection('category')" class="flex-1 cursor-pointer select-none">
+                    <div class="flex-1">
                         <p class="text-xs uppercase tracking-widest text-taupe mb-1">CATEGORY MANAGEMENT</p>
                         <h2 class="text-xl font-semibold text-espresso">商品分類管理</h2>
                     </div>
-                    <button type="button" id="btn-toggle-category" onclick="toggleAdminSection('category')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
-                        收合 ▴
-                    </button>
                 </div>
 
                 <div id="body-category" class="mt-5 pt-5 border-t border-sand space-y-4">
@@ -368,13 +428,10 @@
             <!-- 運費設定 -->
             <section id="section-shipping" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <div onclick="toggleAdminSection('shipping')" class="flex-1 cursor-pointer select-none">
+                    <div class="flex-1">
                         <p class="text-xs uppercase tracking-widest text-taupe mb-1">SHIPPING FEES</p>
                         <h2 class="text-xl font-semibold text-espresso">運費設定</h2>
                     </div>
-                    <button type="button" id="btn-toggle-shipping" onclick="toggleAdminSection('shipping')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
-                        收合 ▴
-                    </button>
                 </div>
 
                 <div id="body-shipping" class="mt-5 pt-5 border-t border-sand space-y-4">
@@ -397,13 +454,10 @@
             <!-- 滿額出貨群組 -->
             <section id="section-mingroup" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <div onclick="toggleAdminSection('mingroup')" class="flex-1 cursor-pointer select-none">
+                    <div class="flex-1">
                         <p class="text-xs uppercase tracking-widest text-taupe mb-1">MINIMUM ORDER</p>
                         <h2 class="text-xl font-semibold text-espresso">滿額出貨群組</h2>
                     </div>
-                    <button type="button" id="btn-toggle-mingroup" onclick="toggleAdminSection('mingroup')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
-                        收合 ▴
-                    </button>
                 </div>
 
                 <div id="body-mingroup" class="mt-5 pt-5 border-t border-sand space-y-4">
@@ -423,19 +477,50 @@
                 </div>
             </section>
 
+            <!-- 店家 IG、購物須知與個資說明 -->
+            <section id="section-storeinfo" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
+                <p class="text-xs uppercase tracking-widest text-taupe mb-1">STORE INFO</p>
+                <h2 class="text-xl font-semibold text-espresso">店家資訊與須知</h2>
+
+                <div id="body-storeinfo" class="mt-5 pt-5 border-t border-sand space-y-4">
+                    <div>
+                        <label for="store-ig" class="block text-xs tracking-wider text-espresso font-medium mb-1.5">店家 IG（帳號或網址，留空就不顯示）</label>
+                        <input type="text" id="store-ig" oninput="editStoreInfo('ig', this)" placeholder="gimifa_" autocapitalize="none" autocomplete="off" class="w-full bg-oat border border-sand rounded-xl px-4 py-2.5 text-sm text-espresso focus:outline-none focus:border-mocha">
+                    </div>
+                    <div>
+                        <label for="store-consent" class="block text-xs tracking-wider text-espresso font-medium mb-1.5">結帳時「是否公開作品」的問題（客人必選同意／不同意；留空就不問）</label>
+                        <input type="text" id="store-consent" maxlength="120" oninput="editStoreInfo('consent', this)" class="w-full bg-oat border border-sand rounded-xl px-4 py-2.5 text-sm text-espresso focus:outline-none focus:border-mocha">
+                    </div>
+                    <p class="text-xs text-taupe leading-relaxed">下面每一段都可以修改、新增、刪除和調整順序。<span class="font-semibold text-espresso">空白，或還留著「【請填」的段落，客人看不到</span>。改完要按「儲存店家資訊」才會生效。</p>
+                    <h3 class="font-semibold text-espresso">購物須知</h3>
+                    <div id="store-block-list" class="divide-y divide-sand border border-sand rounded-xl overflow-hidden bg-oat/50">
+                        <!-- 須知段落由 JS 動態生成 -->
+                    </div>
+                    <button type="button" onclick="addStoreBlock()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">＋ 新增一段須知</button>
+                    <div>
+                        <h3 class="font-semibold text-espresso">個資說明</h3>
+                        <p id="store-privacy-state" class="text-xs text-taupe mb-1.5"></p>
+                        <textarea id="store-privacy" rows="14" maxlength="4000" aria-label="個資說明" oninput="editStoreInfo('privacy', this)" class="w-full bg-oat border border-sand rounded-xl px-4 py-2.5 text-sm text-espresso focus:outline-none focus:border-mocha"></textarea>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="saveStoreInfo()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-mocha hover:bg-espresso text-white transition cursor-pointer shrink-0">儲存店家資訊</button>
+                        <button type="button" onclick="openInfoModal('notice', true)" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">預覽須知</button>
+                        <button type="button" onclick="openInfoModal('privacy', true)" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">預覽個資說明</button>
+                        <span id="store-info-unsaved" class="hidden text-xs text-mocha font-medium">有修改，尚未儲存</span>
+                    </div>
+                </div>
+            </section>
+
             <!-- 網站外觀文字、商標與全站字型設定 -->
             <section id="section-appearance" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <div onclick="toggleAdminSection('appearance')" class="flex-1 cursor-pointer select-none">
+                    <div class="flex-1">
                         <p class="text-xs uppercase tracking-widest text-taupe mb-1">APPEARANCE, LOGO & FONTS</p>
                         <h2 class="text-xl font-semibold text-espresso">網站外觀文字、商標與全站字型設定</h2>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <button type="button" onclick="resetAppearanceSettings()" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-taupe hover:text-espresso border border-sand transition cursor-pointer">
                             恢復預設設定
-                        </button>
-                        <button type="button" id="btn-toggle-appearance" onclick="toggleAdminSection('appearance')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer">
-                            收合 ▴
                         </button>
                     </div>
                 </div>
@@ -602,13 +687,10 @@
             <!-- 訂單試算表接收設定 -->
             <section id="section-webhook" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <div onclick="toggleAdminSection('webhook')" class="flex-1 cursor-pointer select-none">
+                    <div class="flex-1">
                         <p class="text-xs uppercase tracking-widest text-taupe mb-1">ORDER SHEET WEBHOOK</p>
                         <h2 class="text-xl font-semibold text-espresso">訂單紀錄接收網址設定</h2>
                     </div>
-                    <button type="button" id="btn-toggle-webhook" onclick="toggleAdminSection('webhook')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
-                        收合 ▴
-                    </button>
                 </div>
 
                 <div id="body-webhook" class="mt-5 pt-5 border-t border-sand space-y-3">
@@ -627,13 +709,10 @@
             <!-- 新增商品表單 -->
             <section id="section-add-product" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <div onclick="toggleAdminSection('add-product')" class="flex-1 cursor-pointer select-none">
+                    <div class="flex-1">
                         <p class="text-xs uppercase tracking-widest text-taupe mb-1">ADD PRODUCT</p>
                         <h2 class="text-xl font-semibold text-espresso">新增上架商品</h2>
                     </div>
-                    <button type="button" id="btn-toggle-add-product" onclick="toggleAdminSection('add-product')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
-                        收合 ▴
-                    </button>
                 </div>
 
                 <div id="body-add-product" class="mt-6 pt-6 border-t border-sand">
@@ -755,19 +834,17 @@
             <!-- 現有商品管理列表 -->
             <section id="section-inventory" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <div onclick="toggleAdminSection('inventory')" class="flex-1 cursor-pointer select-none">
+                    <div class="flex-1">
                         <p class="text-xs uppercase tracking-widest text-taupe mb-1">INVENTORY & STATUS</p>
                         <h2 class="text-xl font-semibold text-espresso">商品上下架、複製與多圖規格管理</h2>
                     </div>
-                    <button type="button" id="btn-toggle-inventory" onclick="toggleAdminSection('inventory')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
-                        收合 ▴
-                    </button>
                 </div>
 
                 <div id="body-inventory" class="mt-6 pt-6 border-t border-sand">
                     <div class="flex flex-wrap items-center justify-between gap-2.5 mb-5">
                         <span class="text-xs text-taupe">可拖曳左側 <span class="font-semibold text-espresso">⋮⋮</span> 或使用右側 <span class="font-semibold text-espresso">↑ / ↓</span> 手動調整商品順序</span>
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="switchAdminTab('add')" class="px-3.5 py-1.5 rounded-xl text-xs bg-mocha hover:bg-espresso text-white font-medium transition cursor-pointer">＋ 新增商品</button>
                             <span id="admin-filtered-count" class="text-xs text-taupe bg-cream px-3 py-1 rounded-full"></span>
                             <select id="admin-category-filter" onchange="handleAdminCategoryFilterChange(this.value)" aria-label="後台商品分類篩選" class="bg-oat border border-sand hover:border-mocha rounded-xl px-3.5 py-1.5 text-sm font-medium text-espresso focus:outline-none focus:border-mocha cursor-pointer">
                                 <!-- 後台分類篩選選單由 JS 動態生成 -->
@@ -800,6 +877,7 @@
 
     <!-- 頁尾著作權聲明（下方留白避免被手機漂浮按鈕擋住） -->
     <footer class="text-taupe" style="max-width:72rem;margin:0 auto;padding:16px 16px 140px;text-align:center;font-size:12px;line-height:1.7;">
+        <div id="footer-links" class="flex flex-wrap items-center justify-center gap-2.5" style="margin-bottom:10px"></div>
         © 雞米花工作室，圖片與設計請勿盜用
     </footer>
 
@@ -1031,6 +1109,14 @@
             </div>
 
             <textarea id="order-text" rows="11" readonly class="w-full bg-oat border border-sand rounded-xl p-3.5 text-xs text-espresso font-mono leading-relaxed mb-5 focus:outline-none"></textarea>
+            <div id="order-consent-row" role="radiogroup" aria-labelledby="order-consent-text" class="hidden bg-oat border border-sand rounded-xl p-3.5 mb-4">
+                <p class="text-xs tracking-wider text-espresso font-medium mb-1.5"><span id="order-consent-text"></span>（必選）</p>
+                <div class="flex items-center gap-6 text-sm text-espresso">
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="radio" id="order-consent-yes" name="order-consent" value="同意" onchange="updateOrderPreview()" class="accent-mocha">同意</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="radio" id="order-consent-no" name="order-consent" value="不同意" onchange="updateOrderPreview()" class="accent-mocha">不同意</label>
+                </div>
+            </div>
+            <p id="order-notice-links" class="hidden text-xs text-taupe leading-relaxed mb-4"></p>
             <div class="border-t border-sand pt-4 mb-4 space-y-1.5 text-sm text-espresso">
                 <div class="flex justify-between"><span class="text-taupe">商品小計</span><span id="order-sum-subtotal"></span></div>
                 <div class="flex justify-between"><span class="text-taupe">運費</span><span id="order-sum-shipping"></span></div>
@@ -1047,7 +1133,7 @@
         </div>
     </div>
 
-    <!-- 訂單明細 PNG 預覽與自行存檔引導視窗 -->
+    <!-- 訂單明細預覽與自行存檔引導視窗 -->
     <div id="png-preview-modal" onclick="handlePngPreviewBackdropClick(event)" class="fixed inset-0 bg-espresso/60 backdrop-blur-xs hidden flex items-center justify-center z-50 p-4">
         <div class="bg-white border border-sand rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4" onclick="event.stopPropagation()">
             <div class="flex justify-between items-start pb-3 border-b border-sand">
@@ -1059,10 +1145,10 @@
             </div>
 
             <div class="bg-cream/80 border border-sand rounded-xl p-3.5 text-xs text-espresso space-y-1.5 leading-relaxed">
-                <p id="order-sync-status-banner" class="font-semibold text-mocha"><svg class="cat-icon" aria-hidden="true"><use href="#icon-yarn"></use></svg> 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：</p>
+                <p id="order-sync-status-banner" class="font-semibold text-mocha"><svg class="cat-icon" aria-hidden="true"><use href="#icon-yarn"></use></svg> 請將下方明細圖存檔，並傳送給店家確認：</p>
                 <p>① <strong>存圖</strong>　→　手機／平板<strong>長按</strong>圖片｜電腦按<strong>右鍵</strong></p>
                 <p>② <strong>送單</strong>　→　按最下方「<strong>已儲存明細+送出訂單</strong>」</p>
-                <p>③ <strong>確認</strong>　→　把明細圖<strong>私訊給店家</strong></p>
+                <p>③ <strong>確認</strong>　→　把明細圖<strong>私訊給店家</strong><span id="receipt-ig"></span></p>
             </div>
 
             <div style="position:relative" class="bg-oat border border-sand rounded-2xl p-3 flex items-center justify-center overflow-hidden">
@@ -1093,6 +1179,30 @@
                     已儲存明細+送出訂單
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- 訂單送出後：引導私訊店家 -->
+    <div id="order-done-modal" class="fixed inset-0 bg-espresso/60 hidden flex items-center justify-center z-50 p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="order-done-title" class="bg-white border border-sand rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 text-center">
+            <h3 id="order-done-title" class="text-xl font-semibold text-espresso">訂單已送出！</h3>
+            <p class="text-sm text-espresso leading-relaxed">最後一步：請將剛才存下的明細圖<br><strong>傳送給店家 <span id="order-done-ig"></span> 確認。</strong></p>
+            <p class="text-xs text-taupe leading-relaxed">店家回覆確認收到匯款後，才算完成下單。</p>
+            <a id="order-done-link" href="#" target="_blank" rel="noopener noreferrer" class="block bg-espresso hover:bg-mocha text-white text-sm tracking-widest font-medium py-3.5 rounded-xl transition">開啟 IG 私訊店家</a>
+            <a id="order-done-profile" href="#" target="_blank" rel="noopener noreferrer" class="block text-xs text-taupe underline underline-offset-4">打不開的話，改到店家 IG 主頁</a>
+            <button type="button" onclick="closeOrderDone()" class="px-4 py-2.5 border border-sand text-espresso rounded-xl text-sm hover:bg-cream transition cursor-pointer">關閉</button>
+        </div>
+    </div>
+
+    <!-- 購物須知／個資說明 -->
+    <div id="info-modal" onclick="if (event.target === this) closeInfoModal()" class="fixed inset-0 bg-espresso/60 hidden flex items-center justify-center z-50 p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="info-modal-title" class="bg-white border border-sand rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+            <div class="flex justify-between items-start pb-3 border-b border-sand">
+                <h3 id="info-modal-title" class="text-xl font-semibold text-espresso"></h3>
+                <button type="button" onclick="closeInfoModal()" aria-label="關閉" class="text-taupe hover:text-espresso text-lg leading-none px-2 py-1 cursor-pointer">✕</button>
+            </div>
+            <div id="info-modal-body" class="space-y-4 text-sm text-espresso leading-relaxed"></div>
+            <div class="flex justify-end"><button type="button" onclick="closeInfoModal()" class="px-4 py-2.5 border border-sand text-espresso rounded-xl text-sm hover:bg-cream transition cursor-pointer">關閉</button></div>
         </div>
     </div>
 
@@ -1168,8 +1278,10 @@
         }
 
         function updateGithubSyncStatus(msg) {
-            const el = document.getElementById('gh-sync-status');
-            if (el) el.textContent = msg;
+            ['gh-sync-status', 'admin-sync-line'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = msg;
+            });
         }
 
         function utf8ToBase64(str) {
@@ -1236,6 +1348,7 @@
                         appearance: appearanceSettings,
                         shipping: shippingMethods,
                         minGroups,
+                        storeInfo,
                         webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                         products
                     }, null, 2);
@@ -1372,38 +1485,66 @@
             }
         }
 
-        // 後台各區塊收合狀態管理
-        const adminSectionKeys = ['config-io', 'category', 'shipping', 'mingroup', 'appearance', 'webhook', 'add-product', 'inventory'];
-        let collapsedSections = JSON.parse(localStorage.getItem('my_shop_collapsed_sections'));
-        if (!Array.isArray(collapsedSections)) {
-            collapsedSections = [];
+        // 後台分頁：一次只顯示一頁，記住上次停在哪一頁
+        const adminTabs = [
+            { key: 'products', label: '商品', sections: ['inventory'] },
+            { key: 'add', label: '新增商品', sections: ['add-product'] },
+            { key: 'category', label: '分類', sections: ['category'] },
+            { key: 'rules', label: '運費・滿額', sections: ['shipping', 'mingroup'], unsaved: ['shipping-unsaved', 'min-group-unsaved'] },
+            { key: 'store', label: '店家資訊', sections: ['storeinfo'], unsaved: ['store-info-unsaved'] },
+            { key: 'look', label: '外觀', sections: ['appearance'] },
+            { key: 'system', label: '同步・備份', sections: ['config-io', 'webhook'] }
+        ];
+        let activeAdminTab = localStorage.getItem('my_shop_admin_tab');
+        if (!adminTabs.some(t => t.key === activeAdminTab)) activeAdminTab = 'products';
+
+        function renderAdminTabs() {
+            const bar = document.getElementById('admin-tabs');
+            if (!bar) return;
+            bar.innerHTML = adminTabs.map(t => `
+                <button type="button" role="tab" aria-selected="${t.key === activeAdminTab}" data-tab="${t.key}" onclick="switchAdminTab('${t.key}')">${t.label}<span class="admin-tab-dot" title="有修改，尚未儲存"></span></button>`).join('');
+            adminTabs.forEach(t => t.sections.forEach(key => {
+                document.getElementById(`section-${key}`).classList.toggle('admin-tab-off', t.key !== activeAdminTab);
+            }));
+            updateAdminTabDots();
         }
 
-        function applyAdminSectionCollapse() {
-            adminSectionKeys.forEach(key => {
-                const bodyEl = document.getElementById(`body-${key}`);
-                const btnEl = document.getElementById(`btn-toggle-${key}`);
-                const isCollapsed = collapsedSections.includes(key);
-
-                if (bodyEl) {
-                    bodyEl.classList.toggle('hidden', isCollapsed);
-                }
-                if (btnEl) {
-                    btnEl.textContent = isCollapsed ? '展開 ▾' : '收合 ▴';
-                }
+        function isAdminTabDirty(tab) {
+            return (tab.unsaved || []).some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
             });
         }
 
-        function toggleAdminSection(key) {
-            if (!adminSectionKeys.includes(key)) return;
-            const idx = collapsedSections.indexOf(key);
-            if (idx >= 0) {
-                collapsedSections.splice(idx, 1);
-            } else {
-                collapsedSections.push(key);
-            }
-            localStorage.setItem('my_shop_collapsed_sections', JSON.stringify(collapsedSections));
-            applyAdminSectionCollapse();
+        function updateAdminTabDots() {
+            adminTabs.forEach(t => {
+                const btn = document.querySelector(`#admin-tabs [data-tab="${t.key}"]`);
+                if (btn) btn.classList.toggle('is-dirty', isAdminTabDirty(t));
+            });
+        }
+
+        function switchAdminTab(key) {
+            if (!adminTabs.some(t => t.key === key)) return;
+            activeAdminTab = key;
+            localStorage.setItem('my_shop_admin_tab', key);
+            renderAdminTabs();
+            const bar = document.getElementById('admin-nav');
+            const headerEl = document.querySelector('header');
+            const y = bar.getBoundingClientRect().top + window.scrollY - headerEl.offsetHeight - 16;
+            if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+        }
+
+        // 有「尚未儲存」出現或消失時，分頁上的小圓點跟著更新
+        function initAdminTabDots() {
+            adminTabs.flatMap(t => t.unsaved || []).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) new MutationObserver(updateAdminTabDots).observe(el, { attributes: true, attributeFilter: ['class'] });
+            });
+            window.addEventListener('beforeunload', e => {
+                if (!adminTabs.some(isAdminTabDirty)) return;
+                e.preventDefault();
+                e.returnValue = '';
+            });
         }
 
         const defaultCategories = ["似顏繪", "客製化商品", "年節春聯"];
@@ -1814,6 +1955,220 @@
             renderCart();
             syncConfigToGithub({ silent: true });
             alert('滿額出貨群組已儲存！');
+        }
+
+        // 店家資訊：IG、購物須知、個資說明。空白或含「【請填」的內容不會給客人看
+        const STORE_TODO = '【請填';
+        const defaultStoreInfo = {
+            ig: 'gimifa_',
+            consent: '可以公開作品嗎？（例如店家 IG）',
+            blocks: [
+                { title: '下單流程', body: '1. 選好商品，填寫訂購資訊並預覽明細\n2. 儲存明細圖並送出訂單\n3. 將明細圖私訊給店家 IG\n4. 店家確認訂單後，依店家提供的帳號匯款\n5. 店家回覆確認收到匯款，才算完成下單\n．新客：店家會提供專屬雲端硬碟資料夾，請將寵物照片上傳到裡面\n．舊客：沿用原本的雲端硬碟資料夾，以店家的私訊通知為準\n6. 店家確認照片後開始製作' },
+                { title: '付款方式', body: '僅提供銀行轉帳，帳號由店家在 IG 私訊提供。\n店家確認訂單後請於 2 天內匯款，逾期未付款，訂單自動取消。' },
+                { title: '製作時間', body: '從店家確認照片後開始計算：\n．似顏繪：約 30 天\n．客製小物：約 7～30 天，依品項而定' },
+                { title: '交件與出貨', body: '．似顏繪：為 PNG 電子檔，完成後放在您的雲端硬碟資料夾，不另寄送\n．實體商品：完成後 3～5 天內寄出，可選超商店到店或宅配\n．恕不提供面交' },
+                { title: '圖稿修改', body: '似顏繪不提供草稿確認，完成後可微調一次。\n有特別在意的細節（花色、表情、配件等），請在上傳照片時一併說明。' },
+                { title: '退換貨與瑕疵', body: '本店商品皆依您提供的照片與需求客製，屬客製化商品，不適用 7 天鑑賞期，付款後恕不接受取消或退換貨。\n若收到的商品有瑕疵、寄錯或運送損壞，請於收到後 5 天內私訊店家並附上照片，將依情況與您討論重做或退款。' },
+                { title: '照片與作品', body: '．您上傳的照片與完成的作品會保留在雲端硬碟資料夾，只有您和店家可以開啟，方便日後再次訂製時參考；再次訂製時也可以提供近期照片\n．希望刪除時，私訊店家即可\n．作品是否公開展示（例如店家 IG），以您結帳時選擇的「同意」或「不同意」為準；之後想更改，私訊店家即可' }
+            ],
+            privacy: '蒐集者：雞米花工作室（IG @gimifa_）\n\n蒐集目的：處理訂單、聯絡、製作、出貨與售後服務。\n\n蒐集的資料：訂購人、IG 帳號、取貨方式、備註、是否同意公開作品與訂購內容；您私訊或上傳雲端硬碟的寵物照片與名字；需要寄送時的收件資料。\n\n利用期間：\n．訂單資料、雲端硬碟中的照片與作品不設固定刪除期限，會持續保留，供售後服務與日後再次訂製參考\n．您可以隨時私訊店家要求刪除\n\n利用地區與對象：\n．由店家使用，並透過 Google（試算表、信件、雲端硬碟）與 Instagram 處理，資料可能儲存在國外\n．需要印刷時，提供製作檔案給印刷廠，檔名可能包含寵物名字\n．需要寄送時，提供必要的收件資料給物流業者\n\n您的權利：您可以請求查詢、閱覽、複製、補充、更正、停止蒐集處理利用或刪除您的資料，請私訊店家 IG。\n\n不提供資料的影響：必填資料沒有提供時，無法受理訂單。\n\n網站技術：購物車存在您自己的瀏覽器；網站放在 GitHub，字型由 Google 提供，瀏覽時這些服務可能取得您的 IP 位址。'
+        };
+
+        // 接受帳號、@帳號或網址，只留帳號；不合格式回傳 null
+        function parseIgHandle(value) {
+            const text = String(value || '').trim();
+            if (!text) return '';
+            const match = text.match(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([A-Za-z0-9._]{1,30})\/?(?:[?#].*)?$/i) || text.match(/^@?([A-Za-z0-9._]{1,30})$/);
+            return match ? match[1] : null;
+        }
+
+        function normalizeStoreInfo(raw) {
+            if (!raw || typeof raw !== 'object') return JSON.parse(JSON.stringify(defaultStoreInfo));
+            return {
+                ig: parseIgHandle(raw.ig) || '',
+                consent: String(raw.consent || '').trim().slice(0, 120),
+                blocks: (Array.isArray(raw.blocks) ? raw.blocks : []).filter(b => b && typeof b === 'object').slice(0, 20)
+                    .map(b => ({ title: String(b.title || '').trim().slice(0, 40), body: String(b.body || '').trim().slice(0, 2000) })),
+                privacy: String(raw.privacy || '').trim().slice(0, 4000)
+            };
+        }
+
+        let storeInfo = normalizeStoreInfo(null);
+        try {
+            const saved = JSON.parse(localStorage.getItem('my_shop_store_info'));
+            if (saved) storeInfo = normalizeStoreInfo(saved);
+        } catch (err) { /* 沒有舊設定就用預設草稿 */ }
+
+        let storeInfoDraft = normalizeStoreInfo(null);
+
+        function isStoreTextReady(text) {
+            return String(text || '').trim() !== '' && !text.includes(STORE_TODO);
+        }
+
+        function getVisibleBlocks(info) {
+            return info.blocks.filter(b => b.title.trim() && isStoreTextReady(b.title) && isStoreTextReady(b.body));
+        }
+
+        // 前台：頁尾連結、結帳提醒、明細步驟
+        function renderStoreInfo() {
+            const hasNotice = getVisibleBlocks(storeInfo).length > 0;
+            const hasPrivacy = isStoreTextReady(storeInfo.privacy);
+            const linkClass = 'px-3.5 py-1.5 rounded-xl text-xs bg-white hover:bg-cream text-espresso border border-sand transition cursor-pointer';
+            const links = [];
+            if (storeInfo.ig) links.push(`<a href="https://www.instagram.com/${storeInfo.ig}/" target="_blank" rel="noopener noreferrer" class="${linkClass}">IG @${storeInfo.ig}</a>`);
+            if (hasNotice) links.push(`<button type="button" onclick="openInfoModal('notice')" class="${linkClass}">購物須知</button>`);
+            if (hasPrivacy) links.push(`<button type="button" onclick="openInfoModal('privacy')" class="${linkClass}">個資說明</button>`);
+            document.getElementById('footer-links').innerHTML = links.join('');
+
+            const textLink = (kind, label) => `<button type="button" onclick="openInfoModal('${kind}')" class="underline underline-offset-4 text-espresso cursor-pointer">${label}</button>`;
+            const names = [hasNotice && textLink('notice', '購物須知'), hasPrivacy && textLink('privacy', '個資說明')].filter(Boolean);
+            const noticeEl = document.getElementById('order-notice-links');
+            noticeEl.classList.toggle('hidden', names.length === 0);
+            noticeEl.innerHTML = names.length ? `送出訂單前，請先閱讀 ${names.join(' 與 ')}。` : '';
+            // 公開作品的問題：必選同意或不同意，後台文字留空就不顯示
+            document.getElementById('order-consent-row').classList.toggle('hidden', !storeInfo.consent);
+            document.getElementById('order-consent-text').textContent = storeInfo.consent;
+            if (!storeInfo.consent) clearConsentChoice();
+            document.getElementById('receipt-ig').textContent = storeInfo.ig ? ` @${storeInfo.ig}` : '';
+        }
+
+        function openInfoModal(kind, fromDraft = false) {
+            const info = fromDraft ? storeInfoDraft : storeInfo;
+            const blocks = kind === 'notice'
+                ? getVisibleBlocks(info)
+                : (isStoreTextReady(info.privacy) ? [{ title: '', body: info.privacy }] : []);
+            document.getElementById('info-modal-title').textContent = kind === 'notice' ? '購物須知' : '個資說明';
+            document.getElementById('info-modal-body').innerHTML = blocks.length
+                ? blocks.map(b => `<div>${b.title ? `<h4 class="font-semibold mb-1">${escapeHtml(b.title.trim())}</h4>` : ''}<p class="info-text">${escapeHtml(b.body.trim())}</p></div>`).join('')
+                : '<p class="text-taupe">還沒有可以公開的內容。請把「【請填」的地方填好。</p>';
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('hidden');
+            modal.firstElementChild.scrollTop = 0;
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        // 訂單送出後引導私訊；沒有設定 IG 就用文字提醒
+        function showOrderDone() {
+            if (!storeInfo.ig) {
+                alert('訂單已送出！請將剛才存下的明細圖傳送給店家確認。店家回覆確認收到匯款後，才算完成下單。');
+                return;
+            }
+            document.getElementById('order-done-ig').textContent = `@${storeInfo.ig}`;
+            document.getElementById('order-done-link').href = `https://ig.me/m/${storeInfo.ig}`;
+            document.getElementById('order-done-profile').href = `https://www.instagram.com/${storeInfo.ig}/`;
+            document.getElementById('order-done-modal').classList.remove('hidden');
+        }
+
+        function closeOrderDone() {
+            document.getElementById('order-done-modal').classList.add('hidden');
+        }
+
+        // 後台：編輯中的內容，按儲存才會套用
+        function resetStoreInfoDraft() {
+            storeInfoDraft = JSON.parse(JSON.stringify(storeInfo));
+            document.getElementById('store-ig').value = storeInfoDraft.ig;
+            document.getElementById('store-consent').value = storeInfoDraft.consent;
+            document.getElementById('store-privacy').value = storeInfoDraft.privacy;
+            renderStoreBlocks();
+            updateStorePrivacyState();
+            markStoreInfoUnsaved(false);
+        }
+
+        function markStoreInfoUnsaved(changed) {
+            document.getElementById('store-info-unsaved').classList.toggle('hidden', !changed);
+        }
+
+        function getStoreTextState(text) {
+            if (!String(text).trim()) return '空白，客人看不到';
+            return text.includes(STORE_TODO) ? '還有【請填】，客人看不到' : '客人看得到';
+        }
+
+        function updateStorePrivacyState() {
+            document.getElementById('store-privacy-state').textContent = `狀態：${getStoreTextState(storeInfoDraft.privacy)}`;
+        }
+
+        function updateStoreBlockState(idx) {
+            const b = storeInfoDraft.blocks[idx];
+            const el = document.querySelector(`[data-store-state="${idx}"]`);
+            if (el) el.textContent = `狀態：${b.title.trim() ? getStoreTextState(b.title.includes(STORE_TODO) ? b.title : b.body) : '還沒填標題，客人看不到'}`;
+        }
+
+        function renderStoreBlocks() {
+            const listEl = document.getElementById('store-block-list');
+            const last = storeInfoDraft.blocks.length - 1;
+            const btnClass = 'px-2.5 py-1 rounded-lg text-xs bg-oat hover:bg-cream text-espresso border border-sand transition cursor-pointer';
+            const inputClass = 'w-full bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha';
+            listEl.innerHTML = storeInfoDraft.blocks.map((b, idx) => `
+                <div class="px-4 py-3 bg-white space-y-2">
+                    <input type="text" aria-label="段落標題" maxlength="40" placeholder="標題，例如：付款方式" value="${escapeHtml(b.title)}" oninput="editStoreBlock(${idx}, 'title', this)" class="${inputClass}">
+                    <textarea rows="${Math.min(8, Math.max(3, b.body.split('\n').length + 1))}" aria-label="段落內容" maxlength="2000" placeholder="內容，可以換行" oninput="editStoreBlock(${idx}, 'body', this)" class="${inputClass}">${escapeHtml(b.body)}</textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-store-state="${idx}" class="text-[11px] text-taupe"></span>
+                        <span class="flex items-center gap-1.5">
+                            <button type="button" title="上移" onclick="moveStoreBlock(${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:.35"' : ''} class="${btnClass}">↑</button>
+                            <button type="button" title="下移" onclick="moveStoreBlock(${idx}, 1)" ${idx === last ? 'disabled style="opacity:.35"' : ''} class="${btnClass}">↓</button>
+                            <button type="button" onclick="removeStoreBlock(${idx})" class="${btnClass}">刪除</button>
+                        </span>
+                    </div>
+                </div>`).join('') || '<div class="p-4 text-xs text-taupe text-center">目前沒有須知。</div>';
+            storeInfoDraft.blocks.forEach((b, idx) => updateStoreBlockState(idx));
+        }
+
+        function editStoreInfo(field, el) {
+            storeInfoDraft[field] = el.value;
+            if (field === 'privacy') updateStorePrivacyState();
+            markStoreInfoUnsaved(true);
+        }
+
+        function editStoreBlock(idx, field, el) {
+            storeInfoDraft.blocks[idx][field] = el.value;
+            updateStoreBlockState(idx);
+            markStoreInfoUnsaved(true);
+        }
+
+        function moveStoreBlock(idx, delta) {
+            const to = idx + delta;
+            if (to < 0 || to >= storeInfoDraft.blocks.length) return;
+            const [moved] = storeInfoDraft.blocks.splice(idx, 1);
+            storeInfoDraft.blocks.splice(to, 0, moved);
+            renderStoreBlocks();
+            markStoreInfoUnsaved(true);
+        }
+
+        function addStoreBlock() {
+            if (storeInfoDraft.blocks.length >= 20) {
+                alert('須知最多 20 段。');
+                return;
+            }
+            storeInfoDraft.blocks.push({ title: '', body: '' });
+            renderStoreBlocks();
+            markStoreInfoUnsaved(true);
+            document.querySelector('#store-block-list > div:last-child input').focus();
+        }
+
+        function removeStoreBlock(idx) {
+            if (!confirm(`確定要刪除「${storeInfoDraft.blocks[idx].title.trim() || '未命名'}」嗎？（按儲存後才會生效）`)) return;
+            storeInfoDraft.blocks.splice(idx, 1);
+            renderStoreBlocks();
+            markStoreInfoUnsaved(true);
+        }
+
+        function saveStoreInfo() {
+            const ig = parseIgHandle(storeInfoDraft.ig);
+            if (ig === null) {
+                alert('店家 IG 格式不對，請填帳號（例如 gimifa_）或 IG 網址。');
+                document.getElementById('store-ig').focus();
+                return;
+            }
+            storeInfo = normalizeStoreInfo({ ...storeInfoDraft, ig });
+            localStorage.setItem('my_shop_store_info', JSON.stringify(storeInfo));
+            resetStoreInfoDraft();
+            renderStoreInfo();
+            syncConfigToGithub({ silent: true });
+            alert('店家資訊已儲存！');
         }
 
         function saveCategories() {
@@ -2919,6 +3274,13 @@
                 }
             }
 
+            if (data.storeInfo && typeof data.storeInfo === 'object') {
+                storeInfo = normalizeStoreInfo(data.storeInfo);
+                if (persistLocal) localStorage.setItem('my_shop_store_info', JSON.stringify(storeInfo));
+            }
+            resetStoreInfoDraft();
+            renderStoreInfo();
+
             if (Array.isArray(data.minGroups)) {
                 minGroups = normalizeMinGroups(data.minGroups);
                 if (persistLocal) localStorage.setItem('my_shop_min_groups', JSON.stringify(minGroups));
@@ -2981,6 +3343,7 @@
                 appearance: appearanceSettings,
                 shipping: shippingMethods,
                 minGroups,
+                storeInfo,
                 webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                 products
             };
@@ -4037,6 +4400,11 @@
         })();
 
         document.addEventListener('keydown', (e) => {
+            const infoModal = document.getElementById('info-modal');
+            if (!infoModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeInfoModal();
+                return;
+            }
             const pngModal = document.getElementById('png-preview-modal');
             if (pngModal && !pngModal.classList.contains('hidden')) {
                 if (e.key === 'Escape') closePngPreviewModal();
@@ -4665,7 +5033,7 @@
                 storeView.classList.add('hidden');
                 adminView.classList.remove('hidden');
                 updateNavButtonStyles();
-                applyAdminSectionCollapse();
+                renderAdminTabs();
                 initGithubSyncUI();
                 initGithubFolderInputs();
                 renderCategorySelects();
@@ -5152,6 +5520,16 @@
             }
         }
 
+        // 是否同意公開作品：同意／不同意，還沒選是空字串
+        function getConsentChoice() {
+            const el = document.querySelector('input[name="order-consent"]:checked');
+            return el ? el.value : '';
+        }
+
+        function clearConsentChoice() {
+            document.querySelectorAll('input[name="order-consent"]').forEach(el => { el.checked = false; });
+        }
+
         function getOrderPayload() {
             const customerName = document.getElementById('order-customer-name').value.trim();
             const igAccount = document.getElementById('order-ig-account').value.trim();
@@ -5169,14 +5547,16 @@
 
             const shippingFee = shippingMethod ? shippingMethod.fee : 0;
             const total = subtotal + shippingFee;
-            if (shippingFee > 0) {
-                // 試算表的商品明細最多 1500 字，明細太長時先縮短商品，確保運費一定寫得進去
-                const feeText = ` / 運費 ($${shippingFee.toLocaleString()})`;
-                if (itemsSummary.length + feeText.length > 1500) {
-                    itemsSummary = itemsSummary.slice(0, 1500 - feeText.length - 1) + '…';
-                }
-                itemsSummary += feeText;
+            const consentText = storeInfo.consent
+                ? (getConsentChoice() || '尚未選擇')
+                : '';
+            // 試算表的商品明細最多 1500 字，太長時先縮短商品，確保公開意願和運費一定寫得進去
+            const tailText = (consentText ? ` / 公開作品：${consentText}` : '')
+                + (shippingFee > 0 ? ` / 運費 ($${shippingFee.toLocaleString()})` : '');
+            if (tailText && itemsSummary.length + tailText.length > 1500) {
+                itemsSummary = itemsSummary.slice(0, 1500 - tailText.length - 1) + '…';
             }
+            itemsSummary += tailText;
 
             return {
                 createdAt,
@@ -5184,6 +5564,7 @@
                 igAccount,
                 pickupMethod,
                 note,
+                consentText,
                 subtotal,
                 shippingFee,
                 total,
@@ -5205,6 +5586,9 @@
             text += `取貨方式：${payload.pickupMethod}\n`;
             if (payload.note) {
                 text += `備註說明：${payload.note}\n`;
+            }
+            if (payload.consentText) {
+                text += `公開作品：${payload.consentText}\n`;
             }
             text += "--------------------------------\n";
             cart.forEach((item, idx) => {
@@ -5291,7 +5675,7 @@
             const statusBannerEl = document.getElementById('order-sync-status-banner');
             if (imgEl) imgEl.src = dataUrl;
             if (statusBannerEl) {
-                statusBannerEl.innerHTML = withCatIcon(syncStatusMessage || '✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：', 'yarn');
+                statusBannerEl.innerHTML = withCatIcon(syncStatusMessage || '✦ 請將下方明細圖存檔，並傳送給店家確認：', 'yarn');
             }
             if (modalEl) modalEl.classList.remove('hidden');
             showSaveHint();
@@ -5349,6 +5733,7 @@
             if (payload.igAccount) infoLines.push(`IG 帳號：${payload.igAccount}`);
             infoLines.push(`取貨方式：${payload.pickupMethod}`);
             if (payload.note) infoLines.push(`備註說明：${payload.note}`);
+            if (payload.consentText) infoLines.push(`公開作品：${payload.consentText}`);
             infoLines.push(`建立時間：${payload.createdAt}`);
 
             const wrappedInfo = [];
@@ -5502,7 +5887,7 @@
         function silentlySyncOrderToSheet(payload, hasReceiptPng) {
             const webhookUrl = (localStorage.getItem('my_shop_order_webhook') || '').trim();
             if (!webhookUrl) {
-                return '✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：';
+                return '✦ 請將下方明細圖存檔，並傳送給店家確認：';
             }
 
             const bodyPayload = {
@@ -5545,8 +5930,8 @@
             }
 
             return dispatched
-                ? '✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：'
-                : '✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：';
+                ? '✦ 請將下方明細圖存檔，並傳送給店家確認：'
+                : '✦ 請將下方明細圖存檔，並傳送給店家確認：';
         }
 
         // 預覽中、還沒送出的訂單（送出的內容和明細圖完全相同）
@@ -5574,6 +5959,12 @@
             if (!getSelectedShippingMethod()) {
                 alert('請先選擇取貨方式。');
                 document.getElementById('order-pickup-method').focus();
+                return;
+            }
+
+            if (storeInfo.consent && !getConsentChoice()) {
+                alert('請選擇是否同意公開作品。');
+                document.getElementById('order-consent-yes').focus();
                 return;
             }
 
@@ -5611,9 +6002,10 @@
             document.getElementById('order-ig-account').value = '';
             document.getElementById('order-note-input').value = '';
             document.getElementById('order-pickup-method').value = '';
+            clearConsentChoice();
 
             closePngPreviewModal();
-            alert('訂單已送出！請將剛才存下的明細圖傳送給店家確認，才算完成下單。');
+            showOrderDone();
         }
 
         function updateProductCategoryQuick(productId, nextCat) {
@@ -6014,6 +6406,7 @@
             renderAdminCategories();
             renderAdmin();
             renderStore();
+            switchAdminTab('products');
             alert('商品已新增並上架！');
         }
 
@@ -6040,8 +6433,11 @@
 
         syncAdminEntryVisibility();
 
-        applyAdminSectionCollapse();
+        renderAdminTabs();
+        initAdminTabDots();
         renderShippingSettings();
+        resetStoreInfoDraft();
+        renderStoreInfo();
         resetMinGroupDraft();
         applyAppearanceSettings();
         initGithubSyncUI();
