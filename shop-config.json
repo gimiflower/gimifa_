@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T06:12:33.680Z",
+  "updatedAt": "2026-12-01T07:03:31.957Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -38,6 +38,16 @@
       "id": "home",
       "name": "宅配寄送",
       "fee": 120
+    }
+  ],
+  "minGroups": [
+    {
+      "id": "mu7ylhecr",
+      "name": "水晶貼紙",
+      "amount": 250,
+      "productIds": [
+        1795951773512
+      ]
     }
   ],
   "webhookUrl": "https://script.google.com/macros/s/AKfycbzEuUoX1ssu7bJRzqHQJWQ1cTsr2zJc4uW0gZ7-47lrIfsgmBR0ai65iFytNXnvvvMSSA/exec",
