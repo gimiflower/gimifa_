@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T04:57:49.337Z",
+  "updatedAt": "2026-12-01T04:58:17.268Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -26,18 +26,23 @@
   "shipping": [
     {
       "id": "pickup",
-      "name": "只有下單『似顏繪』專用",
+      "name": "工作室自取／面交",
       "fee": 0
     },
     {
       "id": "store",
       "name": "超商店到店（7-11 / 全家）",
-      "fee": 60
+      "fee": 0
     },
     {
       "id": "home",
       "name": "宅配寄送",
-      "fee": 120
+      "fee": 0
+    },
+    {
+      "id": "other",
+      "name": "其他方式（請於備註說明）",
+      "fee": 0
     }
   ],
   "webhookUrl": "https://script.google.com/macros/s/AKfycbzEuUoX1ssu7bJRzqHQJWQ1cTsr2zJc4uW0gZ7-47lrIfsgmBR0ai65iFytNXnvvvMSSA/exec",
