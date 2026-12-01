@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T17:27:21.153Z",
+  "updatedAt": "2026-12-01T17:28:00.784Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -1346,14 +1346,17 @@
               {
                 "name": "正面",
                 "parts": [
-                  "face"
+                  "face",
+                  "back",
+                  "butt"
                 ]
               },
               {
                 "name": "背面",
                 "parts": [
                   "back",
-                  "butt"
+                  "butt",
+                  "face"
                 ]
               }
             ]
