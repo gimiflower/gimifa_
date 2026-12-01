@@ -66,13 +66,29 @@
         }
     </style>
     <style>
+        /* 貓咪小圖，大小和顏色跟著旁邊的文字 */
+        .cat-icon {
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: -0.2em;
+            fill: currentColor;
+        }
         /* 購物車固定在頁首正下方；--header-h 由程式依實際頁首高度更新。螢幕太矮時只捲動商品清單 */
         @media (min-width: 1024px) {
             #cart-aside-box {
                 top: calc(var(--header-h, 96px) + 16px) !important;
+                display: flex;
+                flex-direction: column;
+                max-height: calc(100vh - var(--header-h, 96px) - 32px);
+                overflow-y: auto;
             }
-            #cart-items {
-                max-height: max(120px, min(24rem, calc(100vh - var(--header-h, 96px) - 370px))) !important;
+            #cart-aside-box > * {
+                flex: none;
+            }
+            #cart-aside-box > #cart-items {
+                flex: 0 1 auto;
+                min-height: 90px;
             }
         }
     </style>
@@ -89,8 +105,32 @@
     </div>
 
     <!-- 頂部公告條 -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="icon-paw" viewBox="0 0 24 24">
+            <ellipse cx="3.9" cy="11.6" rx="2.35" ry="3" transform="rotate(-24 3.9 11.6)"></ellipse>
+            <ellipse cx="8.7" cy="5.9" rx="2.5" ry="3.4" transform="rotate(-8 8.7 5.9)"></ellipse>
+            <ellipse cx="15.3" cy="5.9" rx="2.5" ry="3.4" transform="rotate(8 15.3 5.9)"></ellipse>
+            <ellipse cx="20.1" cy="11.6" rx="2.35" ry="3" transform="rotate(24 20.1 11.6)"></ellipse>
+            <path d="M12 11c-3.1 0-4.3 2.5-5.7 4.3-1.2 1.5-2 2.5-1.8 4.1.2 1.8 1.7 2.8 3.4 2.6 1.4-.2 2.6-.9 4.1-.9s2.7.7 4.1.9c1.7.2 3.2-.8 3.4-2.6.2-1.6-.6-2.6-1.8-4.1C16.3 13.5 15.1 11 12 11z"></path>
+        </symbol>
+        <symbol id="icon-cat" viewBox="0 0 64 64">
+            <path fill-rule="evenodd" d="M8 27C7 19 8 11 10.5 5.5c.9-2 3-2.3 4.6-.9L26 14c4-.8 8-.8 12 0L48.9 4.6C50.5 3.2 52.6 3.5 53.5 5.5 56 11 57 19 56 27 60 32 62 38 62 44 62 51 58 56 51 56H13C6 56 2 51 2 44 2 38 4 32 8 27zM20 30.5a4.2 5 0 1 0 0 10 4.2 5 0 1 0 0-10zM44 30.5a4.2 5 0 1 0 0 10 4.2 5 0 1 0 0-10zM32 45.2c.9 0 2.8-1.6 2.8-2.6 0-.9-1.2-1.2-2.8-1.2s-2.8.3-2.8 1.2c0 1 1.9 2.6 2.8 2.6z"></path>
+        </symbol>
+        <symbol id="icon-can" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" d="M12 1c5.8 0 10.4 2.2 10.4 5s-4.6 5-10.4 5S1.6 8.8 1.6 6 6.2 1 12 1zM8.5 6.1c0-1.35 1.65-2.3 3.7-2.3 2.2 0 4 .85 5.9 1.5 1.1.4 1.1 1.2 0 1.600-1.900.65-3.700 1.500-5.900 1.500-2.050 0-3.700-.95-3.700-2.300zM12 5c-1.200 0-2.100.5-2.100 1.100s.9 1.100 2.100 1.100 2.100-.5 2.100-1.100-.9-1.100-2.100-1.100zM16.500 5.600a.65.5 0 1 0 0 1 .65.5 0 1 0 0-1z"></path>
+            <path fill-rule="evenodd" d="M1.6 9.300C3.200 11.500 7.200 12.800 12 12.800s8.800-1.300 10.400-3.500v7.300c-1.400 2.300-5.500 3.700-10.400 3.700S3 18.900 1.600 16.600zM6.700 16.500c1.300-2.500 5.100-2.800 7-.9.7-.8 1.500-1.300 2.200-1.300.6 0 .8.5.6 1-.3.8-.3 1.600 0 2.400.2.500 0 1-.6 1-.7 0-1.500-.5-2.200-1.300-1.900 1.900-5.700 1.600-7-.9z"></path>
+            <path d="M1.700 18.900c-.2-.4.2-.6.5-.3 2.100 2 5.700 3 9.800 3s7.700-1 9.800-3c.3-.3.7-.1.500.3-1.100 2.700-5.200 4.400-10.300 4.400S2.800 21.600 1.700 18.900z"></path>
+        </symbol>
+        <symbol id="icon-fish" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" d="M1.2 12.6C1 12.2 1 11.8 1.2 11.4 4 5 11.7 4.2 15.8 9.2c1.2-1.6 2.8-2.8 4.5-3.1 1.9-.3 2.7 1.1 2.2 2.8-.6 2.1-.6 4.1 0 6.2.5 1.7-.3 3.1-2.2 2.8-1.7-.3-3.3-1.5-4.5-3.1C11.7 19.8 4 19 1.2 12.6zM6.7 9.2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3z"></path>
+        </symbol>
+        <symbol id="icon-yarn" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" d="M10.8 1.2a9.4 9.4 0 1 1 0 18.8 9.4 9.4 0 1 1 0-18.8zM3.6 9.4c-.9-.1-1.1 1.4-.2 1.6 3.4.6 6 3.2 6.6 6.6.1.9 1.7.7 1.5-.3-.7-4-3.8-7.2-7.9-7.9zM5.9 5.3c-.9-.1-1.1 1.4-.2 1.6 4.4.6 7.9 4 8.6 8.3.1.9 1.6.7 1.5-.2-.7-5-4.8-9-9.9-9.7zM11.2 3.2c-.8-.3-1.4 1-.6 1.4 3 1.3 5.2 3.8 6.2 6.9.3.9 1.7.5 1.5-.4-1.1-3.6-3.7-6.5-7.1-7.9z"></path>
+            <path d="M8.5 18.8c3.2.9 5.4-.2 7.8.5 2.2.7 1.2 3.1 3.2 3.4 1.5.2 2.6-.7 3.1-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </symbol>
+    </svg>
     <div id="site-announcement" class="bg-espresso text-oat text-xs tracking-widest py-2 px-4 text-center">
-        ✦ 質感選物・大圖相簿檢視・一鍵複製商品與規格・即時產出 PNG 購物明細 ✦
+        <svg class="cat-icon" aria-hidden="true"><use href="#icon-paw"></use></svg> 質感選物・大圖相簿檢視・一鍵複製商品與規格・即時產出 PNG 購物明細 <svg class="cat-icon" aria-hidden="true"><use href="#icon-paw"></use></svg>
     </div>
 
     <!-- 頂部導覽列 -->
@@ -154,6 +194,8 @@
                 <div id="cart-items" class="space-y-4 max-h-96 overflow-y-auto pr-1 mb-6">
                     <!-- 購物車項目由 JS 動態生成 -->
                 </div>
+
+                <div id="cart-min-notice" class="hidden bg-cream border border-sand rounded-xl p-3.5 mb-4 text-xs text-espresso space-y-3 leading-relaxed"></div>
 
                 <div class="border-t border-sand pt-4 space-y-4">
                     <div class="flex justify-between items-baseline">
@@ -284,6 +326,35 @@
                 </div>
             </section>
 
+            <!-- 滿額出貨群組 -->
+            <section id="section-mingroup" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                    <div onclick="toggleAdminSection('mingroup')" class="flex-1 cursor-pointer select-none">
+                        <p class="text-xs uppercase tracking-widest text-taupe mb-1">MINIMUM ORDER</p>
+                        <h2 class="text-xl font-semibold text-espresso">滿額出貨群組</h2>
+                    </div>
+                    <button type="button" id="btn-toggle-mingroup" onclick="toggleAdminSection('mingroup')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
+                        收合 ▴
+                    </button>
+                </div>
+
+                <div id="body-mingroup" class="mt-5 pt-5 border-t border-sand space-y-4">
+                    <p class="text-xs text-taupe leading-relaxed">同一組的商品金額會加在一起算（不含運費），沒勾選的商品不受限制。一個商品只能在一組。改完要按「儲存群組設定」才會生效。</p>
+                    <div id="min-group-list" class="divide-y divide-sand border border-sand rounded-xl overflow-hidden bg-oat/50">
+                        <!-- 群組由 JS 動態生成 -->
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="addMinGroup()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">
+                            ＋ 新增群組
+                        </button>
+                        <button type="button" onclick="saveMinGroups()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-mocha hover:bg-espresso text-white transition cursor-pointer shrink-0">
+                            儲存群組設定
+                        </button>
+                        <span id="min-group-unsaved" class="hidden text-xs text-mocha font-medium">有修改，尚未儲存</span>
+                    </div>
+                </div>
+            </section>
+
             <!-- 網站外觀文字、商標與全站字型設定 -->
             <section id="section-appearance" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <div class="flex items-center justify-between gap-3">
@@ -304,7 +375,7 @@
                 <div id="body-appearance" class="mt-6 pt-6 border-t border-sand">
                     <form id="appearance-form" onsubmit="saveAppearanceSettings(event)" class="space-y-4">
                         <div>
-                            <label class="block text-xs tracking-wider text-espresso font-medium mb-1.5">頂部公告條文字</label>
+                            <label class="block text-xs tracking-wider text-espresso font-medium mb-1.5">頂部公告條文字（輸入 ✦ 會顯示成貓掌）</label>
                             <input type="text" id="app-announcement" class="w-full bg-oat border border-sand rounded-xl px-4 py-2.5 text-sm text-espresso focus:outline-none focus:border-mocha">
                         </div>
 
@@ -920,7 +991,7 @@
             </div>
 
             <div class="bg-cream/80 border border-sand rounded-xl p-3.5 text-xs text-espresso space-y-1.5 leading-relaxed">
-                <p id="order-sync-status-banner" class="font-semibold text-mocha">✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：</p>
+                <p id="order-sync-status-banner" class="font-semibold text-mocha"><svg class="cat-icon" aria-hidden="true"><use href="#icon-yarn"></use></svg> 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：</p>
                 <p>① <strong>存圖</strong>　→　手機／平板<strong>長按</strong>圖片｜電腦按<strong>右鍵</strong></p>
                 <p>② <strong>送單</strong>　→　按最下方「<strong>已儲存明細+送出訂單</strong>」</p>
                 <p>③ <strong>確認</strong>　→　把明細圖<strong>私訊給店家</strong></p>
@@ -1083,6 +1154,7 @@
                         categories,
                         appearance: appearanceSettings,
                         shipping: shippingMethods,
+                        minGroups,
                         webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                         products
                     }, null, 2);
@@ -1220,7 +1292,7 @@
         }
 
         // 後台各區塊收合狀態管理
-        const adminSectionKeys = ['config-io', 'category', 'shipping', 'appearance', 'webhook', 'add-product', 'inventory'];
+        const adminSectionKeys = ['config-io', 'category', 'shipping', 'mingroup', 'appearance', 'webhook', 'add-product', 'inventory'];
         let collapsedSections = JSON.parse(localStorage.getItem('my_shop_collapsed_sections'));
         if (!Array.isArray(collapsedSections)) {
             collapsedSections = [];
@@ -1455,6 +1527,212 @@
             try {
                 handle.setPointerCapture(e.pointerId);
             } catch (err) { /* 不支援時仍可用 ↑↓ */ }
+        }
+
+        // 貓咪小圖，每個功能一種：paw 公告、cat 看大圖、can 滿額說明、fish 購物車還差多少、yarn 存檔提醒
+        function catIcon(name) {
+            return `<svg class="cat-icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+        }
+
+        // 文字裡的 ✦ 顯示成指定的小圖（資料仍存 ✦，後台公告打 ✦ 就會變貓掌）
+        function withCatIcon(text, name) {
+            return escapeHtml(text).replace(/✦/g, catIcon(name));
+        }
+
+        // 滿額出貨群組：同組商品合計滿額才能下單
+        const MAX_MIN_GROUPS = 20;
+        const MAX_MIN_AMOUNT = 1000000;
+
+        // 整理成安全的格式；一個商品只會屬於第一個勾到它的群組
+        function normalizeMinGroups(raw) {
+            const ids = new Set();
+            const names = new Set();
+            const taken = new Set();
+            const list = [];
+            (Array.isArray(raw) ? raw : []).forEach(grp => {
+                if (!grp || typeof grp !== 'object' || list.length >= MAX_MIN_GROUPS) return;
+                const name = String(grp.name || '').trim().slice(0, 40);
+                const amount = Math.round(Number(grp.amount));
+                if (!name || names.has(name) || !Number.isFinite(amount) || amount < 1) return;
+                let id = String(grp.id || '');
+                if (!/^[a-z0-9]{1,20}$/.test(id) || ids.has(id)) id = newShippingId(ids);
+                const productIds = [];
+                (Array.isArray(grp.productIds) ? grp.productIds : []).forEach(pid => {
+                    if (typeof pid !== 'number' || !Number.isFinite(pid) || taken.has(pid)) return;
+                    taken.add(pid);
+                    productIds.push(pid);
+                });
+                ids.add(id);
+                names.add(name);
+                list.push({ id, name, amount: Math.min(amount, MAX_MIN_AMOUNT), productIds });
+            });
+            return list;
+        }
+
+        let minGroups = [];
+        try {
+            minGroups = normalizeMinGroups(JSON.parse(localStorage.getItem('my_shop_min_groups')));
+        } catch (err) { /* 沒有舊設定就是不限制 */ }
+
+        // 後台編輯中的內容，按儲存才會套用
+        let minGroupDraft = [];
+        let minGroupDirty = false;
+
+        function getMinGroupOfProduct(productId) {
+            return minGroups.find(grp => grp.productIds.includes(productId)) || null;
+        }
+
+        // 商品旁的說明文字；群組裡只有一個商品時就不提群組名稱
+        function getMinGroupLabel(productId) {
+            const grp = getMinGroupOfProduct(productId);
+            if (!grp) return '';
+            const amountText = `滿 NT$ ${grp.amount.toLocaleString()} 出貨`;
+            const alone = products.filter(p => grp.productIds.includes(p.id)).length === 1;
+            return alone ? `此商品${amountText}` : `${grp.name}　合計${amountText}`;
+        }
+
+        // 購物車裡有買、但還沒滿額的群組
+        function getMinGroupShortages() {
+            return minGroups.map(grp => {
+                const items = cart.filter(item => grp.productIds.includes(item.productId));
+                const sum = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+                return { name: grp.name, amount: grp.amount, sum, lack: grp.amount - sum, count: items.length };
+            }).filter(s => s.count > 0 && s.lack > 0);
+        }
+
+        // 沒滿額就提醒並擋下，回傳 true 代表被擋下
+        function blockIfBelowMinGroup() {
+            const shortages = getMinGroupShortages();
+            if (shortages.length === 0) return false;
+            alert('以下商品還沒達到出貨金額：\n\n' + shortages.map(s =>
+                `．${s.name}\n　滿 NT$ ${s.amount.toLocaleString()} 出貨，還差 NT$ ${s.lack.toLocaleString()}`
+            ).join('\n') + '\n\n請補足金額，或先從購物車移除。');
+            return true;
+        }
+
+        function renderCartMinNotice() {
+            const el = document.getElementById('cart-min-notice');
+            if (!el) return;
+            const shortages = getMinGroupShortages();
+            el.classList.toggle('hidden', shortages.length === 0);
+            el.innerHTML = shortages.map(s => `
+                <div>
+                    <p>${catIcon('fish')} <span class="font-semibold">${escapeHtml(s.name)}</span>　滿 NT$ ${s.amount.toLocaleString()} 出貨</p>
+                    <p>目前合計 NT$ ${s.sum.toLocaleString()}，<span class="text-mocha font-semibold">還差 NT$ ${s.lack.toLocaleString()}</span></p>
+                    <div style="height:6px;border-radius:9px;background:#E4DCD1;margin-top:6px;overflow:hidden"><div style="height:6px;width:${Math.max(0, Math.min(100, Math.floor(s.sum / s.amount * 100)))}%;background:#7A6252"></div></div>
+                </div>`).join('');
+        }
+
+        // 套用已儲存的設定，並重設後台的編輯內容
+        function resetMinGroupDraft() {
+            minGroupDraft = minGroups.map(grp => ({ ...grp, amount: String(grp.amount), productIds: [...grp.productIds], open: false }));
+            minGroupDirty = false;
+            renderMinGroupDraft();
+        }
+
+        function renderMinGroupDraft() {
+            const listEl = document.getElementById('min-group-list');
+            if (!listEl) return;
+            const unsavedEl = document.getElementById('min-group-unsaved');
+            if (unsavedEl) unsavedEl.classList.toggle('hidden', !minGroupDirty);
+            if (minGroupDraft.length === 0) {
+                listEl.innerHTML = '<div class="p-4 text-xs text-taupe text-center">目前沒有群組，所有商品都不限制金額。</div>';
+                return;
+            }
+            const btnClass = 'px-2.5 py-1 rounded-lg text-xs bg-oat hover:bg-cream text-espresso border border-sand transition cursor-pointer';
+            listEl.innerHTML = minGroupDraft.map((grp, idx) => {
+                const rows = products.map(p => {
+                    const checked = grp.productIds.includes(p.id);
+                    if (!checked && !grp.open) return '';
+                    const other = minGroupDraft.find((o, i) => i !== idx && o.productIds.includes(p.id));
+                    return `
+                        <label class="flex items-center gap-2 text-sm ${other ? 'text-taupe' : 'text-espresso cursor-pointer'}">
+                            <input type="checkbox" ${checked ? 'checked' : ''} ${other ? 'disabled' : ''} onchange="toggleMinGroupProduct(${idx}, ${Number(p.id)}, this.checked)" class="accent-mocha">
+                            <span>${escapeHtml(p.name)}${p.active ? '' : '（已下架）'}${other ? `（已在「${escapeHtml(other.name.trim() || '未命名')}」）` : ''}</span>
+                        </label>`;
+                }).join('');
+                return `
+                    <div class="px-4 py-3 bg-white space-y-3">
+                        <input type="text" aria-label="群組名稱" maxlength="40" placeholder="群組名稱，例如：羊年春聯系列" value="${escapeHtml(grp.name)}" oninput="editMinGroup(${idx}, 'name', this)" class="w-full bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="flex items-center gap-1.5 text-xs text-taupe">合計滿 NT$
+                                <input type="number" min="1" max="${MAX_MIN_AMOUNT}" step="1" inputmode="numeric" value="${escapeHtml(grp.amount)}" oninput="editMinGroup(${idx}, 'amount', this)" class="bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha" style="width:110px">
+                                出貨
+                            </label>
+                            <button type="button" onclick="removeMinGroup(${idx})" class="${btnClass}">刪除</button>
+                        </div>
+                        <div class="space-y-2">${rows || '<p class="text-xs text-taupe">還沒勾選商品</p>'}</div>
+                        <button type="button" onclick="toggleMinGroupOpen(${idx})" class="${btnClass}">${grp.open ? '收合商品 ▴' : '選擇商品 ▾'}</button>
+                    </div>`;
+            }).join('');
+        }
+
+        function editMinGroup(idx, field, inputEl) {
+            minGroupDraft[idx][field] = inputEl.validity.badInput ? 'x' : inputEl.value;
+            minGroupDirty = true;
+            document.getElementById('min-group-unsaved').classList.remove('hidden');
+        }
+
+        function toggleMinGroupOpen(idx) {
+            minGroupDraft[idx].open = !minGroupDraft[idx].open;
+            renderMinGroupDraft();
+        }
+
+        function toggleMinGroupProduct(idx, productId, checked) {
+            const taken = minGroupDraft.some((grp, i) => i !== idx && grp.productIds.includes(productId));
+            const ids = minGroupDraft[idx].productIds.filter(id => id !== productId);
+            if (checked && !taken) ids.push(productId);
+            minGroupDraft[idx].productIds = ids;
+            minGroupDirty = true;
+            renderMinGroupDraft();
+        }
+
+        function addMinGroup() {
+            if (minGroupDraft.length >= MAX_MIN_GROUPS) {
+                alert(`群組最多 ${MAX_MIN_GROUPS} 個。`);
+                return;
+            }
+            minGroupDraft.push({ id: newShippingId(new Set(minGroupDraft.map(grp => grp.id))), name: '', amount: '', productIds: [], open: true });
+            minGroupDirty = true;
+            renderMinGroupDraft();
+            document.querySelector('#min-group-list > div:last-child input').focus();
+        }
+
+        function removeMinGroup(idx) {
+            if (!confirm(`確定要刪除群組「${minGroupDraft[idx].name.trim() || '未命名'}」嗎？商品不會被刪除。（按儲存後才會生效）`)) return;
+            minGroupDraft.splice(idx, 1);
+            minGroupDirty = true;
+            renderMinGroupDraft();
+        }
+
+        function saveMinGroups() {
+            const names = new Set();
+            const next = [];
+            for (let i = 0; i < minGroupDraft.length; i++) {
+                const grp = minGroupDraft[i];
+                const name = grp.name.trim();
+                const amount = Number(grp.amount.trim());
+                const productIds = grp.productIds.filter(id => products.some(p => p.id === id));
+                let problem = '';
+                if (!name) problem = `第 ${i + 1} 個群組還沒填名稱。`;
+                else if (names.has(name)) problem = `群組「${name}」重複了，請改成不同的名稱。`;
+                else if (!Number.isInteger(amount) || amount < 1 || amount > MAX_MIN_AMOUNT) problem = `群組「${name}」的金額請填 1 到 ${MAX_MIN_AMOUNT} 的整數。`;
+                else if (productIds.length === 0) problem = `群組「${name}」還沒勾選商品。`;
+                if (problem) {
+                    alert(problem);
+                    return;
+                }
+                names.add(name);
+                next.push({ id: grp.id, name, amount, productIds });
+            }
+            minGroups = normalizeMinGroups(next);
+            localStorage.setItem('my_shop_min_groups', JSON.stringify(minGroups));
+            resetMinGroupDraft();
+            renderAdmin();
+            renderStore();
+            renderCart();
+            syncConfigToGithub({ silent: true });
+            alert('滿額出貨群組已儲存！');
         }
 
         function saveCategories() {
@@ -2031,7 +2309,7 @@
 
         function applyAppearanceSettings() {
             appearanceSettings.brandLogoSize = clampLogoSize(appearanceSettings.brandLogoSize);
-            document.getElementById('site-announcement').textContent = appearanceSettings.announcement;
+            document.getElementById('site-announcement').innerHTML = withCatIcon(appearanceSettings.announcement, 'paw');
 
             const headerLogoEl = document.getElementById('site-brand-logo');
             const headerTitleEl = document.getElementById('site-brand-title');
@@ -2560,6 +2838,11 @@
                 }
             }
 
+            if (Array.isArray(data.minGroups)) {
+                minGroups = normalizeMinGroups(data.minGroups);
+                if (persistLocal) localStorage.setItem('my_shop_min_groups', JSON.stringify(minGroups));
+            }
+
             if (Array.isArray(data.shipping)) {
                 shippingMethods = normalizeShippingMethods(data.shipping);
                 if (persistLocal) localStorage.setItem('my_shop_shipping', JSON.stringify(shippingMethods));
@@ -2600,6 +2883,7 @@
                 localStorage.setItem('my_shop_cart', JSON.stringify(cart));
             }
 
+            resetMinGroupDraft();
             applyAppearanceSettings();
             renderCategorySelects();
             renderAdminCategories();
@@ -2615,6 +2899,7 @@
                 categories,
                 appearance: appearanceSettings,
                 shipping: shippingMethods,
+                minGroups,
                 webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                 products
             };
@@ -4528,6 +4813,7 @@
                             <div class="p-5">
                                 ${catBadge}
                                 <h3 class="font-semibold text-base text-espresso mb-1.5 leading-snug">${escapeHtml(p.name)}</h3>
+                                ${getMinGroupLabel(p.id) ? `<p class="text-xs text-mocha font-medium mb-1.5">${catIcon('can')} ${escapeHtml(getMinGroupLabel(p.id))}</p>` : ''}
                                 <div class="mb-1 flex flex-wrap items-baseline gap-2">
                                     ${isCurrentOos
                                         ? `<span class="text-mocha font-semibold text-base">此規格缺貨中</span>`
@@ -4536,7 +4822,7 @@
                                     ${hasVariantDiff ? `<span class="text-[11px] text-taupe">（本款 NT$ ${priceRange.min.toLocaleString()} ～ ${priceRange.max.toLocaleString()}）</span>` : ''}
                                 </div>
                                 <p onclick="openLightbox(${p.id}, ${activeImgIdx})" class="text-[11px] text-taupe hover:text-espresso underline underline-offset-2 mb-4 cursor-pointer">
-                                    ✦ 點擊圖片查看放大圖與商品解說
+                                    ${catIcon('cat')} 點擊圖片查看放大圖與商品解說
                                 </p>
                                 
                                 <div class="space-y-3.5 mb-2">
@@ -4642,6 +4928,7 @@
         }
 
         function renderCart() {
+            renderCartMinNotice();
             const container = document.getElementById('cart-items');
             const totalEl = document.getElementById('cart-total');
 
@@ -4869,6 +5156,8 @@
                 return;
             }
 
+            if (blockIfBelowMinGroup()) return;
+
             updateOrderPreview();
             document.getElementById('order-modal').classList.remove('hidden');
         }
@@ -4883,7 +5172,7 @@
             const statusBannerEl = document.getElementById('order-sync-status-banner');
             if (imgEl) imgEl.src = dataUrl;
             if (statusBannerEl) {
-                statusBannerEl.textContent = syncStatusMessage || '✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：';
+                statusBannerEl.innerHTML = withCatIcon(syncStatusMessage || '✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：', 'yarn');
             }
             if (modalEl) modalEl.classList.remove('hidden');
         }
@@ -4978,9 +5267,12 @@
             const totalHeight = 132 + wrappedInfo.length * lineHeight + 44 + Math.max(itemsHeight, 60) + 112 + feeLines.length * 28;
 
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = totalHeight;
+            // 用 3 倍解析度畫，手機看才清楚；訂單很長時自動降低，避免超過 iPhone／iPad 的圖片上限
+            const scale = Math.max(1, Math.min(3, Math.sqrt(12000000 / (width * totalHeight))));
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round(totalHeight * scale);
             const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
 
             ctx.fillStyle = '#FAF8F5';
             ctx.fillRect(0, 0, width, totalHeight);
@@ -5146,6 +5438,8 @@
                 return;
             }
 
+            if (blockIfBelowMinGroup()) return;
+
             // 沒選取貨方式就不能送出，避免漏算運費
             if (!getSelectedShippingMethod()) {
                 alert('請先選擇取貨方式。');
@@ -5298,6 +5592,7 @@
         }
 
         function renderAdmin() {
+            renderMinGroupDraft(); // 商品增刪改名後，群組的勾選清單也要更新
             const tbody = document.getElementById('admin-product-list');
             const countEl = document.getElementById('admin-filtered-count');
             renderAdminCategoryFilterSelect();
@@ -5339,9 +5634,11 @@
                     </select>
                 `;
 
-                const descIndicator = (p.description && p.description.trim())
+                const minLabel = getMinGroupLabel(p.id);
+                const minIndicator = minLabel ? `<div class="text-[11px] text-mocha font-medium mt-1">${escapeHtml(minLabel)}</div>` : '';
+                const descIndicator = minIndicator + ((p.description && p.description.trim())
                     ? `<div class="text-[11px] text-taupe mt-1 line-clamp-1 max-w-[260px]">簡介：${escapeHtml(p.description.trim())}</div>`
-                    : '';
+                    : '');
 
                 const groups = Array.isArray(p.specGroups) ? p.specGroups : [];
                 const specRowsHtml = groups.length > 0
@@ -5610,6 +5907,7 @@
 
         applyAdminSectionCollapse();
         renderShippingSettings();
+        resetMinGroupDraft();
         applyAppearanceSettings();
         initGithubSyncUI();
         initGithubFolderInputs();
