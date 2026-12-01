@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T17:25:28.216Z",
+  "updatedAt": "2026-12-01T17:27:21.153Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -1133,7 +1133,7 @@
       "variantOutOfStock": {},
       "pet": {
         "max": 3,
-        "extra": 0,
+        "extra": 60,
         "art": true,
         "rules": [
           {
