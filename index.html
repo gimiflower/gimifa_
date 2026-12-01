@@ -65,6 +65,17 @@
             }
         }
     </style>
+    <style>
+        /* 購物車固定在頁首正下方；--header-h 由程式依實際頁首高度更新。螢幕太矮時只捲動商品清單 */
+        @media (min-width: 1024px) {
+            #cart-aside-box {
+                top: calc(var(--header-h, 96px) + 16px) !important;
+            }
+            #cart-items {
+                max-height: max(120px, min(24rem, calc(100vh - var(--header-h, 96px) - 370px))) !important;
+            }
+        }
+    </style>
     <!-- Tailwind 3.4.17 預先編譯；用到新樣式時要重新編譯 tailwind.css 並改 v= -->
     <link rel="stylesheet" href="./tailwind.css?v=20261201">
 </head><body class="font-sans antialiased selection:bg-cream selection:text-espresso">
@@ -869,7 +880,7 @@
                     <input type="text" id="order-ig-account" oninput="updateOrderPreview()" class="w-full bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha">
                 </div>
                 <div>
-                    <label class="block text-xs tracking-wider text-espresso font-medium mb-1.5">取貨方式</label>
+                    <label for="order-pickup-method" class="block text-xs tracking-wider text-espresso font-medium mb-1.5">取貨方式（必選）</label>
                     <select id="order-pickup-method" onchange="updateOrderPreview()" class="w-full bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha">
                         <!-- 選項由後台的運費設定產生 -->
                     </select>
@@ -890,8 +901,8 @@
                 <button type="button" onclick="closeModal()" class="px-4 py-2.5 border border-sand text-espresso rounded-xl text-sm hover:bg-cream transition cursor-pointer">
                     關閉
                 </button>
-                <button type="button" onclick="exportOrderPngAndSubmit()" id="btn-export-png" class="px-5 py-2.5 bg-espresso hover:bg-mocha text-white rounded-xl text-sm tracking-wider font-medium transition cursor-pointer">
-                    送出訂單並預覽 PNG 明細
+                <button type="button" onclick="previewOrderReceipt()" id="btn-export-png" class="px-5 py-2.5 bg-espresso hover:bg-mocha text-white rounded-xl text-sm tracking-wider font-medium transition cursor-pointer">
+                    預覽訂單明細
                 </button>
             </div>
         </div>
@@ -902,25 +913,32 @@
         <div class="bg-white border border-sand rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4" onclick="event.stopPropagation()">
             <div class="flex justify-between items-start pb-3 border-b border-sand">
                 <div>
-                    <p class="text-xs uppercase tracking-widest text-taupe mb-1">ORDER RECEIPT PNG</p>
-                    <h3 class="text-xl font-semibold text-espresso">訂單明細 PNG 預覽</h3>
+                    <p class="text-xs uppercase tracking-widest text-taupe mb-1">ORDER RECEIPT</p>
+                    <h3 class="text-xl font-semibold text-espresso">訂單明細預覽</h3>
                 </div>
                 <button type="button" onclick="closePngPreviewModal()" class="text-taupe hover:text-espresso text-lg leading-none px-2 py-1 cursor-pointer">✕</button>
             </div>
 
             <div class="bg-cream/80 border border-sand rounded-xl p-3.5 text-xs text-espresso space-y-1.5 leading-relaxed">
                 <p id="order-sync-status-banner" class="font-semibold text-mocha">✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：</p>
-                <p>．<strong>電腦版</strong>：在下方明細圖片上按<strong>右鍵</strong>，選擇「<strong>另存圖片...</strong>」即可存至電腦。</p>
-                <p>．<strong>手機／平板</strong>：<strong>長按</strong>下方明細圖片，選擇「<strong>儲存圖片</strong>」或「<strong>加入照片</strong>」即可存入手機相簿。</p>
+                <p>① <strong>存圖</strong>　→　手機／平板<strong>長按</strong>圖片｜電腦按<strong>右鍵</strong></p>
+                <p>② <strong>送單</strong>　→　按最下方「<strong>已儲存明細+送出訂單</strong>」</p>
+                <p>③ <strong>確認</strong>　→　把明細圖<strong>私訊給店家</strong></p>
             </div>
 
             <div class="bg-oat border border-sand rounded-2xl p-3 flex items-center justify-center overflow-hidden">
-                <img id="order-receipt-preview-img" src="" alt="訂單明細 PNG 圖檔" class="max-h-[52vh] w-auto object-contain rounded-xl shadow-xs">
+                <img id="order-receipt-preview-img" src="" alt="訂單明細圖檔" class="max-h-[52vh] w-auto object-contain rounded-xl shadow-xs">
             </div>
 
-            <div class="flex justify-end pt-2">
-                <button type="button" onclick="closePngPreviewModal()" class="px-6 py-2.5 bg-espresso hover:bg-mocha text-white rounded-xl text-sm tracking-wider font-medium transition cursor-pointer">
-                    已完成存檔，關閉視窗
+            <div class="flex flex-wrap justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closePngPreviewModal()" class="px-4 py-2.5 border border-sand text-espresso rounded-xl text-sm hover:bg-cream transition cursor-pointer">
+                    繼續選購
+                </button>
+                <button type="button" onclick="backToOrderForm()" class="px-4 py-2.5 border border-sand text-espresso rounded-xl text-sm hover:bg-cream transition cursor-pointer">
+                    修改訂購資訊
+                </button>
+                <button type="button" id="btn-confirm-order" onclick="confirmOrderSaved()" class="px-5 py-2.5 bg-espresso hover:bg-mocha text-white rounded-xl text-sm tracking-wider font-medium transition cursor-pointer">
+                    已儲存明細+送出訂單
                 </button>
             </div>
         </div>
@@ -1294,7 +1312,7 @@
 
         function getSelectedShippingMethod() {
             const selectEl = document.getElementById('order-pickup-method');
-            return shippingMethods.find(m => m.id === selectEl.value) || shippingMethods[0];
+            return shippingMethods.find(m => m.id === selectEl.value) || null; // 還沒選
         }
 
         // 套用已儲存的設定：更新結帳選單，並重設後台的編輯內容
@@ -1302,10 +1320,10 @@
             const selectEl = document.getElementById('order-pickup-method');
             if (selectEl) {
                 const keep = selectEl.value;
-                selectEl.innerHTML = shippingMethods.map(m =>
+                selectEl.innerHTML = '<option value="">請選擇取貨方式</option>' + shippingMethods.map(m =>
                     `<option value="${m.id}">${escapeHtml(m.fee > 0 ? `${m.name}＋運費 $${m.fee.toLocaleString()}` : m.name)}</option>`
                 ).join('');
-                selectEl.value = shippingMethods.some(m => m.id === keep) ? keep : shippingMethods[0].id;
+                selectEl.value = shippingMethods.some(m => m.id === keep) ? keep : '';
             }
             shippingDraft = shippingMethods.map(m => ({ ...m, fee: String(m.fee) }));
             renderShippingDraft(false);
@@ -4729,6 +4747,22 @@
             });
         }
 
+        // 頁首高度會隨商標、字型、螢幕寬度改變，量好後給購物車定位用
+        function updateHeaderHeightVar() {
+            const headerEl = document.querySelector('header');
+            if (headerEl) {
+                document.documentElement.style.setProperty('--header-h', `${Math.ceil(headerEl.getBoundingClientRect().height)}px`);
+            }
+        }
+        updateHeaderHeightVar();
+        window.addEventListener('resize', updateHeaderHeightVar, { passive: true });
+        window.addEventListener('scroll', updateHeaderHeightVar, { passive: true });
+        window.addEventListener('load', updateHeaderHeightVar);
+        document.getElementById('site-brand-logo').addEventListener('load', updateHeaderHeightVar);
+        if (typeof ResizeObserver === 'function') {
+            new ResizeObserver(updateHeaderHeightVar).observe(document.querySelector('header'));
+        }
+
         window.addEventListener('scroll', updateMobileFloatingButtons, { passive: true });
         window.addEventListener('resize', updateMobileFloatingButtons, { passive: true });
 
@@ -4754,7 +4788,7 @@
             const customerName = document.getElementById('order-customer-name').value.trim();
             const igAccount = document.getElementById('order-ig-account').value.trim();
             const shippingMethod = getSelectedShippingMethod();
-            const pickupMethod = shippingMethod.name;
+            const pickupMethod = shippingMethod ? shippingMethod.name : '尚未選擇';
             const note = document.getElementById('order-note-input').value.trim();
             const createdAt = new Date().toLocaleString('zh-TW');
 
@@ -4765,7 +4799,7 @@
                 return `${idx + 1}. ${item.name} [${item.spec}] x ${item.qty} ($${sub.toLocaleString()})`;
             }).join(' / ');
 
-            const shippingFee = shippingMethod.fee;
+            const shippingFee = shippingMethod ? shippingMethod.fee : 0;
             const total = subtotal + shippingFee;
             if (shippingFee > 0) {
                 // 試算表的商品明細最多 1500 字，明細太長時先縮短商品，確保運費一定寫得進去
@@ -4825,7 +4859,7 @@
             document.getElementById('order-text').value = buildOrderSummaryText();
             const { subtotal, shippingFee, total } = getOrderPayload();
             document.getElementById('order-sum-subtotal').textContent = `NT$ ${subtotal.toLocaleString()}`;
-            document.getElementById('order-sum-shipping').textContent = `NT$ ${shippingFee.toLocaleString()}`;
+            document.getElementById('order-sum-shipping').textContent = getSelectedShippingMethod() ? `NT$ ${shippingFee.toLocaleString()}` : '請先選擇取貨方式';
             document.getElementById('order-sum-total').textContent = `NT$ ${total.toLocaleString()}`;
         }
 
@@ -4855,6 +4889,8 @@
         }
 
         function closePngPreviewModal() {
+            // 只是關閉預覽：不送單，購物車和填寫內容都保留
+            pendingOrder = null;
             const modalEl = document.getElementById('png-preview-modal');
             if (modalEl) modalEl.classList.add('hidden');
         }
@@ -5101,26 +5137,54 @@
                 : '✦ 請將下方明細圖存檔，並傳送給店家確認，才算完成下單：';
         }
 
-        function exportOrderPngAndSubmit() {
+        // 預覽中、還沒送出的訂單（送出的內容和明細圖完全相同）
+        let pendingOrder = null;
+
+        function previewOrderReceipt() {
             if (cart.length === 0) {
                 alert('購物車目前是空的，請先選擇商品與規格。');
                 return;
             }
 
+            // 沒選取貨方式就不能送出，避免漏算運費
+            if (!getSelectedShippingMethod()) {
+                alert('請先選擇取貨方式。');
+                document.getElementById('order-pickup-method').focus();
+                return;
+            }
+
             const payload = getOrderPayload();
+            payload.items = JSON.parse(JSON.stringify(payload.items));
             const receiptPngBase64 = generateOrderPngDataUrl(payload);
-            const syncStatusMessage = silentlySyncOrderToSheet(payload, Boolean(receiptPngBase64));
+            pendingOrder = { payload, hasReceiptPng: Boolean(receiptPngBase64) };
+
+            closeModal();
+            openPngPreviewModal(receiptPngBase64);
+        }
+
+        function backToOrderForm() {
+            closePngPreviewModal();
+            generateOrderSummary();
+        }
+
+        // 顧客確認已存檔，這時才把訂單寫回試算表並清空購物車
+        function confirmOrderSaved() {
+            if (!pendingOrder) return;
+            const { payload, hasReceiptPng } = pendingOrder;
+            pendingOrder = null; // 先清掉，連按兩下也只會送一次
+            silentlySyncOrderToSheet(payload, hasReceiptPng);
 
             cart = [];
             localStorage.setItem('my_shop_cart', JSON.stringify(cart));
             renderCart();
-            closeModal();
 
             document.getElementById('order-customer-name').value = '';
             document.getElementById('order-ig-account').value = '';
             document.getElementById('order-note-input').value = '';
+            document.getElementById('order-pickup-method').value = '';
 
-            openPngPreviewModal(receiptPngBase64, syncStatusMessage);
+            closePngPreviewModal();
+            alert('訂單已送出！請將剛才存下的明細圖傳送給店家確認，才算完成下單。');
         }
 
         function updateProductCategoryQuick(productId, nextCat) {
