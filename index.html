@@ -1011,11 +1011,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
                 <div>
-                    <label class="block text-xs tracking-wider text-espresso font-medium mb-1.5">訂購人</label>
+                    <label for="order-customer-name" class="block text-xs tracking-wider text-espresso font-medium mb-1.5">訂購人（必填）</label>
                     <input type="text" id="order-customer-name" oninput="updateOrderPreview()" class="w-full bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha">
                 </div>
                 <div>
-                    <label class="block text-xs tracking-wider text-espresso font-medium mb-1.5">IG 帳號</label>
+                    <label for="order-ig-account" class="block text-xs tracking-wider text-espresso font-medium mb-1.5">IG 帳號（必填）</label>
                     <input type="text" id="order-ig-account" oninput="updateOrderPreview()" class="w-full bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha">
                 </div>
                 <div>
@@ -5559,6 +5559,16 @@
             }
 
             if (blockIfBelowMinGroup()) return;
+
+            // 訂購人和 IG 帳號必填（只打空白不算）
+            for (const [id, label] of [['order-customer-name', '訂購人'], ['order-ig-account', 'IG 帳號']]) {
+                const inputEl = document.getElementById(id);
+                if (!inputEl.value.trim()) {
+                    alert(`請先填寫${label}。`);
+                    inputEl.focus();
+                    return;
+                }
+            }
 
             // 沒選取貨方式就不能送出，避免漏算運費
             if (!getSelectedShippingMethod()) {
