@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T10:15:57.166Z",
+  "updatedAt": "2026-12-01T13:29:48.234Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -380,7 +380,7 @@
     {
       "id": 1,
       "name": "QQ饅頭",
-      "price": 350,
+      "price": 380,
       "specs": [
         "暖色系",
         "冷色系",
@@ -429,14 +429,14 @@
           "items": [
             {
               "name": "只有Q大頭",
-              "priceMode": "none",
-              "priceValue": null,
+              "priceMode": "fixed",
+              "priceValue": 380,
               "outOfStock": false
             },
             {
               "name": "全身",
-              "priceMode": "none",
-              "priceValue": null,
+              "priceMode": "fixed",
+              "priceValue": 480,
               "outOfStock": false
             }
           ]
