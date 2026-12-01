@@ -155,7 +155,7 @@
                         確認明細與填寫資訊
                     </button>
                     <p class="text-[11px] text-taupe text-center leading-relaxed">
-                        本系統僅計算商品明細與總額，不含線上金流刷卡功能。
+                        運費依取貨方式，於下一步加入總計。<br>本系統僅計算商品明細與總額，不含線上金流刷卡功能。
                     </p>
                 </div>
             </aside>
@@ -240,6 +240,35 @@
 
                     <div id="admin-category-list" class="divide-y divide-sand border border-sand rounded-xl overflow-hidden bg-oat/50">
                         <!-- 分類列表由 JS 動態生成 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 運費設定 -->
+            <section id="section-shipping" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                    <div onclick="toggleAdminSection('shipping')" class="flex-1 cursor-pointer select-none">
+                        <p class="text-xs uppercase tracking-widest text-taupe mb-1">SHIPPING FEES</p>
+                        <h2 class="text-xl font-semibold text-espresso">運費設定</h2>
+                    </div>
+                    <button type="button" id="btn-toggle-shipping" onclick="toggleAdminSection('shipping')" class="px-3.5 py-1.5 rounded-xl text-xs bg-oat hover:bg-cream text-espresso border border-sand font-medium transition cursor-pointer shrink-0">
+                        收合 ▴
+                    </button>
+                </div>
+
+                <div id="body-shipping" class="mt-5 pt-5 border-t border-sand space-y-4">
+                    <p class="text-xs text-taupe leading-relaxed">可修改名稱與運費、拖曳 <span class="font-semibold text-espresso">⋮⋮</span> 或用 <span class="font-semibold text-espresso">↑ / ↓</span> 調整順序。運費填 0 或留空代表不收。改完要按「儲存運費設定」才會生效。</p>
+                    <div id="shipping-method-list" class="divide-y divide-sand border border-sand rounded-xl overflow-hidden bg-oat/50">
+                        <!-- 運輸方式由 JS 動態生成 -->
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="addShippingMethod()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">
+                            ＋ 新增運輸方式
+                        </button>
+                        <button type="button" onclick="saveShippingMethods()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-mocha hover:bg-espresso text-white transition cursor-pointer shrink-0">
+                            儲存運費設定
+                        </button>
+                        <span id="shipping-unsaved" class="hidden text-xs text-mocha font-medium">有修改，尚未儲存</span>
                     </div>
                 </div>
             </section>
@@ -842,10 +871,7 @@
                 <div>
                     <label class="block text-xs tracking-wider text-espresso font-medium mb-1.5">取貨方式</label>
                     <select id="order-pickup-method" onchange="updateOrderPreview()" class="w-full bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha">
-                        <option value="工作室自取／面交">工作室自取／面交</option>
-                        <option value="超商店到店（7-11 / 全家）">超商店到店（7-11 / 全家）</option>
-                        <option value="宅配寄送">宅配寄送</option>
-                        <option value="其他方式（請於備註說明）">其他方式（請於備註說明）</option>
+                        <!-- 選項由後台的運費設定產生 -->
                     </select>
                 </div>
                 <div>
@@ -855,6 +881,11 @@
             </div>
 
             <textarea id="order-text" rows="11" readonly class="w-full bg-oat border border-sand rounded-xl p-3.5 text-xs text-espresso font-mono leading-relaxed mb-5 focus:outline-none"></textarea>
+            <div class="border-t border-sand pt-4 mb-4 space-y-1.5 text-sm text-espresso">
+                <div class="flex justify-between"><span class="text-taupe">商品小計</span><span id="order-sum-subtotal"></span></div>
+                <div class="flex justify-between"><span class="text-taupe">運費</span><span id="order-sum-shipping"></span></div>
+                <div class="flex justify-between font-semibold"><span>總計金額</span><span id="order-sum-total"></span></div>
+            </div>
             <div class="flex flex-wrap justify-end gap-2.5">
                 <button type="button" onclick="closeModal()" class="px-4 py-2.5 border border-sand text-espresso rounded-xl text-sm hover:bg-cream transition cursor-pointer">
                     關閉
@@ -1033,6 +1064,7 @@
                         updatedAt: new Date().toISOString(),
                         categories,
                         appearance: appearanceSettings,
+                        shipping: shippingMethods,
                         webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                         products
                     }, null, 2);
@@ -1170,7 +1202,7 @@
         }
 
         // 後台各區塊收合狀態管理
-        const adminSectionKeys = ['config-io', 'category', 'appearance', 'webhook', 'add-product', 'inventory'];
+        const adminSectionKeys = ['config-io', 'category', 'shipping', 'appearance', 'webhook', 'add-product', 'inventory'];
         let collapsedSections = JSON.parse(localStorage.getItem('my_shop_collapsed_sections'));
         if (!Array.isArray(collapsedSections)) {
             collapsedSections = [];
@@ -1212,6 +1244,200 @@
         let selectedCategoryFilter = 'ALL';
         let adminCategoryFilter = 'ALL';
         let draggedCategoryIndex = null;
+
+        // 運輸方式與運費。名稱上限配合試算表欄位（50 字）
+        const MAX_SHIPPING_FEE = 10000;
+        const MAX_SHIPPING_METHODS = 20;
+        const MAX_SHIPPING_NAME = 40;
+        const defaultShippingMethods = [
+            { id: 'pickup', name: '工作室自取／面交', fee: 0 },
+            { id: 'store', name: '超商店到店（7-11 / 全家）', fee: 0 },
+            { id: 'home', name: '宅配寄送', fee: 0 },
+            { id: 'other', name: '其他方式（請於備註說明）', fee: 0 }
+        ];
+
+        // 整理成安全的格式；完全沒有可用的項目時回到預設，顧客才不會沒得選
+        function normalizeShippingMethods(raw) {
+            const ids = new Set();
+            const names = new Set();
+            const list = [];
+            (Array.isArray(raw) ? raw : []).forEach(m => {
+                if (!m || typeof m !== 'object' || list.length >= MAX_SHIPPING_METHODS) return;
+                const name = String(m.name || '').trim().slice(0, MAX_SHIPPING_NAME);
+                if (!name || names.has(name)) return;
+                let id = String(m.id || '');
+                if (!/^[a-z0-9]{1,20}$/.test(id) || ids.has(id)) id = newShippingId(ids);
+                const fee = Math.round(Number(m.fee));
+                ids.add(id);
+                names.add(name);
+                list.push({ id, name, fee: Number.isFinite(fee) ? Math.min(Math.max(fee, 0), MAX_SHIPPING_FEE) : 0 });
+            });
+            return list.length > 0 ? list : defaultShippingMethods.map(m => ({ ...m }));
+        }
+
+        function newShippingId(used) {
+            let id;
+            do {
+                id = 'm' + Math.random().toString(36).slice(2, 10);
+            } while (used.has(id));
+            return id;
+        }
+
+        let shippingMethods = normalizeShippingMethods(null);
+        try {
+            shippingMethods = normalizeShippingMethods(JSON.parse(localStorage.getItem('my_shop_shipping')));
+        } catch (err) { /* 沒有舊設定就用預設 */ }
+
+        // 後台編輯中的內容，按儲存才會套用
+        let shippingDraft = [];
+        let shippingDrag = null;
+
+        function getSelectedShippingMethod() {
+            const selectEl = document.getElementById('order-pickup-method');
+            return shippingMethods.find(m => m.id === selectEl.value) || shippingMethods[0];
+        }
+
+        // 套用已儲存的設定：更新結帳選單，並重設後台的編輯內容
+        function renderShippingSettings() {
+            const selectEl = document.getElementById('order-pickup-method');
+            if (selectEl) {
+                const keep = selectEl.value;
+                selectEl.innerHTML = shippingMethods.map(m =>
+                    `<option value="${m.id}">${escapeHtml(m.fee > 0 ? `${m.name}＋運費 $${m.fee.toLocaleString()}` : m.name)}</option>`
+                ).join('');
+                selectEl.value = shippingMethods.some(m => m.id === keep) ? keep : shippingMethods[0].id;
+            }
+            shippingDraft = shippingMethods.map(m => ({ ...m, fee: String(m.fee) }));
+            renderShippingDraft(false);
+        }
+
+        function renderShippingDraft(changed) {
+            const listEl = document.getElementById('shipping-method-list');
+            if (!listEl) return;
+            shippingDrag = null;
+            const last = shippingDraft.length - 1;
+            const btnClass = 'px-2.5 py-1 rounded-lg text-xs bg-oat hover:bg-cream text-espresso border border-sand transition cursor-pointer';
+            listEl.innerHTML = shippingDraft.map((m, idx) => `
+                <div data-ship-row="${idx}" class="flex flex-wrap items-center gap-2 px-4 py-3 bg-white">
+                    <span onpointerdown="startShippingDrag(event, ${idx})" title="按住拖曳調整順序" style="touch-action:none" class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-lg text-taupe hover:text-espresso hover:bg-cream cursor-grab active:cursor-grabbing select-none font-bold tracking-tighter">⋮⋮</span>
+                    <input type="text" aria-label="運輸方式名稱" maxlength="${MAX_SHIPPING_NAME}" placeholder="運輸方式名稱" value="${escapeHtml(m.name)}" oninput="editShippingDraft(${idx}, 'name', this)" class="flex-1 bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha" style="min-width:150px">
+                    <label class="flex items-center gap-1.5 text-xs text-taupe">運費
+                        <input type="number" min="0" max="${MAX_SHIPPING_FEE}" step="1" inputmode="numeric" value="${escapeHtml(m.fee)}" oninput="editShippingDraft(${idx}, 'fee', this)" class="bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha" style="width:96px">
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" title="上移" onclick="moveShippingDraft(${idx}, ${idx - 1})" ${idx === 0 ? 'disabled style="opacity:.35"' : ''} class="${btnClass}">↑</button>
+                        <button type="button" title="下移" onclick="moveShippingDraft(${idx}, ${idx + 1})" ${idx === last ? 'disabled style="opacity:.35"' : ''} class="${btnClass}">↓</button>
+                        <button type="button" onclick="removeShippingMethod(${idx})" class="${btnClass}">刪除</button>
+                    </div>
+                </div>`).join('');
+            markShippingUnsaved(changed);
+        }
+
+        function markShippingUnsaved(changed) {
+            const el = document.getElementById('shipping-unsaved');
+            if (el) el.classList.toggle('hidden', !changed);
+        }
+
+        function editShippingDraft(idx, field, inputEl) {
+            // 數字欄打到一半不合法時記成無效內容，儲存時會被擋下
+            shippingDraft[idx][field] = inputEl.validity.badInput ? 'x' : inputEl.value;
+            markShippingUnsaved(true);
+        }
+
+        function moveShippingDraft(from, to) {
+            if (from === to || to < 0 || to >= shippingDraft.length) return;
+            const [moved] = shippingDraft.splice(from, 1);
+            shippingDraft.splice(to, 0, moved);
+            renderShippingDraft(true);
+        }
+
+        function addShippingMethod() {
+            if (shippingDraft.length >= MAX_SHIPPING_METHODS) {
+                alert(`運輸方式最多 ${MAX_SHIPPING_METHODS} 種。`);
+                return;
+            }
+            shippingDraft.push({ id: newShippingId(new Set(shippingDraft.map(m => m.id))), name: '', fee: '0' });
+            renderShippingDraft(true);
+            document.querySelector('#shipping-method-list > div:last-child input').focus();
+        }
+
+        function removeShippingMethod(idx) {
+            if (shippingDraft.length <= 1) {
+                alert('至少要保留一種運輸方式。');
+                return;
+            }
+            if (!confirm(`確定要刪除「${shippingDraft[idx].name.trim() || '未命名'}」嗎？（按儲存後才會生效）`)) return;
+            shippingDraft.splice(idx, 1);
+            renderShippingDraft(true);
+        }
+
+        function saveShippingMethods() {
+            const names = new Set();
+            const next = [];
+            for (let i = 0; i < shippingDraft.length; i++) {
+                const m = shippingDraft[i];
+                const name = m.name.trim();
+                const feeText = m.fee.trim();
+                const fee = feeText === '' ? 0 : Number(feeText);
+                let problem = '';
+                if (!name) problem = `第 ${i + 1} 個運輸方式還沒填名稱。`;
+                else if (names.has(name)) problem = `「${name}」重複了，請改成不同的名稱。`;
+                else if (!Number.isInteger(fee) || fee < 0 || fee > MAX_SHIPPING_FEE) problem = `「${name}」的運費請填 0 到 ${MAX_SHIPPING_FEE} 的整數。`;
+                if (problem) {
+                    alert(problem);
+                    return;
+                }
+                names.add(name);
+                next.push({ id: m.id, name, fee });
+            }
+            shippingMethods = normalizeShippingMethods(next);
+            localStorage.setItem('my_shop_shipping', JSON.stringify(shippingMethods));
+            renderShippingSettings();
+            syncConfigToGithub({ silent: true });
+            alert('運費設定已儲存！');
+        }
+
+        // 拖曳排序：用 pointer 事件，滑鼠和手機手指都能拖
+        function startShippingDrag(e, idx) {
+            if (shippingDrag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+            e.preventDefault();
+            const handle = e.currentTarget;
+            const rows = Array.from(document.querySelectorAll('#shipping-method-list > div'));
+            shippingDrag = { insertAt: idx };
+            rows[idx].classList.add('opacity-50');
+
+            const clear = () => rows.forEach(row => row.classList.remove('drag-over-top', 'drag-over-bottom'));
+            const onMove = ev => {
+                if (ev.pointerId !== e.pointerId) return;
+                clear();
+                // 手指上方有幾列的中線，就插在第幾個位置
+                const gap = rows.filter(row => {
+                    const rect = row.getBoundingClientRect();
+                    return ev.clientY > rect.top + rect.height / 2;
+                }).length;
+                shippingDrag.insertAt = gap > idx ? gap - 1 : gap;
+                if (shippingDrag.insertAt === idx) return;
+                if (gap < rows.length) rows[gap].classList.add('drag-over-top');
+                else rows[rows.length - 1].classList.add('drag-over-bottom');
+            };
+            const finish = ev => {
+                if (ev.pointerId !== e.pointerId) return;
+                handle.removeEventListener('pointermove', onMove);
+                handle.removeEventListener('pointerup', finish);
+                handle.removeEventListener('pointercancel', finish);
+                clear();
+                rows[idx].classList.remove('opacity-50');
+                const to = shippingDrag ? shippingDrag.insertAt : idx;
+                shippingDrag = null;
+                if (ev.type === 'pointerup') moveShippingDraft(idx, to);
+            };
+            handle.addEventListener('pointermove', onMove);
+            handle.addEventListener('pointerup', finish);
+            handle.addEventListener('pointercancel', finish);
+            try {
+                handle.setPointerCapture(e.pointerId);
+            } catch (err) { /* 不支援時仍可用 ↑↓ */ }
+        }
 
         function saveCategories() {
             localStorage.setItem('my_shop_categories', JSON.stringify(categories));
@@ -2316,6 +2542,12 @@
                 }
             }
 
+            if (Array.isArray(data.shipping)) {
+                shippingMethods = normalizeShippingMethods(data.shipping);
+                if (persistLocal) localStorage.setItem('my_shop_shipping', JSON.stringify(shippingMethods));
+                renderShippingSettings();
+            }
+
             if (typeof data.webhookUrl === 'string') {
                 const trimmedUrl = data.webhookUrl.trim();
                 // 顧客端載入設定檔時也要記住訂單網址，否則訂單不會送出
@@ -2364,6 +2596,7 @@
                 exportedAt: new Date().toISOString(),
                 categories,
                 appearance: appearanceSettings,
+                shipping: shippingMethods,
                 webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                 products
             };
@@ -4520,16 +4753,28 @@
         function getOrderPayload() {
             const customerName = document.getElementById('order-customer-name').value.trim();
             const igAccount = document.getElementById('order-ig-account').value.trim();
-            const pickupMethod = document.getElementById('order-pickup-method').value;
+            const shippingMethod = getSelectedShippingMethod();
+            const pickupMethod = shippingMethod.name;
             const note = document.getElementById('order-note-input').value.trim();
             const createdAt = new Date().toLocaleString('zh-TW');
 
-            let total = 0;
-            const itemsSummary = cart.map((item, idx) => {
+            let subtotal = 0;
+            let itemsSummary = cart.map((item, idx) => {
                 const sub = item.price * item.qty;
-                total += sub;
+                subtotal += sub;
                 return `${idx + 1}. ${item.name} [${item.spec}] x ${item.qty} ($${sub.toLocaleString()})`;
             }).join(' / ');
+
+            const shippingFee = shippingMethod.fee;
+            const total = subtotal + shippingFee;
+            if (shippingFee > 0) {
+                // 試算表的商品明細最多 1500 字，明細太長時先縮短商品，確保運費一定寫得進去
+                const feeText = ` / 運費 ($${shippingFee.toLocaleString()})`;
+                if (itemsSummary.length + feeText.length > 1500) {
+                    itemsSummary = itemsSummary.slice(0, 1500 - feeText.length - 1) + '…';
+                }
+                itemsSummary += feeText;
+            }
 
             return {
                 createdAt,
@@ -4537,6 +4782,8 @@
                 igAccount,
                 pickupMethod,
                 note,
+                subtotal,
+                shippingFee,
                 total,
                 itemsSummary,
                 items: cart
@@ -4565,6 +4812,10 @@
                 text += `   小計：NT$ ${item.price.toLocaleString()} × ${item.qty} = NT$ ${sub.toLocaleString()}\n`;
             });
             text += "--------------------------------\n";
+            if (payload.shippingFee > 0) {
+                text += `商品小計：NT$ ${payload.subtotal.toLocaleString()}\n`;
+                text += `運費：NT$ ${payload.shippingFee.toLocaleString()}\n`;
+            }
             text += `總計金額：NT$ ${payload.total.toLocaleString()}\n`;
             text += `建立時間：${payload.createdAt}`;
             return text;
@@ -4572,6 +4823,10 @@
 
         function updateOrderPreview() {
             document.getElementById('order-text').value = buildOrderSummaryText();
+            const { subtotal, shippingFee, total } = getOrderPayload();
+            document.getElementById('order-sum-subtotal').textContent = `NT$ ${subtotal.toLocaleString()}`;
+            document.getElementById('order-sum-shipping').textContent = `NT$ ${shippingFee.toLocaleString()}`;
+            document.getElementById('order-sum-total').textContent = `NT$ ${total.toLocaleString()}`;
         }
 
         function generateOrderSummary() {
@@ -4661,19 +4916,30 @@
                 const titleLine = `${idx + 1}. ${item.name}  × ${item.qty}`;
                 const specLine = `規格：${item.spec}`;
                 const priceLine = `NT$ ${item.price.toLocaleString()} × ${item.qty} ＝ NT$ ${sub.toLocaleString()}`;
+                // 品名和右側價格同一行：用實際的粗體量寬度，留出價格的位置才不會疊字
+                mCtx.font = `bold 16px ${activeFontFamily}`;
+                const titleWidth = Math.max(contentWidth - mCtx.measureText(priceLine).width - 20, 150);
+                mCtx.font = `bold 17px ${activeFontFamily}`;
+                const titleLines = wrapCanvasLine(mCtx, titleLine, titleWidth);
+                mCtx.font = `14px ${activeFontFamily}`;
+                const specLines = wrapCanvasLine(mCtx, specLine, contentWidth - 10);
                 return {
-                    titleLines: wrapCanvasLine(mCtx, titleLine, contentWidth - 150),
-                    specLines: wrapCanvasLine(mCtx, specLine, contentWidth),
+                    titleLines,
+                    specLines,
                     priceLine
                 };
             });
+
+            const feeLines = payload.shippingFee > 0
+                ? [['商品小計', payload.subtotal], ['運費', payload.shippingFee]]
+                : [];
 
             let itemsHeight = 0;
             itemBlocks.forEach(blk => {
                 itemsHeight += blk.titleLines.length * 24 + blk.specLines.length * 20 + 22;
             });
 
-            const totalHeight = 132 + wrappedInfo.length * lineHeight + 44 + Math.max(itemsHeight, 60) + 112;
+            const totalHeight = 132 + wrappedInfo.length * lineHeight + 44 + Math.max(itemsHeight, 60) + 112 + feeLines.length * 28;
 
             const canvas = document.createElement('canvas');
             canvas.width = width;
@@ -4758,6 +5024,18 @@
             ctx.moveTo(paddingX, y);
             ctx.lineTo(width - paddingX, y);
             ctx.stroke();
+
+            feeLines.forEach(([label, amount], i) => {
+                const lineY = y + 34 + i * 28;
+                ctx.fillStyle = '#9C8A7B';
+                ctx.font = `16px ${activeFontFamily}`;
+                ctx.fillText(label, paddingX, lineY);
+                ctx.fillStyle = '#4A3B32';
+                ctx.textAlign = 'right';
+                ctx.fillText(`NT$ ${amount.toLocaleString()}`, width - paddingX, lineY);
+                ctx.textAlign = 'left';
+            });
+            y += feeLines.length * 28;
 
             y += 38;
             ctx.fillStyle = '#9C8A7B';
@@ -5267,6 +5545,7 @@
         syncAdminEntryVisibility();
 
         applyAdminSectionCollapse();
+        renderShippingSettings();
         applyAppearanceSettings();
         initGithubSyncUI();
         initGithubFolderInputs();
