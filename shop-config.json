@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T10:37:38.648Z",
+  "updatedAt": "2026-12-02T10:41:49.528Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -650,10 +650,10 @@
     },
     {
       "id": 1796207847544,
-      "name": "QQ饅頭 (副本)",
+      "name": "QQ饅頭 合體技",
       "category": "似顏繪",
-      "price": 380,
-      "description": "",
+      "price": 900,
+      "description": "雙貓 三貓 特製款!",
       "specGroups": [
         {
           "label": "款式",
@@ -661,13 +661,13 @@
             {
               "name": "只有Q大頭",
               "priceMode": "fixed",
-              "priceValue": 380,
+              "priceValue": 700,
               "outOfStock": false
             },
             {
               "name": "全身",
               "priceMode": "fixed",
-              "priceValue": 480,
+              "priceValue": 900,
               "outOfStock": false
             }
           ]
