@@ -2425,7 +2425,7 @@
             const a = fqAsk(p);
             const chosen = getChosenSpecsForProduct(p).map(s => s.value);
             const f = { spec: (p.specGroups || []).map((g, i) => (a.sizes === i ? '' : chosen[i] || '')), pets: [], mode: '', ans: {}, sizes: {}, qty: 1, filled: {} };
-            if (fqHasQty(p)) f.qty = Math.max(1, parseInt(ensureProductSelectionState(p.id).buyQty, 10) || 1);
+            if (fqHasQty(p)) f.qty = fqAsk(p).flow.includes('qty') ? 1 : Math.max(1, parseInt(ensureProductSelectionState(p.id).buyQty, 10) || 1);
             if (preset) { f.spec = [...preset.spec]; f.pets = [...preset.pets]; f.filled.pet = true; return f; }
             if (fqAsksPet(p)) {
                 const ok = fqLast.pets.filter(n => fqNames.includes(n));
@@ -6400,7 +6400,11 @@
                 currentState.specs = nextSpecsMap;
                 currentState.imgIdx = activeImgIdx;
 
-                const isCurrentOos = isSelectionOutOfStock(p, chosenSpecs);
+                // 要在視窗裡填張數的商品（例如貼紙）：卡片上不顯示尺寸和數量，進去再選
+                const sizeGi = fqKind(p) === 'peri' ? fqAsk(p).sizes : null;
+                const isCurrentOos = sizeGi == null && isSelectionOutOfStock(p, chosenSpecs);
+                // 視窗裡會問數量的商品（例如吊飾），卡片上就不放購買數量
+                const sheetQty = sizeGi != null || (fqKind(p) === 'peri' && fqAsk(p).flow.includes('qty'));
                 const currentUnitPrice = getUnitPriceForProductAndSpecs(p, chosenSpecs);
                 const priceRange = getPriceDisplayRangeForProduct(p);
                 const hasVariantDiff = priceRange.min !== priceRange.max;
@@ -6421,6 +6425,7 @@
 
                 const groups = Array.isArray(p.specGroups) ? p.specGroups : [];
                 const specSectionsHtml = groups.map((grp, gIdx) => {
+                    if (gIdx === sizeGi) return '';
                     const items = getGroupItems(grp);
                     const safeItems = items.length > 0 ? items : [createOptionItem('單一規格')];
                     const activeVal = chosenSpecs[gIdx] ? chosenSpecs[gIdx].value : safeItems[0].name;
@@ -6484,9 +6489,11 @@
                                 <div class="mb-1 flex flex-wrap items-baseline gap-2">
                                     ${isCurrentOos
                                         ? `<span class="text-mocha font-semibold text-base">此規格缺貨中</span>`
-                                        : `<span class="text-mocha font-semibold text-lg">NT$ ${currentUnitPrice.toLocaleString()}</span>`
+                                        : sizeGi != null
+                                            ? `<span class="text-mocha font-semibold text-lg">NT$ ${priceRange.min.toLocaleString()}${hasVariantDiff ? ` ～ ${priceRange.max.toLocaleString()}` : ''}</span>`
+                                            : `<span class="text-mocha font-semibold text-lg">NT$ ${currentUnitPrice.toLocaleString()}</span>`
                                     }
-                                    ${hasVariantDiff ? `<span class="text-[11px] text-taupe">（本款 NT$ ${priceRange.min.toLocaleString()} ～ ${priceRange.max.toLocaleString()}）</span>` : ''}
+                                    ${hasVariantDiff && sizeGi == null ? `<span class="text-[11px] text-taupe">（本款 NT$ ${priceRange.min.toLocaleString()} ～ ${priceRange.max.toLocaleString()}）</span>` : ''}
                                 </div>
                                 <p onclick="openLightbox(${p.id}, ${activeImgIdx})" class="text-[11px] text-taupe hover:text-espresso underline underline-offset-2 mb-4 cursor-pointer">
                                     ${catIcon('cat')} 點擊圖片查看放大圖與商品解說
@@ -6498,7 +6505,7 @@
                             </div>
                         </div>
                         <div class="px-5 pb-5 pt-2 space-y-2.5">
-                            ${fqHasQty(p) ? `<div class="flex items-center justify-between bg-oat/70 border border-sand rounded-xl px-3 py-1.5">
+                            ${fqHasQty(p) && !sheetQty ? `<div class="flex items-center justify-between bg-oat/70 border border-sand rounded-xl px-3 py-1.5">
                                 <span class="text-xs text-taupe tracking-wider">購買數量</span>
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" onclick="stepStoreBuyQty(${p.id}, -1)" ${isCurrentOos ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white hover:bg-cream text-espresso border border-sand font-medium text-sm transition ${isCurrentOos ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}">-</button>
@@ -6511,7 +6518,7 @@
                                     此規格缺貨中
                                 </button>`
                                 : `<button type="button" data-add-btn="${p.id}" onclick="addToCart(${p.id})" class="w-full bg-cream hover:bg-mocha hover:text-white text-espresso border border-sand py-2.5 rounded-xl text-sm tracking-wider font-medium transition cursor-pointer">
-                                    加入購物車
+                                    ${sizeGi != null ? '選規格後加入購物車' : '加入購物車'}
                                 </button>`
                             }
                         </div>
