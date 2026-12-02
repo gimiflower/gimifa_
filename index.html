@@ -47,6 +47,54 @@
             75% { transform: scale(1.03); }
             100% { transform: scale(1); }
         }
+        /* 加入購物車時的問答視窗 */
+        #fq-modal:not(.hidden) { position: fixed; inset: 0; z-index: 60; background: rgba(74, 59, 50, .5); display: flex; align-items: flex-end; justify-content: center; }
+        #fq-modal > div { background: #fff; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); color: #4A3B32; }
+        #fq-modal-body { display: flex; flex-direction: column; gap: 18px; }
+        @media (min-width: 640px) { #fq-modal:not(.hidden) { align-items: center; } #fq-modal > div { border-radius: 20px; } }
+        .fq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .fq-head h3 { font-size: 18px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+        .fq-price { color: #7A6252; font-weight: 700; }
+        .fq-x { font-size: 20px; line-height: 1; padding: 2px 8px 8px; cursor: pointer; color: #857262; }
+        .fq-label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #857262; margin-bottom: 8px; }
+        .fq-no { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #F2EDE6; color: #7A6252; font-size: 12px; margin-right: 6px; }
+        .fq-req { color: #B4501E; font-size: 12px; flex-shrink: 0; }
+        .fq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .fq-chip { border: 1px solid #E4DCD1; background: #FAF8F5; border-radius: 12px; padding: 8px 14px; font-size: 14px; color: #4A3B32; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+        .fq-chip small { opacity: .8; margin-left: 4px; font-size: 12px; }
+        .fq-chip.is-on { background: #7A6252; border-color: #7A6252; color: #fff; }
+        .fq-chip.is-add { border-style: dashed; background: #fff; }
+        .fq-chip:disabled { opacity: .45; cursor: not-allowed; }
+        .fq-hint { font-size: 13px; color: #7A6252; background: #F2EDE6; border-radius: 10px; padding: 6px 10px; margin: 0; }
+        .fq-note { font-size: 13px; color: #857262; margin: 0; line-height: 1.6; }
+        .fq-sub { font-size: 14px; font-weight: 600; color: #4A3B32; margin: 6px 0 0; }
+        .fq-err { font-size: 13px; color: #B4501E; margin: 0; white-space: pre-line; }
+        .fq-ok { font-size: 13px; color: #4F7A4A; margin: 0; }
+        .fq-auto { font-size: 11px; color: #4F7A4A; border: 1px solid currentColor; border-radius: 99px; padding: 0 6px; margin-left: 6px; }
+        .fq-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #4A3B32; }
+        .fq-input { flex: 1 1 120px; min-width: 0; border: 1px solid #E4DCD1; background: #FAF8F5; border-radius: 10px; padding: 8px 12px; font-size: 16px; color: #4A3B32; }
+        .fq-input.fq-mini { flex: 0 1 auto; padding: 4px 8px; font-size: 14px; }
+        input.fq-input.fq-mini { width: 80px; }
+        .fq-main { background: #4A3B32; color: #fff; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 500; width: 100%; cursor: pointer; }
+        .fq-ghost { border: 1px solid #E4DCD1; background: #fff; border-radius: 14px; padding: 12px; font-size: 14px; width: 100%; cursor: pointer; color: #4A3B32; }
+        .fq-small { border: 1px solid #E4DCD1; background: #F2EDE6; border-radius: 10px; padding: 5px 10px; font-size: 13px; min-width: 34px; cursor: pointer; color: #4A3B32; }
+        .fq-small:disabled { opacity: .4; cursor: not-allowed; }
+        .fq-link { font-size: 12px; color: #857262; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0 0; }
+        .fq-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #4A3B32; }
+        .fq-box { background: #F2EDE6; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .fq-form .fq-box { background: #fff; border: 1px solid #E4DCD1; }
+        .fq-box.is-drag { opacity: .5; }
+        .fq-box.is-drop { box-shadow: inset 0 0 0 2px #7A6252; }
+        .fq-had { display: flex; flex-direction: column; gap: 8px; border-bottom: 1px dashed #E4DCD1; padding-bottom: 10px; }
+        .fq-had:last-child { border-bottom: 0; padding-bottom: 0; }
+        .fq-size { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #E4DCD1; font-size: 14px; }
+        .fq-stepper { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+        .fq-stepper b { min-width: 2ch; text-align: center; }
+        .fq-drag { cursor: grab; touch-action: none; user-select: none; padding: 4px 6px; color: #9C8A7B; font-size: 18px; line-height: 1; }
+        .fq-form { display: flex; flex-direction: column; gap: 10px; }
+        .fq-group { background: #F2EDE6; border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #4A3B32; overflow-wrap: anywhere; }
+        .fq-old { color: #B4501E; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         .cart-pulse-anim {
             animation: cartPulse 0.65s ease-out;
         }
@@ -477,6 +525,20 @@
                 </div>
             </section>
 
+            <!-- 畫風和部位清單 -->
+            <section id="section-artstyle" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
+                <p class="text-xs uppercase tracking-widest text-taupe mb-1">ART STYLES</p>
+                <h2 class="text-xl font-semibold text-espresso">畫風和部位</h2>
+                <div class="mt-5 pt-5 border-t border-sand space-y-4">
+                    <p class="text-xs text-taupe leading-relaxed">似顏繪商品屬於哪個畫風、哪個部位，以及每個商品要問客人哪些題目，請到「商品」→「編輯」設定。</p>
+                    <div id="art-lists" class="fq-form"></div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="saveArtSettings()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-mocha hover:bg-espresso text-white transition cursor-pointer shrink-0">儲存畫風和部位</button>
+                        <span id="art-unsaved" class="hidden text-xs text-mocha font-medium">有修改，尚未儲存</span>
+                    </div>
+                </div>
+            </section>
+
             <!-- 店家 IG、購物須知與個資說明 -->
             <section id="section-storeinfo" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <p class="text-xs uppercase tracking-widest text-taupe mb-1">STORE INFO</p>
@@ -775,6 +837,11 @@
                             </div>
                         </div>
 
+                <div class="bg-oat/70 border border-sand rounded-xl p-3.5 space-y-3">
+                    <span class="text-xs tracking-wider text-espresso font-medium">要問客人的題目（寵物、畫風、部位…）</span>
+                    <div id="add-fq-form" class="fq-form"></div>
+                </div>
+
                         <!-- 商品多張照片管理（新增表單） -->
                         <div class="bg-oat/50 border border-sand rounded-2xl p-4 sm:p-5 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1025,6 +1092,11 @@
                     </div>
                 </div>
 
+                <div class="bg-oat/70 border border-sand rounded-xl p-3.5 space-y-3">
+                    <span class="text-xs tracking-wider text-espresso font-medium">要問客人的題目（寵物、畫風、部位…）</span>
+                    <div id="edit-fq-form" class="fq-form"></div>
+                </div>
+
                 <!-- 編輯多張照片 -->
                 <div class="bg-oat/50 border border-sand rounded-xl p-3.5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1180,6 +1252,11 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- 加入購物車時的問答視窗 -->
+    <div id="fq-modal" class="hidden" onclick="if (event.target === this) closeAskSheet()">
+        <div role="dialog" aria-modal="true" aria-labelledby="fq-title"><div id="fq-modal-body"></div></div>
     </div>
 
     <!-- 訂單送出後：引導私訊店家 -->
@@ -1348,6 +1425,7 @@
                         appearance: appearanceSettings,
                         shipping: shippingMethods,
                         minGroups,
+                        artSettings,
                         storeInfo,
                         webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                         products
@@ -1491,6 +1569,7 @@
             { key: 'add', label: '新增商品', sections: ['add-product'] },
             { key: 'category', label: '分類', sections: ['category'] },
             { key: 'rules', label: '運費・滿額', sections: ['shipping', 'mingroup'], unsaved: ['shipping-unsaved', 'min-group-unsaved'] },
+            { key: 'art', label: '畫風・部位', sections: ['artstyle'], unsaved: ['art-unsaved'] },
             { key: 'store', label: '店家資訊', sections: ['storeinfo'], unsaved: ['store-info-unsaved'] },
             { key: 'look', label: '外觀', sections: ['appearance'] },
             { key: 'system', label: '同步・備份', sections: ['config-io', 'webhook'] }
@@ -1955,6 +2034,876 @@
             renderCart();
             syncConfigToGithub({ silent: true });
             alert('滿額出貨群組已儲存！');
+        }
+
+        // ===== 客人的問答流程（寵物名字、畫風、部位、自訂題目） =====
+        // 每個商品的 ask 設定決定要問哪些題目、照什麼順序、給哪些選項
+        const FQ_CHOOSE = '';
+        const FQ_STEP_NAMES = { pet: '寵物名字', mode: '多隻怎麼做', style: '畫風', part: '部位', sizes: '尺寸和張數', qty: '數量' };
+        const FQ_KIND_NAMES = { plain: '一般商品（不問寵物）', paint: '似顏繪', frame: '多寵同框', pet: '只問寵物名字（例如春聯）', peri: '周邊（要選畫風）' };
+        const FQ_MODE_NAMES = { side: '各自的圖擺在一起', frame: '多寵同框' };
+        const fqDefaultArt = {
+            styles: [{ id: 'cute', name: '可愛風' }, { id: 'real', name: '寫實風' }],
+            parts: [{ id: 'face', name: '正臉' }, { id: 'full', name: '全身' }, { id: 'back', name: '後腦勺' }, { id: 'butt', name: '屁股' }]
+        };
+        const fqClone = value => JSON.parse(JSON.stringify(value));
+        const fqId = /^[a-z0-9]{1,20}$/;
+
+        function normalizeArtSettings(raw) {
+            const src = raw && typeof raw === 'object' ? raw : fqDefaultArt;
+            const clean = (list, fallback) => {
+                const ids = new Set();
+                const names = new Set();
+                const out = (Array.isArray(list) ? list : []).map(x => {
+                    const name = String((x && x.name) || '').trim().slice(0, 20);
+                    if (!name || names.has(name) || ids.size >= 20) return null;
+                    let id = String((x && x.id) || '');
+                    if (!fqId.test(id) || ids.has(id)) id = newShippingId(ids);
+                    ids.add(id);
+                    names.add(name);
+                    return { id, name };
+                }).filter(Boolean);
+                return out.length ? out : fqClone(fallback);
+            };
+            return { styles: clean(src.styles, fqDefaultArt.styles), parts: clean(src.parts, fqDefaultArt.parts) };
+        }
+
+        let artSettings = normalizeArtSettings((() => { try { return JSON.parse(localStorage.getItem('my_shop_art_settings')); } catch (err) { return null; } })());
+        const fqStyleName = id => (artSettings.styles.find(s => s.id === id) || {}).name || '（畫風已刪除）';
+        const fqPartName = id => (artSettings.parts.find(s => s.id === id) || {}).name || '（部位已刪除）';
+
+        // 範本：新增商品時一鍵帶好題目和限制，之後都可以改
+        function fqTemplate(kind, groupCount) {
+            const specs = Array.from({ length: groupCount }, (_, i) => `spec:${i}`);
+            const base = { kind, style: '', part: '', partBy: {}, petMin: 1, petMax: 1, petExtra: 0, side: false, frame: false, flow: [], allow: {}, hide: {}, qs: [], pos: { base: [{ name: '', part: FQ_CHOOSE }], by: {}, noFrame: [] }, sizes: null };
+            const firstStyle = (artSettings.styles[0] || {}).id || '';
+            const firstPart = (artSettings.parts[0] || {}).id || '';
+            if (kind === 'paint') return { ...base, style: firstStyle, part: firstPart, flow: [...specs, 'pet'] };
+            if (kind === 'frame') return { ...base, style: firstStyle, part: (artSettings.parts.find(p => p.id === 'full') || {}).id || firstPart, petMin: 2, petMax: 3, flow: [...specs, 'pet'] };
+            if (kind === 'pet') return { ...base, flow: [...specs, 'pet'] };
+            if (kind === 'sticker') return { ...base, kind: 'peri', petMax: 3, frame: true, sizes: groupCount ? 0 : null, flow: ['pet', 'mode', 'style', 'part', ...(groupCount ? ['sizes'] : []), ...specs.slice(1)] };
+            if (kind === 'pendant') return { ...base, kind: 'peri', petMax: 3, side: true, frame: true, flow: [...specs, 'pet', 'mode', 'style', 'part', 'qty'] };
+            if (kind === 'shirt') return { ...base, kind: 'peri', petMax: 3, side: true, frame: true, flow: ['pet', 'mode', ...specs.slice(0, -1), 'style', 'part', ...specs.slice(-1), 'qty'] };
+            if (kind === 'peri') return { ...base, petMax: 1, flow: [...specs, 'pet', 'style', 'part', 'qty'] };
+            return { ...base, kind: 'plain' };
+        }
+
+        // 還沒設定過的商品，照目前上架的商品先帶好（使用者之後可在後台改）
+        function fqDefaultAsk(p) {
+            const n = Array.isArray(p.specGroups) ? p.specGroups.length : 0;
+            const legacy = p.pet && typeof p.pet === 'object' ? p.pet : {};
+            const t = k => fqTemplate(k, n);
+            switch (Number(p.id)) {
+                case 1: { const a = t('paint'); a.style = 'cute'; a.partBy = { '只有Q大頭': 'face', '全身': 'full' }; return a; }
+                case 1795947641731: return { ...t('paint'), style: 'real', part: 'face' };
+                case 1795949168987: return { ...t('paint'), style: 'real', part: 'back' };
+                case 1795949172743: return { ...t('paint'), style: 'real', part: 'butt' };
+                case 1795942271270:
+                case 1795941762073: return t('pet');
+                case 1795951773512: return { ...t('sticker'), flow: ['pet', 'mode', 'style', 'part', 'sizes'] };
+                case 1795952162799: {
+                    const a = t('pendant');
+                    a.petExtra = Number(legacy.extra) || 0;
+                    a.pos.by['雙面不同圖(正臉+後腦勺)'] = [{ name: '正面', part: 'face' }, { name: '背面', part: 'back' }];
+                    a.pos.noFrame = ['雙面不同圖(正臉+後腦勺)'];
+                    return a;
+                }
+                case 1795952376466: {
+                    const a = t('shirt');
+                    a.petExtra = Number(legacy.extra) || 0;
+                    a.pos.by['雙面印刷'] = [{ name: '正面', part: FQ_CHOOSE }, { name: '背面', part: FQ_CHOOSE }];
+                    return a;
+                }
+                case 1795953764673: return t('peri');
+                default: return t('plain');
+            }
+        }
+
+        function normalizeAsk(raw, p) {
+            if (!raw || typeof raw !== 'object') return fqDefaultAsk(p);
+            const n = Array.isArray(p.specGroups) ? p.specGroups.length : 0;
+            const int = (v, min, max, d) => { const x = Math.round(Number(v)); return Number.isFinite(x) ? Math.max(min, Math.min(max, x)) : d; };
+            const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+            const kind = ['plain', 'paint', 'frame', 'pet', 'peri'].includes(raw.kind) ? raw.kind : 'plain';
+            const qs = (Array.isArray(raw.qs) ? raw.qs : []).slice(0, 10).map(q => {
+                if (!q || !fqId.test(String(q.id || ''))) return null;
+                const type = q.type === 'text' ? 'text' : 'choice';
+                const options = (Array.isArray(q.options) ? q.options : []).slice(0, 20).map(o => o && fqId.test(String(o.id || ''))
+                    ? { id: String(o.id), name: str(o.name, 30) || '選項', price: int(o.price, 0, 100000, 0) } : null).filter(Boolean);
+                return { id: String(q.id), type, title: str(q.title, 30) || '題目', required: q.required === true, multi: q.multi === true, hint: str(q.hint, 40), options: type === 'choice' ? (options.length ? options : [{ id: 'o1', name: '選項', price: 0 }]) : [] };
+            }).filter(Boolean);
+            const okKey = k => (/^spec:\d+$/.test(k) && +k.slice(5) < n) || ['pet', 'mode', 'style', 'part', 'qty'].includes(k) || (k === 'sizes' && raw.sizes != null) || qs.some(q => 'q:' + q.id === k);
+            const flow = [...new Set((Array.isArray(raw.flow) ? raw.flow : []).map(String).filter(okKey))];
+            const posList = list => (Array.isArray(list) ? list : []).slice(0, 4).map(x => ({ name: str(x && x.name, 10), part: fqId.test(String((x && x.part) || '')) ? String(x.part) : FQ_CHOOSE }));
+            const by = {};
+            Object.entries(raw.pos && raw.pos.by && typeof raw.pos.by === 'object' ? raw.pos.by : {}).slice(0, 20).forEach(([k, v]) => { const l = posList(v); if (l.length) by[str(k, 60)] = l; });
+            const base = posList(raw.pos && raw.pos.base);
+            const arr = (v, max) => (Array.isArray(v) ? v.map(x => str(x, 60)).filter(Boolean).slice(0, max) : null);
+            const allow = {};
+            ['styles', 'parts', 'modes'].forEach(k => { const a = arr(raw.allow && raw.allow[k], 30); if (a) allow[k] = a; });
+            const hide = {};
+            Object.entries(raw.hide && typeof raw.hide === 'object' ? raw.hide : {}).forEach(([k, v]) => { if (/^\d+$/.test(k) && +k < n) hide[k] = arr(v, 100) || []; });
+            const partBy = {};
+            Object.entries(raw.partBy && typeof raw.partBy === 'object' ? raw.partBy : {}).forEach(([k, v]) => { if (fqId.test(String(v))) partBy[str(k, 60)] = String(v); });
+            const sizes = raw.sizes != null && Number.isInteger(+raw.sizes) && +raw.sizes < n ? +raw.sizes : null;
+            return {
+                kind, style: fqId.test(String(raw.style || '')) ? String(raw.style) : '', part: fqId.test(String(raw.part || '')) ? String(raw.part) : '',
+                partBy, petMin: int(raw.petMin, 1, 3, 1), petMax: int(raw.petMax, 1, 3, 1), petExtra: int(raw.petExtra, 0, 100000, 0),
+                side: raw.side === true, frame: raw.frame === true, flow: sizes == null ? flow.filter(k => k !== 'sizes') : flow, allow, hide, qs,
+                pos: { base: base.length ? base : [{ name: '', part: FQ_CHOOSE }], by, noFrame: arr(raw.pos && raw.pos.noFrame, 50) || [] }, sizes
+            };
+        }
+
+        const fqAsk = p => (p && p.ask) || (p ? fqDefaultAsk(p) : fqTemplate('plain', 0));
+        const fqKind = p => fqAsk(p).kind;
+        const fqAsksPet = p => fqKind(p) !== 'plain' && fqAsk(p).flow.includes('pet');
+        const fqIsPaint = p => fqKind(p) === 'paint';
+        const fqHasQty = p => ['plain', 'peri'].includes(fqKind(p));
+        const fqPetMax = p => (['paint', 'pet'].includes(fqKind(p)) ? 1 : fqAsk(p).petMax);
+        const fqPetMin = p => (fqKind(p) === 'frame' ? Math.max(2, fqAsk(p).petMin) : 1);
+        const fqFrameProduct = () => products.find(p => p.active && fqKind(p) === 'frame');
+        const fqGroupItems = (p, gi) => getGroupItems((p.specGroups || [])[gi]).filter(it => !((fqAsk(p).hide || {})[gi] || []).includes(it.name));
+        const fqCustom = (p, key) => (fqAsk(p).qs || []).find(q => 'q:' + q.id === key);
+        const fqFlowQs = p => fqAsk(p).flow.map(k => fqCustom(p, k)).filter(Boolean);
+        const fqPetsKey = pets => [...pets].sort((a, b) => fqNames.indexOf(a) - fqNames.indexOf(b)).join('＋');
+
+        function fqPartOf(p, spec) {
+            const a = fqAsk(p);
+            const hit = spec.find(v => a.partBy[v]);
+            return hit ? a.partBy[hit] : a.part;
+        }
+        const fqAllParts = p => [fqAsk(p).part, ...Object.values(fqAsk(p).partBy)].filter(Boolean);
+        const fqPartsOf = styleId => artSettings.parts.filter(pt => products.some(p => fqIsPaint(p) && fqAsk(p).style === styleId && fqAllParts(p).includes(pt.id))).map(pt => pt.id);
+        function fqLayout(p, spec) {
+            const pos = fqAsk(p).pos;
+            const hit = spec.find(v => pos.by[v]);
+            return hit ? pos.by[hit] : pos.base;
+        }
+        function fqModes(p, f) {
+            const a = fqAsk(p);
+            if (a.kind !== 'peri' || f.pets.length < 2) return [];
+            const allowed = x => !a.allow.modes || a.allow.modes.includes(x);
+            const m = [];
+            if (a.side && allowed('side')) m.push('side');
+            if (a.frame && allowed('frame') && fqFrameProduct() && !f.spec.some(v => a.pos.noFrame.includes(v))) m.push('frame');
+            return m;
+        }
+        const fqAllowedStyles = p => artSettings.styles.filter(s => !fqAsk(p).allow.styles || fqAsk(p).allow.styles.includes(s.id));
+        const fqAllowedParts = (p, ids) => ids.filter(id => !fqAsk(p).allow.parts || fqAsk(p).allow.parts.includes(id));
+        function fqStyleBlock(p, spec, styleId) {
+            const have = fqPartsOf(styleId);
+            for (const pos of fqLayout(p, spec)) {
+                if (pos.part && !have.includes(pos.part)) return `${fqStyleName(styleId)}還沒有${fqPartName(pos.part)}`;
+                if (!pos.part && !fqAllowedParts(p, have).length) return `${fqStyleName(styleId)}還沒有可選的部位`;
+            }
+            return '';
+        }
+
+        // ----- 規格與價錢 -----
+        function fqPairs(p, spec) {
+            return (p.specGroups || []).map((g, i) => {
+                const items = getGroupItems(g);
+                const item = items.find(it => it.name === spec[i]) || items[0] || createOptionItem('單一規格');
+                return { label: g.label || `規格${i + 1}`, value: item.name, item };
+            });
+        }
+        function fqUnitPrice(p, f, sizeName) {
+            const a = fqAsk(p);
+            const spec = a.sizes != null && sizeName ? f.spec.map((v, i) => (i === a.sizes ? sizeName : v)) : f.spec;
+            let n = (p.specGroups || []).length ? getUnitPriceForProductAndSpecs(p, fqPairs(p, spec)) : Math.max(1, parseInt(p.price, 10) || 1);
+            if (a.kind === 'frame') n += a.petExtra * Math.max(0, f.pets.length - fqPetMin(p));
+            if (a.kind === 'peri' && f.mode !== 'frame') n += a.petExtra * Math.max(0, f.pets.length - 1);
+            fqFlowQs(p).forEach(q => { if (q.type === 'choice') [].concat((f.ans || {})['q:' + q.id] || []).forEach(id => { const o = q.options.find(x => x.id === id); if (o) n += o.price; }); });
+            return n;
+        }
+
+        // ----- 缺圖檢查 -----
+        function fqHadOf(f, holder, key) {
+            return [f, ...cart].map(x => (((x.ans || {}).had || {})[holder] || {})[key]).find(v => v !== undefined);
+        }
+        const fqSpecOf = item => (item.specPairs || []).map(s => s.value);
+        const fqHasPainting = (pet, styleId, partId) => cart.some(it => { const p = products.find(x => x.id === it.productId); return p && fqIsPaint(p) && fqAsk(p).style === styleId && fqPartOf(p, fqSpecOf(it)) === partId && (it.pets || [])[0] === pet; });
+        const fqHasFrame = pets => cart.some(it => { const p = products.find(x => x.id === it.productId); return p && fqKind(p) === 'frame' && fqPetsKey(it.pets || []) === fqPetsKey(pets); });
+        function fqNeeds(p, f) {
+            if (fqKind(p) !== 'peri') return [];
+            const state = (ok, had) => (ok ? 'new' : had === undefined ? 'missing' : had === null ? 'no' : 'old');
+            if (f.mode === 'frame') {
+                const k = fqPetsKey(f.pets), key = 'frame:' + k, had = fqHadOf(f, '＊', key);
+                return [{ frame: true, pet: k, key, holder: '＊', state: state(fqHasFrame(f.pets), had), note: had || '' }];
+            }
+            if (!f.ans.style) return [];
+            const out = [];
+            fqLayout(p, f.spec).forEach((pos, i) => {
+                const part = pos.part || (f.ans.parts || [])[i];
+                if (!part) return;
+                f.pets.forEach(pet => {
+                    if (out.some(o => o.pet === pet && o.part === part)) return;
+                    const key = `${f.ans.style}:${part}`, had = fqHadOf(f, pet, key);
+                    out.push({ pet, part, style: f.ans.style, key, holder: pet, state: state(fqHasPainting(pet, f.ans.style, part), had), note: had || '' });
+                });
+            });
+            return out;
+        }
+        const fqNeedName = m => (m.frame ? `${m.pet} 的多寵同框` : `${m.pet}的${fqStyleName(m.style)}${fqPartName(m.part)}`);
+        function fqPaintFor(styleId, partId) {
+            const p = products.find(x => x.active && fqIsPaint(x) && fqAsk(x).style === styleId && fqAllParts(x).includes(partId));
+            if (!p) return null;
+            const a = fqAsk(p);
+            const spec = (p.specGroups || []).map(g => {
+                const items = getGroupItems(g).filter(it => !it.outOfStock);
+                const hit = items.find(it => a.partBy[it.name] === partId) || items.find(it => !a.partBy[it.name]) || items[0];
+                return hit ? hit.name : '';
+            });
+            return { p, spec };
+        }
+
+        // ----- 明細文字（購物車、明細圖、試算表共用） -----
+        function fqItemLines(item) {
+            const p = products.find(x => x.id === item.productId);
+            if (!p) return [];
+            const lines = [];
+            const f = { spec: fqSpecOf(item), pets: item.pets || [], mode: item.mode || '', ans: item.ans || {} };
+            if (fqKind(p) === 'peri' && f.pets.length) {
+                const ns = fqNeeds(p, f);
+                const how = n => !n ? '' : n.state === 'new' ? '（這次）' : n.state === 'old' ? `（以前做過${n.note ? '：' + n.note : ''}）` : '（缺圖）';
+                if (f.mode === 'frame') {
+                    lines.push({ text: `用多寵同框圖：${fqPetsKey(f.pets)}${how(ns[0])}`, old: ns[0] && ns[0].state === 'old' });
+                    if (fqLayout(p, f.spec).length > 1) lines.push({ text: '兩面都印同一張' });
+                } else if (f.ans.style) {
+                    if (f.pets.length > 1) lines.push({ text: '做法：各自的圖擺在一起' });
+                    lines.push({ text: `畫風：${fqStyleName(f.ans.style)}` });
+                    fqLayout(p, f.spec).forEach((pos, i) => {
+                        const part = pos.part || (f.ans.parts || [])[i];
+                        f.pets.forEach(pet => {
+                            const n = ns.find(x => x.pet === pet && x.part === part);
+                            lines.push({ text: `${f.pets.length > 1 ? pet + '　' : ''}${pos.name || '部位'}：${fqPartName(part)}${how(n)}`, old: Boolean(n && n.state === 'old') });
+                        });
+                    });
+                }
+            }
+            fqFlowQs(p).forEach(q => {
+                const v = f.ans['q:' + q.id];
+                const t = q.type === 'choice' ? [].concat(v || []).map(id => (q.options.find(o => o.id === id) || {}).name).filter(Boolean).join('、') : String(v || '').trim();
+                if (t) lines.push({ text: `${q.title}：${t}` });
+            });
+            return lines;
+        }
+
+        // 購物車和明細都按寵物分組，每組似顏繪排前面；沒有任何寵物時維持一整組、不顯示標題
+        function fqGroups() {
+            const groups = [];
+            cart.forEach((item, index) => {
+                const p = products.find(x => x.id === item.productId);
+                const pets = item.pets || [];
+                const label = !pets.length ? '' : pets.length === 1 ? pets[0] : fqPetsKey(pets) + ((p && fqKind(p) === 'frame') || item.mode === 'frame' ? '（多寵同框）' : '（擺在一起）');
+                let g = groups.find(x => x.label === label);
+                if (!g) groups.push(g = { label, count: pets.length, rows: [] });
+                g.rows.push({ item, index });
+            });
+            const first = it => { const p = products.find(x => x.id === it.productId); return p && ['paint', 'frame', 'pet'].includes(fqKind(p)) ? 1 : 0; };
+            groups.forEach(g => g.rows.sort((a, b) => first(b.item) - first(a.item)));
+            const rank = g => (g.count === 1 ? 0 : g.count > 1 ? 1 : 2);
+            groups.sort((a, b) => rank(a) - rank(b));
+            if (groups.length > 1) groups.forEach(g => { if (!g.label) g.label = '其他'; });
+            let no = 0;
+            groups.forEach(g => g.rows.forEach(r => { r.no = ++no; }));
+            return groups;
+        }
+
+        // ----- 寵物名字（存在客人自己的瀏覽器，送出訂單後還留著） -----
+        let fqNames = (() => { try { const v = JSON.parse(localStorage.getItem('my_shop_pet_names')); return Array.isArray(v) ? v.filter(x => typeof x === 'string' && x).slice(0, 20) : []; } catch (err) { return []; } })();
+        let fqLast = { pets: [], style: {} };
+        const fqSaveNames = () => { try { localStorage.setItem('my_shop_pet_names', JSON.stringify(fqNames)); } catch (err) { /* 不影響下單 */ } };
+
+        // ----- 加入購物車的視窗 -----
+        let fqSheet = null;
+        function fqNewForm(p, preset) {
+            const a = fqAsk(p);
+            const chosen = getChosenSpecsForProduct(p).map(s => s.value);
+            const f = { spec: (p.specGroups || []).map((g, i) => (a.sizes === i ? '' : chosen[i] || '')), pets: [], mode: '', ans: {}, sizes: {}, qty: 1, filled: {} };
+            if (fqHasQty(p)) f.qty = Math.max(1, parseInt(ensureProductSelectionState(p.id).buyQty, 10) || 1);
+            if (preset) { f.spec = [...preset.spec]; f.pets = [...preset.pets]; f.filled.pet = true; return f; }
+            if (fqAsksPet(p)) {
+                const ok = fqLast.pets.filter(n => fqNames.includes(n));
+                if (ok.length && ok.length <= fqPetMax(p) && ok.length >= fqPetMin(p)) { f.pets = ok; f.filled.pet = true; }
+            }
+            const m = fqModes(p, f);
+            if (m.length) f.mode = m.includes(fqLast.mode) ? fqLast.mode : m[0];
+            const ls = f.pets.length ? fqLast.style[fqPetsKey(f.pets)] : '';
+            if (a.kind === 'peri' && f.mode !== 'frame' && ls && fqAllowedStyles(p).some(s => s.id === ls) && !fqStyleBlock(p, f.spec, ls)) { f.ans.style = ls; f.filled.style = true; }
+            return f;
+        }
+        function openAskSheet(productId, editIndex = null, extra = {}) {
+            const p = products.find(x => x.id === productId);
+            if (!p) return;
+            const old = editIndex === null ? null : cart[editIndex];
+            let f;
+            if (old) {
+                f = { spec: fqSpecOf(old), pets: [...(old.pets || [])], mode: old.mode || '', ans: fqClone(old.ans || {}), sizes: {}, qty: old.qty || 1, filled: {} };
+                if (fqAsk(p).sizes != null) f.sizes = { [f.spec[fqAsk(p).sizes]]: old.qty };
+            } else f = fqNewForm(p, extra.preset);
+            fqSheet = { mode: 'item', productId, editIndex, editKey: old ? JSON.stringify(old) : '', f, err: '', adding: fqNames.length === 0, ...extra };
+            document.getElementById('fq-modal').classList.remove('hidden');
+            renderAskSheet();
+        }
+        function closeAskSheet() {
+            fqSheet = null;
+            document.getElementById('fq-modal').classList.add('hidden');
+        }
+        function fqFixMode(p, f) {
+            const m = fqModes(p, f);
+            if (!m.length) f.mode = ''; else if (!m.includes(f.mode)) f.mode = m[0];
+        }
+        function fqStep(p, f, key, no) {
+            const a = fqAsk(p);
+            const tag = k => (f.filled[k] ? '<span class="fq-auto">已帶入</span>' : '');
+            const head = (title, extra = '', req = true) => `<div class="fq-label"><span><span class="fq-no">${no}</span>${title}${extra}</span>${req ? '<span class="fq-req">必選</span>' : ''}</div>`;
+            const chip = (text, attrs, on, disabled, small) => `<button type="button" class="fq-chip${on ? ' is-on' : ''}" ${attrs} ${disabled ? 'disabled' : ''}>${escapeHtml(text)}${small ? `<small>${escapeHtml(small)}</small>` : ''}</button>`;
+            if (key.startsWith('spec:')) {
+                const gi = +key.slice(5), g = (p.specGroups || [])[gi];
+                if (!g || a.sizes === gi) return '';
+                const lock = fqSheet.lock && fqSheet.lock.specs.includes(gi);
+                const ctx = {};
+                f.spec.forEach((v, i) => { if (v) ctx[String(i)] = v; });
+                return `<div>${head(escapeHtml(g.label || `規格${gi + 1}`), lock ? ' 🔒' : '')}<div class="fq-chips">${fqGroupItems(p, gi).map(it =>
+                    chip(it.name, `onclick="fqSpec(${gi}, this.dataset.v)" data-v="${escapeHtml(it.name)}"`, f.spec[gi] === it.name, (lock && f.spec[gi] !== it.name) || isOptionUnavailableInCurrentContext(p, gi, it, ctx), formatOptionPriceBadge(it))).join('')}</div>
+                    ${lock ? '<p class="fq-note">為了做原本的商品，這項已固定</p>' : ''}</div>`;
+            }
+            if (key === 'pet') {
+                const max = fqPetMax(p), min = fqPetMin(p);
+                if (fqSheet.lock && fqSheet.lock.pet) return `<div>${head('寵物名字', ' 🔒')}<div class="fq-chips">${f.pets.map(nm => chip(nm, '', true, true)).join('')}</div><p class="fq-note">為了做原本的商品，名字已固定</p></div>`;
+                let tip = '';
+                if (a.kind === 'frame') tip = `可以複選 ${min}～${max} 隻${a.petExtra ? `；超過 ${min} 隻，每多 1 隻 +${a.petExtra}` : ''}`;
+                else if (max > 1) tip = `可以複選 2～${max} 隻${a.side && a.petExtra ? `；擺在一起每多 1 隻 +${a.petExtra}` : ''}`;
+                return `<div>${head('寵物名字', tag('pet'))}${tip ? `<p class="fq-hint">${escapeHtml(tip)}</p>` : ''}
+                    <div class="fq-chips" style="margin-top:8px">${fqNames.map((nm, i) => chip(nm, `onclick="fqPet(${i})"`, f.pets.includes(nm))).join('')}
+                    ${fqSheet.adding ? '' : '<button type="button" class="fq-chip is-add" onclick="fqShowAdd()">＋ 新增</button>'}</div>
+                    ${fqSheet.adding ? `<div class="fq-row" style="margin-top:8px"><input type="text" id="fq-new-name" class="fq-input" maxlength="20" placeholder="寵物名字，例：咪咪" aria-label="新的寵物名字" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();fqAddName();}"><button type="button" class="fq-small" onclick="fqAddName()">確定</button></div>
+                    <p class="fq-note">只要打一次，之後直接點。建議和照片資料夾用同樣的名字。</p>` : ''}</div>`;
+            }
+            if (key === 'mode') {
+                if (a.kind !== 'peri' || f.pets.length < 2) return '';
+                const m = fqModes(p, f);
+                return `<div>${head(`${f.pets.length} 隻要怎麼做？`)}${m.length ? `<div class="fq-chips">${m.map(x => chip(FQ_MODE_NAMES[x], `onclick="fqMode('${x}')"`, f.mode === x, false, x === 'frame' ? '一張新圖，可能交疊' : '不重疊，放旁邊')).join('')}</div>`
+                    : '<p class="fq-err">這個規格一件只能 1 隻。</p>'}</div>`;
+            }
+            if (key === 'style') {
+                if (a.kind !== 'peri' || !f.pets.length) return '';
+                if (f.mode === 'frame') { const fp = fqFrameProduct(); return `<div>${head('畫風', '', false)}<p class="fq-note">多寵同框是${escapeHtml(fqStyleName(fqAsk(fp).style))}${escapeHtml(fqPartName(fqAsk(fp).part))}，不用選畫風和部位${fqLayout(p, f.spec).length > 1 ? '，兩面印同一張' : ''}。</p></div>`; }
+                return `<div>${head('畫風', tag('style'))}<div class="fq-chips">${fqAllowedStyles(p).map(s => {
+                    const why = fqStyleBlock(p, f.spec, s.id);
+                    return chip(s.name, `onclick="fqStyle('${s.id}')"`, f.ans.style === s.id, Boolean(why), why);
+                }).join('')}</div></div>`;
+            }
+            if (key === 'part') {
+                if (a.kind !== 'peri' || f.mode === 'frame' || !f.ans.style || !f.pets.length) return '';
+                const lay = fqLayout(p, f.spec);
+                const fixed = lay.filter(x => x.part);
+                const blocks = lay.map((pos, i) => pos.part ? '' : `<div>${pos.name || lay.length > 1 ? `<p class="fq-note" style="margin-bottom:6px">${escapeHtml(pos.name || '部位')}</p>` : ''}<div class="fq-chips">${fqAllowedParts(p, fqPartsOf(f.ans.style)).map(id =>
+                    chip(fqPartName(id), `onclick="fqPart(${i}, '${id}')"`, (f.ans.parts || [])[i] === id)).join('')}</div></div>`).join('');
+                return `<div>${head('部位', '', Boolean(blocks))}${blocks}${fixed.length ? `<p class="fq-note">這個規格固定是：${fixed.map(x => `${escapeHtml(x.name || '圖')} ${escapeHtml(fqPartName(x.part))}`).join('、')}</p>` : ''}</div>`;
+            }
+            if (key === 'sizes') {
+                if (a.sizes == null) return '';
+                const ctx = {};
+                f.spec.forEach((v, i) => { if (v) ctx[String(i)] = v; });
+                return `<div>${head('尺寸和張數')}<p class="fq-note">每個尺寸填要幾張，沒有要的留 0。</p>${fqGroupItems(p, a.sizes).map(it => {
+                    const n = f.sizes[it.name] || 0;
+                    const oos = isOptionUnavailableInCurrentContext(p, a.sizes, it, ctx);
+                    return `<div class="fq-size"><span>${escapeHtml(it.name)} <small class="fq-note">${oos ? '缺貨' : `NT$ ${fqUnitPrice(p, f, it.name).toLocaleString()}／張`}</small></span>
+                        <span class="fq-stepper"><button type="button" class="fq-small" data-v="${escapeHtml(it.name)}" onclick="fqSize(this.dataset.v, -1)" aria-label="${escapeHtml(it.name)}減少" ${n ? '' : 'disabled'}>－</button><b>${n}</b><button type="button" class="fq-small" data-v="${escapeHtml(it.name)}" onclick="fqSize(this.dataset.v, 1)" aria-label="${escapeHtml(it.name)}增加" ${oos ? 'disabled' : ''}>＋</button></span></div>`;
+                }).join('')}</div>`;
+            }
+            if (key === 'qty') {
+                if (!fqHasQty(p)) return '';
+                return `<div>${head('數量', '', false)}<span class="fq-stepper"><button type="button" class="fq-small" onclick="fqQty(-1)" aria-label="減少" ${f.qty > 1 ? '' : 'disabled'}>－</button><b>${f.qty}</b><button type="button" class="fq-small" onclick="fqQty(1)" aria-label="增加">＋</button></span></div>`;
+            }
+            const q = fqCustom(p, key);
+            if (!q) return '';
+            const cur = f.ans[key];
+            const body = q.type === 'choice'
+                ? `<div class="fq-chips">${q.options.map(o => chip(o.name, `onclick="fqChoice('${key}', '${o.id}')"`, [].concat(cur || []).includes(o.id), false, o.price ? `+${o.price}` : '')).join('')}</div>`
+                : `<input type="text" class="fq-input" maxlength="40" value="${escapeHtml(cur || '')}" placeholder="${escapeHtml(q.hint || '')}" aria-label="${escapeHtml(q.title)}" oninput="fqSheet.f.ans['${key}']=this.value">`;
+            return `<div>${head(escapeHtml(q.title), q.type === 'choice' && q.multi ? '（可複選）' : '', q.required)}${body}</div>`;
+        }
+        function fqSheetTotal(p, f) {
+            const a = fqAsk(p);
+            if (a.sizes != null) return Object.entries(f.sizes).reduce((s, [nm, n]) => s + fqUnitPrice(p, f, nm) * n, 0);
+            return fqUnitPrice(p, f) * (fqHasQty(p) ? f.qty : 1);
+        }
+        function renderAskSheet() {
+            const el = document.getElementById('fq-modal-body');
+            if (!fqSheet) return;
+            const p = products.find(x => x.id === fqSheet.productId);
+            let html = '';
+            const head = title => `<div class="fq-head"><div><h3 id="fq-title">${escapeHtml(title)}</h3>${fqSheet.mode === 'item' ? `<span class="fq-price">NT$ ${fqSheetTotal(p, fqSheet.f).toLocaleString()}</span>` : ''}</div><button type="button" class="fq-x" onclick="closeAskSheet()" aria-label="關閉">✕</button></div>`;
+            if (fqSheet.mode === 'item') {
+                let no = 0;
+                const steps = fqAsk(p).flow.map(k => { const h = fqStep(p, fqSheet.f, k, no + 1); if (h) no++; return h; }).join('');
+                const isSizes = fqAsk(p).sizes != null;
+                html = head(p.name) + (fqSheet.queueNote ? `<p class="fq-ok">${escapeHtml(fqSheet.queueNote)}</p>` : '') + (fqSheet.done ? `<p class="fq-ok">${escapeHtml(fqSheet.done)}</p>` : '')
+                    + steps + (fqSheet.err ? `<p class="fq-err" role="alert">${escapeHtml(fqSheet.err)}</p>` : '')
+                    + `<button type="button" class="fq-main" onclick="fqSave()">${fqSheet.editIndex !== null ? '儲存修改' : fqSheet.queue ? '加入購物車，回到原本的商品' : '加入購物車'}</button>`
+                    + (isSizes && fqSheet.editIndex === null && !fqSheet.queue ? '<button type="button" class="fq-ghost" onclick="closeAskSheet()">做好了，關閉</button>' : '');
+            } else if (fqSheet.mode === 'had') {
+                html = head(p.name) + `<p class="fq-note">這張單還沒有下面的似顏繪，請每一張都選一下</p><div class="fq-box">${fqSheet.miss.map((m, i) => {
+                    const v = fqSheet.had[i];
+                    return `<div class="fq-had"><b>${escapeHtml(fqNeedName(m))}</b><div class="fq-chips">
+                        <button type="button" class="fq-chip${v !== undefined && v !== null ? ' is-on' : ''}" onclick="fqHad(${i}, true)">以前做過</button>
+                        <button type="button" class="fq-chip${v === null ? ' is-on' : ''}" onclick="fqHad(${i}, false)">沒做過</button></div>
+                        ${v !== undefined && v !== null ? `<input type="text" class="fq-input" maxlength="40" value="${escapeHtml(v)}" placeholder="大概是哪一張（選填）" aria-label="大概是哪一張" oninput="fqSheet.had[${i}]=this.value">` : ''}</div>`;
+                }).join('')}</div>${fqSheet.err ? `<p class="fq-err">${escapeHtml(fqSheet.err)}</p>` : ''}<button type="button" class="fq-main" onclick="fqHadOk()">確定</button>`;
+            } else if (fqSheet.mode === 'offer') {
+                html = head('要幫你加進購物車嗎？') + `<p class="fq-note">做「${escapeHtml(p.name)}」還需要這些似顏繪：</p>
+                    <div class="fq-box">${fqSheet.offer.map(m => `<div>${escapeHtml(fqNeedName(m))}<br><small class="fq-note">→ 會加入：${escapeHtml(m.make.p.name)}${m.make.spec.filter(Boolean).length ? '｜' + escapeHtml(m.make.spec.filter(Boolean).join(' / ')) : ''}</small></div>`).join('')}</div>
+                    ${fqSheet.offer.length ? '<button type="button" class="fq-main" onclick="fqOfferYes()">要，幫我加（一張一張填）</button>' : '<p class="fq-err">目前沒有上架可以補加的似顏繪，請私訊店家，或改成「以前做過」。</p>'}
+                    <button type="button" class="fq-ghost" onclick="fqOfferNo()">先不要，回去修改</button>`;
+            }
+            el.innerHTML = html;
+        }
+        function fqRedraw() { fqSheet.err = ''; renderAskSheet(); }
+        function fqSpec(gi, v) {
+            const p = products.find(x => x.id === fqSheet.productId), f = fqSheet.f;
+            f.spec[gi] = v;
+            fqFixMode(p, f);
+            if (f.ans.style && fqStyleBlock(p, f.spec, f.ans.style)) delete f.ans.style;
+            f.ans.parts = [];
+            fqRedraw();
+        }
+        function fqPet(i) {
+            const p = products.find(x => x.id === fqSheet.productId), f = fqSheet.f, nm = fqNames[i], max = fqPetMax(p);
+            delete f.filled.pet;
+            fqSheet.done = '';
+            if (f.pets.includes(nm)) f.pets = f.pets.filter(x => x !== nm);
+            else if (max === 1) f.pets = [nm];
+            else if (f.pets.length >= max) { fqSheet.err = `最多 ${max} 隻。`; return renderAskSheet(); }
+            else f.pets.push(nm);
+            fqFixMode(p, f);
+            const ls = fqLast.style[fqPetsKey(f.pets)];
+            if (!f.ans.style && ls && fqAllowedStyles(p).some(s => s.id === ls) && !fqStyleBlock(p, f.spec, ls)) { f.ans.style = ls; f.filled.style = true; }
+            fqRedraw();
+        }
+        function fqShowAdd() {
+            fqSheet.adding = true;
+            renderAskSheet();
+            document.getElementById('fq-new-name').focus();
+        }
+        function fqAddName() {
+            const v = String(document.getElementById('fq-new-name').value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+            if (!v) { fqSheet.err = '請輸入寵物名字。'; return renderAskSheet(); }
+            if (!fqNames.includes(v)) {
+                if (fqNames.length >= 20) { fqSheet.err = '名字最多 20 個。'; return renderAskSheet(); }
+                fqNames.push(v);
+                fqSaveNames();
+            }
+            const p = products.find(x => x.id === fqSheet.productId), f = fqSheet.f, max = fqPetMax(p);
+            if (!f.pets.includes(v)) f.pets = max === 1 ? [v] : f.pets.length < max ? [...f.pets, v] : f.pets;
+            fqFixMode(p, f);
+            fqSheet.adding = false;
+            fqRedraw();
+        }
+        function fqMode(m) { fqSheet.f.mode = m; fqRedraw(); }
+        function fqStyle(id) { const f = fqSheet.f; f.ans.style = id; f.ans.parts = []; delete f.filled.style; fqRedraw(); }
+        function fqPart(i, id) { const f = fqSheet.f; f.ans.parts = f.ans.parts || []; f.ans.parts[i] = id; fqRedraw(); }
+        function fqSize(name, d) { const f = fqSheet.f; f.sizes[name] = Math.max(0, Math.min(999, (f.sizes[name] || 0) + d)); fqRedraw(); }
+        function fqQty(d) { const f = fqSheet.f; f.qty = Math.max(1, Math.min(999, f.qty + d)); fqRedraw(); }
+        function fqChoice(key, id) {
+            const p = products.find(x => x.id === fqSheet.productId), q = fqCustom(p, key), f = fqSheet.f, cur = [].concat(f.ans[key] || []);
+            f.ans[key] = q.multi ? (cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]) : id;
+            fqRedraw();
+        }
+
+        function fqCheck(p, f) {
+            const a = fqAsk(p);
+            if (fqAsksPet(p)) {
+                if (!f.pets.length) return '請選擇寵物名字。';
+                if (f.pets.length < fqPetMin(p)) return `${p.name}請選 ${fqPetMin(p)} 隻以上。`;
+                if (f.pets.length > fqPetMax(p)) return fqPetMax(p) === 1 ? '這個商品一件只畫一隻。' : `最多 ${fqPetMax(p)} 隻。`;
+            }
+            if (a.kind === 'frame' && a.part && fqPartOf(p, f.spec) && fqPartOf(p, f.spec) !== a.part) return `多寵同框只能做${fqPartName(a.part)}。`;
+            if (a.kind === 'peri' && f.pets.length) {
+                if (f.pets.length > 1 && !fqModes(p, f).length) return '這個規格一件只能 1 隻。';
+                if (f.mode !== 'frame') {
+                    if (!f.ans.style) return '請選擇畫風。';
+                    const why = fqStyleBlock(p, f.spec, f.ans.style);
+                    if (why) return why + '，請換畫風或規格。';
+                    const lay = fqLayout(p, f.spec);
+                    for (let i = 0; i < lay.length; i++) if (!lay[i].part && !(f.ans.parts || [])[i]) return `請選擇${lay[i].name || ''}的部位。`;
+                }
+            }
+            if (a.sizes != null && !Object.values(f.sizes).some(n => n > 0)) return '請至少選一個尺寸的張數。';
+            for (const q of fqFlowQs(p)) {
+                const v = f.ans['q:' + q.id];
+                if (q.required && !(q.type === 'choice' ? [].concat(v || []).length : String(v || '').trim())) return `請回答「${q.title}」。`;
+            }
+            const specs = a.sizes != null ? Object.keys(f.sizes).filter(k => f.sizes[k] > 0).map(nm => f.spec.map((v, i) => (i === a.sizes ? nm : v))) : [f.spec];
+            if (specs.some(s => isSelectionOutOfStock(p, fqPairs(p, s)))) return '選到的規格目前缺貨，請換一個。';
+            return '';
+        }
+        function fqSave() {
+            const p = products.find(x => x.id === fqSheet.productId), f = fqSheet.f;
+            const problem = fqCheck(p, f);
+            if (problem) { fqSheet.err = problem; return renderAskSheet(); }
+            const ns = fqNeeds(p, f);
+            const miss = ns.filter(n => n.state === 'missing');
+            if (miss.length) { fqSheet.mode = 'had'; fqSheet.miss = miss; fqSheet.had = {}; fqSheet.err = ''; return renderAskSheet(); }
+            const no = ns.filter(n => n.state === 'no');
+            if (no.length) {
+                fqSheet.mode = 'offer';
+                fqSheet.offer = no.map(m => {
+                    if (m.frame) { const fp = fqFrameProduct(); return { ...m, make: { p: fp, spec: (fp.specGroups || []).map(g => (getGroupItems(g).find(it => !it.outOfStock) || {}).name || ''), pets: [...f.pets] } }; }
+                    const hit = fqPaintFor(m.style, m.part);
+                    return hit ? { ...m, make: { ...hit, pets: [m.pet] } } : null;
+                }).filter(Boolean);
+                return renderAskSheet();
+            }
+            fqCommit();
+        }
+        function fqHad(i, done) { fqSheet.had[i] = done ? (typeof fqSheet.had[i] === 'string' ? fqSheet.had[i] : '') : null; fqSheet.err = ''; renderAskSheet(); }
+        function fqHadOk() {
+            if (fqSheet.miss.some((m, i) => fqSheet.had[i] === undefined)) { fqSheet.err = '每一張都要選「以前做過」或「沒做過」。'; return renderAskSheet(); }
+            const f = fqSheet.f;
+            f.ans.had = f.ans.had || {};
+            fqSheet.miss.forEach((m, i) => { (f.ans.had[m.holder] = f.ans.had[m.holder] || {})[m.key] = fqSheet.had[i] === null ? null : cleanFqNote(fqSheet.had[i]); });
+            fqSheet.mode = 'item';
+            fqSave();
+        }
+        const cleanFqNote = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        function fqOfferYes() {
+            const back = { ...fqSheet, mode: 'item', err: '' };
+            fqOpenQueue({ todo: [...fqSheet.offer], todo0: [...fqSheet.offer], added: [], back });
+        }
+        function fqOfferNo() {
+            fqSheet.mode = 'item';
+            fqSheet.f.ans.had = {};
+            fqSheet.err = '要先有這些似顏繪才能加入。可以換畫風、改部位，或改成「以前做過」。';
+            renderAskSheet();
+        }
+        function fqOpenQueue(q) {
+            const m = q.todo.shift();
+            const a = fqAsk(m.make.p);
+            const lockSpecs = (m.make.p.specGroups || []).map((g, i) => (getGroupItems(g).some(it => a.partBy[it.name]) || (m.frame && false) ? i : -1)).filter(i => i >= 0);
+            openAskSheet(m.make.p.id, null, { lock: { pet: true, specs: lockSpecs }, preset: { spec: m.make.spec, pets: m.make.pets }, queue: q,
+                queueNote: `補加 ${fqNeedName(m)}${q.todo.length ? `（之後還有 ${q.todo.length} 張）` : ''}` });
+        }
+        // 放進購物車；補加的似顏繪做完會回到原本的周邊
+        function fqCommit() {
+            const p = products.find(x => x.id === fqSheet.productId), f = fqSheet.f, a = fqAsk(p);
+            f.pets.sort((x, y) => fqNames.indexOf(x) - fqNames.indexOf(y));
+            if (!fqSheet.queue) { fqLast.pets = [...f.pets]; if (f.mode) fqLast.mode = f.mode; }
+            if (f.ans.style && f.mode !== 'frame') fqLast.style[fqPetsKey(f.pets)] = f.ans.style;
+            if (fqSheet.editIndex !== null) {
+                const old = cart[fqSheet.editIndex];
+                if (!old || JSON.stringify(old) !== fqSheet.editKey) { closeAskSheet(); renderCart(); return; }
+                cart.splice(fqSheet.editIndex, 1);
+            }
+            const ans = fqClone(f.ans);
+            const add = (spec, qty) => fqPutLine(p, spec, qty, f.pets, a.kind === 'peri' ? f.mode : '', ans, fqUnitPrice(p, f, a.sizes != null ? spec[a.sizes] : undefined));
+            let added = '';
+            if (a.sizes != null) {
+                const list = Object.entries(f.sizes).filter(([, n]) => n > 0);
+                list.forEach(([nm, n]) => add(f.spec.map((v, i) => (i === a.sizes ? nm : v)), n));
+                added = list.map(([nm, n]) => `${nm}×${n}`).join('、');
+            } else add(f.spec, fqHasQty(p) ? f.qty : 1);
+            saveData();
+            renderCart();
+            if (fqSheet.queue) {
+                const q = fqSheet.queue;
+                q.added.push(p.name);
+                if (q.todo.length) return fqOpenQueue(q);
+                fqSheet = q.back;
+                q.todo0.forEach(m => [fqSheet.f, ...cart].forEach(x => { const h = (x.ans || {}).had; if (h && h[m.holder]) delete h[m.holder][m.key]; }));
+                fqSheet.doneMsg = `${products.find(x => x.id === fqSheet.productId).name}和${q.added.join('、')}都加入了 ✓`;
+                document.getElementById('fq-modal').classList.remove('hidden');
+                return fqSave();
+            }
+            if (a.sizes != null && fqSheet.editIndex === null) {
+                fqSheet = { mode: 'item', productId: p.id, editIndex: null, editKey: '', f: { spec: [...f.spec], pets: [], mode: '', ans: {}, sizes: {}, qty: 1, filled: {} }, err: '', adding: false,
+                    done: `${fqSheet.doneMsg ? fqSheet.doneMsg + '　' : ''}已加入 ${fqPetsKey(f.pets)}：${added}。要做另一隻，請再選名字。` };
+                renderAskSheet();
+                document.getElementById('fq-modal-body').parentElement.scrollTop = 0;
+                triggerAddToCartAnimation(p.id);
+                return;
+            }
+            closeAskSheet();
+            triggerAddToCartAnimation(p.id);
+        }
+        function fqPutLine(p, spec, qty, pets, mode, ans, price) {
+            const pairs = fqPairs(p, spec);
+            const item = { productId: p.id, name: p.name, price, specPairs: pairs.map(s => ({ label: s.label, value: s.value })), spec: formatSpecTextFromArray(pairs), qty, pets: [...pets], mode: mode || '', ans };
+            const sig = c => JSON.stringify([c.productId, (c.specPairs || []).map(s => s.value), c.pets || [], c.mode || '', c.ans || {}]);
+            const same = cart.find(c => sig(c) === sig(item));
+            if (same && fqHasQty(p)) { same.qty += qty; same.price = price; } else cart.push(item);
+        }
+
+        // 結帳前：每件都要問完、需要的似顏繪都在
+        function blockIfAskMissing() {
+            for (let i = 0; i < cart.length; i++) {
+                const it = cart[i], p = products.find(x => x.id === it.productId);
+                if (!p || fqKind(p) === 'plain') continue;
+                const f = { spec: fqSpecOf(it), pets: it.pets || [], mode: it.mode || '', ans: it.ans || {}, sizes: fqAsk(p).sizes != null ? { [fqSpecOf(it)[fqAsk(p).sizes]]: it.qty } : {}, qty: it.qty };
+                const why = fqCheck(p, f);
+                const bad = fqNeeds(p, f).filter(n => n.state === 'missing' || n.state === 'no');
+                if (why || bad.length) {
+                    closeModal();
+                    alert(`「${p.name}」${why || `少了 ${bad.map(fqNeedName).join('、')}（可能被移出購物車了）`}\n\n請重新選擇。`);
+                    openAskSheet(p.id, i);
+                    return true;
+                }
+            }
+            return false;
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && fqSheet) closeAskSheet(); });
+
+        // ----- 後台：編輯商品裡的「要問客人的題目」 -----
+        const FQ_TEMPLATES = [['plain', '一般商品（不問寵物）'], ['paint', '似顏繪'], ['frame', '多寵同框'], ['pet', '只問寵物名字（例如春聯）'], ['peri', '周邊（要選畫風）'], ['sticker', '　└ 套用貼紙型範本'], ['pendant', '　└ 套用吊飾型範本'], ['shirt', '　└ 套用衣服型範本']];
+        const fqForms = { add: fqTemplate('plain', 1), edit: fqTemplate('plain', 0) };
+        const fqFormGroups = mode => (specFormStates[mode].groups || []).map((g, i) => ({ label: (g.label || '').trim() || `規格${i + 1}`, items: getGroupItems(g).map(it => it.name) }));
+
+        function setAskForm(mode, ask) {
+            fqForms[mode] = fqClone(ask);
+            renderAskForm(mode);
+        }
+        function applyAskTemplate(mode, kind) {
+            const groups = fqFormGroups(mode);
+            if (fqForms[mode].kind !== 'plain' && !confirm('套用範本會換掉目前的題目設定，確定嗎？')) return renderAskForm(mode);
+            fqForms[mode] = fqTemplate(kind, groups.length);
+            renderAskForm(mode);
+        }
+        function fqStepLabel(a, groups, k) {
+            if (k.startsWith('spec:')) return `規格：${(groups[+k.slice(5)] || {}).label || '（已刪除）'}`;
+            const q = (a.qs || []).find(x => 'q:' + x.id === k);
+            return q ? `自訂：${q.title}` : FQ_STEP_NAMES[k];
+        }
+        function fqChecks(mode, act, list, isOn, extra = '') {
+            return `<div class="fq-chips">${list.map(([id, name]) => `<label class="fq-chip${isOn(id) ? ' is-on' : ''}"><input type="checkbox" class="sr-only" ${isOn(id) ? 'checked' : ''} data-v="${escapeHtml(id)}" ${extra} onchange="fqAdmin('${mode}', '${act}', this)">${escapeHtml(name)}</label>`).join('')}</div>`;
+        }
+        function fqStepDetail(mode, a, groups, k) {
+            const on = (key, id) => !a.allow[key] || a.allow[key].includes(id);
+            const input = 'fq-input';
+            if (k.startsWith('spec:') || k === 'sizes') {
+                const gi = k === 'sizes' ? a.sizes : +k.slice(5), g = groups[gi];
+                if (!g) return '';
+                return `<p class="fq-note">給客人選的選項（沒勾的看不到）：</p>${fqChecks(mode, 'hide', g.items.map(v => [v, v]), v => !((a.hide || {})[gi] || []).includes(v), `data-g="${gi}"`)}`;
+            }
+            if (k === 'pet') {
+                if (a.kind === 'paint' || a.kind === 'pet') return '<p class="fq-note">一張只畫一隻。</p>';
+                const maxSel = `<select class="${input} fq-mini" onchange="fqAdmin('${mode}', 'petMax', this)" aria-label="最多幾隻">${[1, 2, 3].map(n => `<option ${a.petMax === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+                const extra = `<input type="number" min="0" step="1" class="${input} fq-mini" value="${a.petExtra}" oninput="fqAdmin('${mode}', 'petExtra', this)" aria-label="加價">`;
+                if (a.kind === 'frame') return `<div class="fq-row">最多 ${maxSel} 隻；超過 2 隻，每多 1 隻加 NT$ ${extra}</div><p class="fq-note">2 隻的價錢就是商品的價錢。</p>`;
+                return `<div class="fq-row">最多 ${maxSel} 隻${a.petMax > 1 ? `；擺在一起每多 1 隻加 NT$ ${extra}` : ''}</div>`;
+            }
+            if (k === 'mode') return `<p class="fq-note">選多隻時可以：</p>${fqChecks(mode, 'modes', [['side', '各自的圖擺在一起'], ['frame', '多寵同框']], id => on('modes', id) && (id === 'side' ? a.side : a.frame))}`;
+            if (k === 'style') return `<p class="fq-note">給客人選的畫風：</p>${fqChecks(mode, 'styles', artSettings.styles.map(s => [s.id, s.name]), id => on('styles', id))}`;
+            if (k === 'part') return `<p class="fq-note">讓客人選部位時，可以選：</p>${fqChecks(mode, 'parts', artSettings.parts.map(s => [s.id, s.name]), id => on('parts', id))}`;
+            if (k === 'qty') return '<p class="fq-note">客人可以選數量。</p>';
+            const q = (a.qs || []).find(x => 'q:' + x.id === k);
+            if (!q) return '';
+            const qa = `data-q="${q.id}"`;
+            let html = `<div class="fq-row"><input type="text" class="${input}" maxlength="30" value="${escapeHtml(q.title)}" ${qa} oninput="fqAdmin('${mode}', 'qtitle', this)" aria-label="題目">
+                <label class="fq-check"><input type="checkbox" ${q.required ? 'checked' : ''} ${qa} onchange="fqAdmin('${mode}', 'qreq', this)">必填</label></div>`;
+            if (q.type === 'text') return html + `<input type="text" class="${input}" maxlength="40" value="${escapeHtml(q.hint)}" placeholder="輸入框裡的範例文字" ${qa} oninput="fqAdmin('${mode}', 'qhint', this)" aria-label="範例文字">`;
+            return html + `<div class="fq-row"><label class="fq-check"><input type="radio" name="fq-m-${mode}-${q.id}" ${!q.multi ? 'checked' : ''} value="0" ${qa} onchange="fqAdmin('${mode}', 'qmulti', this)">單選</label>
+                <label class="fq-check"><input type="radio" name="fq-m-${mode}-${q.id}" ${q.multi ? 'checked' : ''} value="1" ${qa} onchange="fqAdmin('${mode}', 'qmulti', this)">複選</label></div>
+                ${q.options.map((o, oi) => `<div class="fq-row" style="flex-wrap:nowrap"><input type="text" class="${input}" maxlength="30" value="${escapeHtml(o.name)}" ${qa} data-i="${oi}" oninput="fqAdmin('${mode}', 'oname', this)" aria-label="選項">
+                    +<input type="number" min="0" step="1" class="${input} fq-mini" value="${o.price}" ${qa} data-i="${oi}" oninput="fqAdmin('${mode}', 'oprice', this)" aria-label="加價">
+                    <button type="button" class="fq-small" ${qa} data-i="${oi}" onclick="fqAdmin('${mode}', 'odel', this)" ${q.options.length < 2 ? 'disabled' : ''} aria-label="刪除選項">✕</button></div>`).join('')}
+                <button type="button" class="fq-small" ${qa} onclick="fqAdmin('${mode}', 'oadd', this)">＋ 新增選項</button>`;
+        }
+        function fqRuleEditor(mode, a, groups) {
+            if (a.kind !== 'peri') return '';
+            const vals = groups.flatMap(g => g.items).filter((v, i, all) => all.indexOf(v) === i && !a.pos.by[v]);
+            const posRow = (k, i, pos, list) => `<div class="fq-row" style="flex-wrap:nowrap"><input type="text" class="fq-input" maxlength="10" value="${escapeHtml(pos.name)}" placeholder="位置名（單張可空白）" data-k="${escapeHtml(k)}" data-i="${i}" oninput="fqAdmin('${mode}', 'posname', this)" aria-label="位置名">
+                <select class="fq-input fq-mini" data-k="${escapeHtml(k)}" data-i="${i}" onchange="fqAdmin('${mode}', 'pospart', this)" aria-label="部位"><option value="" ${!pos.part ? 'selected' : ''}>讓客人選</option>${artSettings.parts.map(pt => `<option value="${pt.id}" ${pos.part === pt.id ? 'selected' : ''}>固定：${escapeHtml(pt.name)}</option>`).join('')}</select>
+                <button type="button" class="fq-small" data-k="${escapeHtml(k)}" data-i="${i}" onclick="fqAdmin('${mode}', 'posdel', this)" ${list.length < 2 ? 'disabled' : ''} aria-label="刪除位置">✕</button></div>`;
+            const block = (k, list, title, tail) => `<div class="fq-box"><div class="fq-row" style="justify-content:space-between"><b>${title}</b>${k !== '' ? `<button type="button" class="fq-link" data-k="${escapeHtml(k)}" onclick="fqAdmin('${mode}', 'ruledel', this)">刪除規則</button>` : ''}</div>
+                <p class="fq-note">印製位置：</p>${list.map((pos, i) => posRow(k, i, pos, list)).join('')}
+                <button type="button" class="fq-small" data-k="${escapeHtml(k)}" onclick="fqAdmin('${mode}', 'posadd', this)">＋ 新增位置</button>${tail}</div>`;
+            return `<p class="fq-sub">印製位置與特別規則</p>
+                ${block('', a.pos.base, '一般情況', '')}
+                ${Object.entries(a.pos.by).map(([v, list]) => block(v, list, `當客人選到「${escapeHtml(v)}」`, a.frame ? `<label class="fq-check"><input type="checkbox" ${a.pos.noFrame.includes(v) ? 'checked' : ''} data-k="${escapeHtml(v)}" onchange="fqAdmin('${mode}', 'noframe', this)">這個規格不能用多寵同框</label>` : '')).join('')}
+                ${vals.length ? `<select class="fq-input" onchange="fqAdmin('${mode}', 'ruleadd', this)" aria-label="新增特別規則"><option value="">＋ 新增特別規則：選到哪個規格時…</option>${vals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}</select>` : ''}`;
+        }
+        function renderAskForm(mode) {
+            const el = document.getElementById(`${mode}-fq-form`);
+            if (!el) return;
+            const a = fqForms[mode], groups = fqFormGroups(mode);
+            // 規格組被刪掉時，題目跟著拿掉
+            a.flow = a.flow.filter(k => !k.startsWith('spec:') || +k.slice(5) < groups.length);
+            if (a.sizes != null && a.sizes >= groups.length) { a.sizes = null; a.flow = a.flow.filter(k => k !== 'sizes'); }
+            const kindSel = `<select class="fq-input" onchange="applyAskTemplate('${mode}', this.value)" aria-label="商品類型">${FQ_TEMPLATES.map(([k, n]) => `<option value="${k}" ${a.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+            let html = `<div class="fq-row"><span>商品類型</span>${kindSel}</div><p class="fq-note">選範本會自動帶好下面的題目，之後都可以改。</p>`;
+            if (a.kind === 'plain') { el.innerHTML = html + '<p class="fq-note">一般商品：照原本的方式選規格和數量，不問寵物。</p>'; return; }
+            if (a.kind === 'paint' || a.kind === 'frame') {
+                const opt = (list, cur) => list.map(x => `<option value="${x.id}" ${cur === x.id ? 'selected' : ''}>${escapeHtml(x.name)}</option>`).join('');
+                html += `<div class="fq-row">畫風 <select class="fq-input fq-mini" onchange="fqAdmin('${mode}', 'style', this)" aria-label="畫風">${opt(artSettings.styles, a.style)}</select>
+                    ${a.kind === 'frame' ? '部位' : '預設部位'} <select class="fq-input fq-mini" onchange="fqAdmin('${mode}', 'part', this)" aria-label="部位">${opt(artSettings.parts, a.part)}</select></div>`;
+                if (a.kind === 'paint') html += `<p class="fq-note">如果某個規格選項是不同部位（例如「全身」），在下面設定；沒設定的照預設部位。</p>${groups.map(g => g.items.map(v => `<div class="fq-row"><span style="min-width:7em">${escapeHtml(v)}</span>
+                    <select class="fq-input fq-mini" data-v="${escapeHtml(v)}" onchange="fqAdmin('${mode}', 'partby', this)" aria-label="${escapeHtml(v)}的部位"><option value="">照預設部位</option>${opt(artSettings.parts, a.partBy[v])}</select></div>`).join('')).join('')}`;
+            }
+            if (a.kind === 'peri' && groups.length) html += `<div class="fq-row">「每個尺寸填張數」用哪組規格 <select class="fq-input fq-mini" onchange="fqAdmin('${mode}', 'sizes', this)" aria-label="填張數的規格"><option value="">不用</option>${groups.map((g, i) => `<option value="${i}" ${a.sizes === i ? 'selected' : ''}>${escapeHtml(g.label)}</option>`).join('')}</select></div>`;
+            const avail = [...groups.map((g, i) => [`spec:${i}`, `規格：${g.label}`]).filter(([k]) => a.sizes !== +k.slice(5)), ['pet', '寵物名字'],
+                ...(a.kind === 'peri' ? [['mode', '多隻怎麼做'], ['style', '畫風'], ['part', '部位']] : []), ...(a.sizes != null ? [['sizes', '尺寸和張數']] : []), ...(a.kind === 'peri' ? [['qty', '數量']] : [])]
+                .filter(([k]) => !a.flow.includes(k));
+            html += `<p class="fq-sub">要問客人的題目（照這個順序，沒列的不會問）</p><p class="fq-note">按住左邊 ⋮⋮ 拖移可以調整順序。</p>
+                ${a.flow.map((k, i) => `<div class="fq-box" data-fq-row="${mode}"><div class="fq-row" style="flex-wrap:nowrap"><span class="fq-drag" data-fq-drag="${mode}" data-i="${i}" title="拖移調整順序">⋮⋮</span><b style="flex:1">${i + 1}. ${escapeHtml(fqStepLabel(a, groups, k))}</b>
+                    <button type="button" class="fq-small" data-i="${i}" data-d="-1" onclick="fqAdmin('${mode}', 'move', this)" ${i === 0 ? 'disabled' : ''} aria-label="上移">↑</button>
+                    <button type="button" class="fq-small" data-i="${i}" data-d="1" onclick="fqAdmin('${mode}', 'move', this)" ${i === a.flow.length - 1 ? 'disabled' : ''} aria-label="下移">↓</button>
+                    <button type="button" class="fq-small" data-i="${i}" onclick="fqAdmin('${mode}', 'stepdel', this)" aria-label="刪除這題">✕</button></div>${fqStepDetail(mode, a, groups, k)}</div>`).join('')}
+                <select class="fq-input" onchange="fqAdmin('${mode}', 'stepadd', this)" aria-label="新增題目"><option value="">＋ 新增題目…</option>${avail.map(([k, n]) => `<option value="${k}">${escapeHtml(n)}</option>`).join('')}
+                    <option value="new:choice">自訂選擇題（例如包裝）</option><option value="new:text">自訂文字題（例如想寫的字）</option></select>
+                ${fqRuleEditor(mode, a, groups)}`;
+            el.innerHTML = html;
+        }
+        function fqToggleAllow(a, key, all, id, on) {
+            const cur = a.allow[key] || all.slice();
+            a.allow[key] = on ? [...new Set([...cur, id])] : cur.filter(x => x !== id);
+        }
+        // 後台所有的設定動作；改完重畫（打字時不重畫，避免游標跳掉）
+        function fqAdmin(mode, act, el) {
+            const a = fqForms[mode], d = el.dataset, q = d.q ? a.qs.find(x => x.id === d.q) : null;
+            const posList = k => (k ? a.pos.by[k] : a.pos.base);
+            let redraw = true;
+            switch (act) {
+                case 'style': a.style = el.value; break;
+                case 'part': a.part = el.value; break;
+                case 'partby': if (el.value) a.partBy[d.v] = el.value; else delete a.partBy[d.v]; break;
+                case 'sizes': {
+                    const v = el.value === '' ? null : +el.value;
+                    a.flow = a.flow.filter(k => k !== 'sizes' && k !== `spec:${v}`);
+                    if (a.sizes != null && !a.flow.includes(`spec:${a.sizes}`)) a.flow.push(`spec:${a.sizes}`);
+                    a.sizes = v;
+                    if (v != null) a.flow.push('sizes');
+                    break;
+                }
+                case 'petMax': a.petMax = +el.value; break;
+                case 'petExtra': a.petExtra = Math.max(0, Math.round(+el.value) || 0); redraw = false; break;
+                case 'hide': { const list = a.hide[d.g] || []; a.hide[d.g] = el.checked ? list.filter(v => v !== d.v) : [...list, d.v]; break; }
+                case 'modes': fqToggleAllow(a, 'modes', ['side', 'frame'], d.v, el.checked); if (el.checked) a[d.v] = true; break;
+                case 'styles': fqToggleAllow(a, 'styles', artSettings.styles.map(s => s.id), d.v, el.checked); break;
+                case 'parts': fqToggleAllow(a, 'parts', artSettings.parts.map(s => s.id), d.v, el.checked); break;
+                case 'move': { const i = +d.i, j = i + +d.d; [a.flow[i], a.flow[j]] = [a.flow[j], a.flow[i]]; break; }
+                case 'stepdel': { const k = a.flow[+d.i]; a.flow.splice(+d.i, 1); if (k.startsWith('q:')) a.qs = a.qs.filter(x => 'q:' + x.id !== k); if (k === 'sizes') a.sizes = null; break; }
+                case 'stepadd': {
+                    if (!el.value) return;
+                    if (el.value.startsWith('new:')) {
+                        if (a.qs.length >= 10) { alert('自訂題目最多 10 題。'); break; }
+                        const id = newShippingId(new Set(a.qs.map(x => x.id)));
+                        a.qs.push(el.value === 'new:choice'
+                            ? { id, type: 'choice', title: '新的選擇題', required: false, multi: false, hint: '', options: [{ id: 'o1', name: '選項一', price: 0 }, { id: 'o2', name: '選項二', price: 0 }] }
+                            : { id, type: 'text', title: '新的文字題', required: false, multi: false, hint: '', options: [] });
+                        a.flow.push('q:' + id);
+                    } else a.flow.push(el.value);
+                    break;
+                }
+                case 'qtitle': q.title = el.value; redraw = false; break;
+                case 'qhint': q.hint = el.value; redraw = false; break;
+                case 'qreq': q.required = el.checked; break;
+                case 'qmulti': q.multi = el.value === '1'; break;
+                case 'oname': q.options[+d.i].name = el.value; redraw = false; break;
+                case 'oprice': q.options[+d.i].price = Math.max(0, Math.round(+el.value) || 0); redraw = false; break;
+                case 'oadd': if (q.options.length < 20) q.options.push({ id: newShippingId(new Set(q.options.map(o => o.id))), name: '新選項', price: 0 }); break;
+                case 'odel': q.options.splice(+d.i, 1); break;
+                case 'posname': posList(d.k)[+d.i].name = el.value; redraw = false; break;
+                case 'pospart': posList(d.k)[+d.i].part = el.value; break;
+                case 'posadd': if (posList(d.k).length < 4) posList(d.k).push({ name: '', part: FQ_CHOOSE }); break;
+                case 'posdel': posList(d.k).splice(+d.i, 1); break;
+                case 'ruleadd': if (el.value) a.pos.by[el.value] = [{ name: '正面', part: FQ_CHOOSE }, { name: '背面', part: FQ_CHOOSE }]; break;
+                case 'ruledel': delete a.pos.by[d.k]; a.pos.noFrame = a.pos.noFrame.filter(v => v !== d.k); break;
+                case 'noframe': a.pos.noFrame = a.pos.noFrame.filter(v => v !== d.k); if (el.checked) a.pos.noFrame.push(d.k); break;
+                default: return;
+            }
+            if (redraw) renderAskForm(mode);
+        }
+        // 題目拖移排序：滑鼠和手指都可以
+        document.addEventListener('pointerdown', e => {
+            const h = e.target.closest('[data-fq-drag]');
+            if (!h || e.button) return;
+            e.preventDefault();
+            const mode = h.dataset.fqDrag, from = +h.dataset.i;
+            const rows = [...document.querySelectorAll(`[data-fq-row="${mode}"]`)];
+            const target = y => { const i = rows.findIndex(r => y < r.getBoundingClientRect().top + r.offsetHeight / 2); const gap = i < 0 ? rows.length : i; return gap > from ? gap - 1 : gap; };
+            const clear = () => rows.forEach(r => r.classList.remove('is-drag', 'is-drop'));
+            const move = ev => { if (ev.pointerId !== e.pointerId) return; clear(); rows[from].classList.add('is-drag'); const to = target(ev.clientY); if (to !== from) rows[to].classList.add('is-drop'); };
+            const end = ev => {
+                if (ev.pointerId !== e.pointerId) return;
+                window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+                clear();
+                if (ev.type !== 'pointerup') return;
+                const to = target(ev.clientY), a = fqForms[mode];
+                if (to !== from) { const [k] = a.flow.splice(from, 1); a.flow.splice(to, 0, k); renderAskForm(mode); }
+            };
+            window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+        });
+        // 規格組刪除或換位置時，題目裡的「規格」跟著換
+        function fqRemapGroups(mode, map) {
+            const a = fqForms[mode];
+            a.flow = a.flow.map(k => (k.startsWith('spec:') ? (map[+k.slice(5)] == null ? null : `spec:${map[+k.slice(5)]}`) : k)).filter(Boolean);
+            const hide = {};
+            Object.entries(a.hide).forEach(([k, v]) => { if (map[+k] != null) hide[map[+k]] = v; });
+            a.hide = hide;
+            if (a.sizes != null) { a.sizes = map[a.sizes] == null ? null : map[a.sizes]; if (a.sizes == null) a.flow = a.flow.filter(k => k !== 'sizes'); }
+        }
+        function fqRenameOption(mode, from, to) {
+            const a = fqForms[mode];
+            if (a.partBy[from]) { a.partBy[to] = a.partBy[from]; delete a.partBy[from]; }
+            if (a.pos.by[from]) { a.pos.by[to] = a.pos.by[from]; delete a.pos.by[from]; }
+            a.pos.noFrame = a.pos.noFrame.map(v => (v === from ? to : v));
+            Object.values(a.hide).forEach(list => list.forEach((v, i) => { if (v === from) list[i] = to; }));
+        }
+        function collectAskForm(mode) {
+            const a = fqForms[mode];
+            if ((a.kind === 'paint' || a.kind === 'frame') && (!a.style || !a.part)) { alert('題目設定：似顏繪請選畫風和部位。'); return null; }
+            if (a.kind !== 'plain' && !a.flow.includes('pet')) { if (!confirm('題目設定裡沒有「寵物名字」，客人就不會選寵物。確定嗎？')) return null; }
+            return normalizeAsk(fqClone(a), { specGroups: fqFormGroups(mode) });
+        }
+
+        // ----- 後台：畫風和部位清單 -----
+        let artDraft = fqClone(artSettings);
+        function resetArtDraft() {
+            artDraft = fqClone(artSettings);
+            document.getElementById('art-unsaved').classList.add('hidden');
+            renderArtDraft();
+        }
+        function renderArtDraft() {
+            const el = document.getElementById('art-lists');
+            if (!el) return;
+            const list = (key, title, note) => `<p class="fq-sub">${title}</p><p class="fq-note">${note}</p>${artDraft[key].map((x, i) => `<div class="fq-row" style="flex-wrap:nowrap">
+                <input type="text" class="fq-input" maxlength="20" value="${escapeHtml(x.name)}" aria-label="${title}名稱" oninput="artDraft.${key}[${i}].name=this.value;document.getElementById('art-unsaved').classList.remove('hidden')">
+                <button type="button" class="fq-small" onclick="moveArt('${key}', ${i}, -1)" ${i === 0 ? 'disabled' : ''} aria-label="上移">↑</button>
+                <button type="button" class="fq-small" onclick="moveArt('${key}', ${i}, 1)" ${i === artDraft[key].length - 1 ? 'disabled' : ''} aria-label="下移">↓</button>
+                <button type="button" class="fq-small" onclick="removeArt('${key}', ${i})" aria-label="刪除">✕</button></div>`).join('')}
+                <button type="button" class="fq-small" onclick="addArt('${key}')">＋ 新增${title.slice(0, 2)}</button>`;
+            el.innerHTML = list('styles', '畫風清單', '客人選畫風時看到的名稱。改名後，所有商品會跟著變。') + list('parts', '部位清單', '正臉、全身、後腦勺、屁股…');
+        }
+        function moveArt(key, i, d) { const L = artDraft[key], j = i + d; [L[i], L[j]] = [L[j], L[i]]; document.getElementById('art-unsaved').classList.remove('hidden'); renderArtDraft(); }
+        function addArt(key) {
+            if (artDraft[key].length >= 20) return alert('最多 20 個。');
+            artDraft[key].push({ id: newShippingId(new Set(artDraft[key].map(x => x.id))), name: '' });
+            document.getElementById('art-unsaved').classList.remove('hidden');
+            renderArtDraft();
+        }
+        function removeArt(key, i) {
+            const x = artDraft[key][i];
+            const used = products.some(p => { const a = fqAsk(p); return key === 'styles' ? a.style === x.id : (fqAllParts(p).includes(x.id) || a.pos.base.concat(...Object.values(a.pos.by)).some(y => y.part === x.id)); });
+            if (used) return alert(`還有商品在用「${x.name || '未命名'}」，請先改掉再刪除。`);
+            if (artDraft[key].length === 1) return alert('至少要留一個。');
+            artDraft[key].splice(i, 1);
+            document.getElementById('art-unsaved').classList.remove('hidden');
+            renderArtDraft();
+        }
+        function saveArtSettings() {
+            for (const key of ['styles', 'parts']) {
+                const names = artDraft[key].map(x => x.name.trim());
+                if (names.some(n => !n)) return alert('有名稱還沒填。');
+                if (new Set(names).size !== names.length) return alert('有名稱重複了。');
+            }
+            artSettings = normalizeArtSettings(artDraft);
+            localStorage.setItem('my_shop_art_settings', JSON.stringify(artSettings));
+            resetArtDraft();
+            renderCart();
+            syncConfigToGithub({ silent: true });
+            alert('畫風和部位已儲存！');
         }
 
         // 店家資訊：IG、購物須知、個資說明。空白或含「【請填」的內容不會給客人看
@@ -3231,7 +4180,8 @@
                 specGroups,
                 variantPrices: normalizeVariantPricesMap(p.variantPrices),
                 variantOutOfStock: normalizeVariantOutOfStockMap(p.variantOutOfStock),
-                images: imgs
+                images: imgs,
+                ask: normalizeAsk(p.ask, { id: p.id, pet: p.pet, specGroups })
             };
         }
 
@@ -3286,6 +4236,11 @@
                 if (persistLocal) localStorage.setItem('my_shop_min_groups', JSON.stringify(minGroups));
             }
 
+            if (data.artSettings && typeof data.artSettings === 'object') {
+                artSettings = normalizeArtSettings(data.artSettings);
+                if (persistLocal) localStorage.setItem('my_shop_art_settings', JSON.stringify(artSettings));
+            }
+
             if (Array.isArray(data.shipping)) {
                 shippingMethods = normalizeShippingMethods(data.shipping);
                 if (persistLocal) localStorage.setItem('my_shop_shipping', JSON.stringify(shippingMethods));
@@ -3327,6 +4282,7 @@
             }
 
             resetMinGroupDraft();
+            resetArtDraft();
             applyAppearanceSettings();
             renderCategorySelects();
             renderAdminCategories();
@@ -3343,6 +4299,7 @@
                 appearance: appearanceSettings,
                 shipping: shippingMethods,
                 minGroups,
+                artSettings,
                 storeInfo,
                 webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
                 products
@@ -3445,6 +4402,7 @@
         }
 
         function refreshPhotoSpecSelectors(mode) {
+            renderAskForm(mode);
             renderPhotoGallery(mode);
         }
 
@@ -3502,6 +4460,7 @@
                 if (v) nextOos[remapKey(k)] = true;
             });
             specState.variantOutOfStock = nextOos;
+            fqRenameOption(mode, cleanOld, cleanNew);
         }
 
         function startRenameSpecTag(mode, gIdx, tIdx) {
@@ -4025,6 +4984,7 @@
             const temp = groups[groupIdx];
             groups[groupIdx] = groups[target];
             groups[target] = temp;
+            fqRemapGroups(mode, groups.map((g, i) => (i === groupIdx ? target : i === target ? groupIdx : i)));
             renderSpecGroups(mode);
         }
 
@@ -4058,6 +5018,7 @@
             flushAllPendingSpecInputs(mode);
             specFormStates[mode].editingTag = null;
             specFormStates[mode].renamingTag = null;
+            fqRemapGroups(mode, specFormStates[mode].groups.map((g, i) => (i < groupIdx ? i : i === groupIdx ? null : i - 1)));
             specFormStates[mode].groups.splice(groupIdx, 1);
             renderSpecGroups(mode);
         }
@@ -4959,10 +5920,13 @@
 
                 const specLabel = formatSpecTextFromArray(resolvedSpecs);
                 const specKey = JSON.stringify(resolvedSpecs.map(s => [s.label, s.value]));
-                const unitPrice = getUnitPriceForProductAndSpecs(product, resolvedSpecs);
+                const askInfo = { spec: resolvedSpecs.map(s => s.value), pets: Array.isArray(item.pets) ? item.pets.filter(n => typeof n === 'string').slice(0, 3) : [], mode: item.mode === 'frame' || item.mode === 'side' ? item.mode : '', ans: item.ans && typeof item.ans === 'object' ? item.ans : {} };
+                if (fqKind(product) === 'plain') { askInfo.pets = []; askInfo.mode = ''; askInfo.ans = {}; }
+                const askKey = JSON.stringify([askInfo.pets, askInfo.mode, askInfo.ans]);
+                const unitPrice = fqKind(product) === 'plain' ? getUnitPriceForProductAndSpecs(product, resolvedSpecs) : fqUnitPrice(product, askInfo);
 
                 const mergedItem = updatedCart.find(
-                    c => c.productId === item.productId && JSON.stringify((c.specPairs || []).map(s => [s.label, s.value])) === specKey
+                    c => c.productId === item.productId && JSON.stringify([c.pets || [], c.mode || '', c.ans || {}]) === askKey && JSON.stringify((c.specPairs || []).map(s => [s.label, s.value])) === specKey
                 );
 
                 if (mergedItem) {
@@ -4978,7 +5942,10 @@
                         price: unitPrice,
                         specPairs: resolvedSpecs.map(s => ({ label: s.label, value: s.value })),
                         spec: specLabel,
-                        qty: item.qty
+                        pets: askInfo.pets,
+                        mode: askInfo.mode,
+                        ans: askInfo.ans,
+                        qty: fqHasQty(product) ? item.qty : 1
                     });
                 }
             });
@@ -5282,14 +6249,14 @@
                             </div>
                         </div>
                         <div class="px-5 pb-5 pt-2 space-y-2.5">
-                            <div class="flex items-center justify-between bg-oat/70 border border-sand rounded-xl px-3 py-1.5">
+                            ${fqHasQty(p) ? `<div class="flex items-center justify-between bg-oat/70 border border-sand rounded-xl px-3 py-1.5">
                                 <span class="text-xs text-taupe tracking-wider">購買數量</span>
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" onclick="stepStoreBuyQty(${p.id}, -1)" ${isCurrentOos ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white hover:bg-cream text-espresso border border-sand font-medium text-sm transition ${isCurrentOos ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}">-</button>
                                     <input type="number" min="1" value="${buyQty}" ${isCurrentOos ? 'disabled' : ''} onchange="setStoreBuyQty(${p.id}, this.value)" aria-label="購買數量" class="w-12 bg-white border border-sand rounded-lg py-1 text-center text-xs font-semibold text-espresso focus:outline-none focus:border-mocha">
                                     <button type="button" onclick="stepStoreBuyQty(${p.id}, 1)" ${isCurrentOos ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white hover:bg-cream text-espresso border border-sand font-medium text-sm transition ${isCurrentOos ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}">+</button>
                                 </div>
-                            </div>
+                            </div>` : ''}
                             ${isCurrentOos
                                 ? `<button type="button" disabled class="w-full bg-cream/70 text-taupe border border-sand py-2.5 rounded-xl text-sm tracking-wider font-medium cursor-not-allowed">
                                     此規格缺貨中
@@ -5341,6 +6308,11 @@
         function addToCart(productId) {
             const product = products.find(p => p.id === productId);
             if (!product) return;
+
+            if (fqKind(product) !== 'plain') {
+                openAskSheet(productId);
+                return;
+            }
 
             const specPairs = getChosenSpecsForProduct(product);
             if (isSelectionOutOfStock(product, specPairs)) {
@@ -5394,7 +6366,8 @@
             }
 
             let total = 0;
-            container.innerHTML = cart.map((item, index) => {
+            container.innerHTML = fqGroups().map(grp => (grp.label ? `<div class="fq-group">${escapeHtml(grp.label)}</div>` : '') + grp.rows.map(({ item, index }) => {
+                const askProduct = products.find(x => x.id === item.productId);
                 const subtotal = item.price * item.qty;
                 total += subtotal;
                 return `
@@ -5402,18 +6375,21 @@
                         <div class="min-w-0">
                             <div class="font-medium text-sm text-espresso truncate">${escapeHtml(item.name)}</div>
                             <div class="text-xs text-taupe mt-0.5">規格：${escapeHtml(item.spec)}</div>
+                            ${fqItemLines(item).map(l => `<div class="text-xs mt-0.5 ${l.old ? 'fq-old' : 'text-taupe'}">${l.old ? '＊' : ''}${escapeHtml(l.text)}</div>`).join('')}
+                            ${askProduct && fqKind(askProduct) !== 'plain' ? `<button type="button" class="fq-link" onclick="openAskSheet(${Number(item.productId)}, ${index})">修改</button>` : ''}
                             <div class="text-xs text-mocha font-medium mt-1">
                                 NT$ ${item.price.toLocaleString()} × ${item.qty} = <span class="text-espresso font-semibold">NT$ ${subtotal.toLocaleString()}</span>
                             </div>
                         </div>
+                        ${askProduct && !fqHasQty(askProduct) ? `<button type="button" onclick="removeCartItem(${index})" class="px-2.5 h-7 rounded-lg bg-cream hover:bg-sand text-espresso text-xs transition cursor-pointer shrink-0">刪除</button>` : `
                         <div class="flex items-center space-x-1.5 shrink-0">
                             <button onclick="updateQty(${index}, -1)" class="w-7 h-7 rounded-lg bg-cream hover:bg-sand text-espresso font-medium text-sm transition cursor-pointer">-</button>
                             <span class="w-6 text-center text-sm font-medium text-espresso">${item.qty}</span>
                             <button onclick="updateQty(${index}, 1)" class="w-7 h-7 rounded-lg bg-cream hover:bg-sand text-espresso font-medium text-sm transition cursor-pointer">+</button>
-                        </div>
+                        </div>`}
                     </div>
                 `;
-            }).join('');
+            }).join('')).join('');
 
             totalEl.textContent = total.toLocaleString();
             updateMobileFloatingButtons();
@@ -5504,6 +6480,12 @@
         window.addEventListener('scroll', updateMobileFloatingButtons, { passive: true });
         window.addEventListener('resize', updateMobileFloatingButtons, { passive: true });
 
+        function removeCartItem(index) {
+            cart.splice(index, 1);
+            saveData();
+            renderCart();
+        }
+
         function updateQty(index, change) {
             cart[index].qty += change;
             if (cart[index].qty <= 0) {
@@ -5541,11 +6523,12 @@
             const createdAt = new Date().toLocaleString('zh-TW');
 
             let subtotal = 0;
-            let itemsSummary = cart.map((item, idx) => {
+            let itemsSummary = fqGroups().map(grp => grp.rows.map(({ item, no }, i) => {
                 const sub = item.price * item.qty;
                 subtotal += sub;
-                return `${idx + 1}. ${item.name} [${item.spec}] x ${item.qty} ($${sub.toLocaleString()})`;
-            }).join(' / ');
+                const petText = fqItemLines(item).map(l => (l.old ? '＊' : '') + l.text).join('；');
+                return `${i === 0 && grp.label ? `【${grp.label}】` : ''}${no}. ${item.name} [${item.spec}] x ${item.qty} ($${sub.toLocaleString()})${petText ? ` {${petText}}` : ''}`;
+            }).join(' / ')).join(' / ');
 
             const shippingFee = shippingMethod ? shippingMethod.fee : 0;
             const total = subtotal + shippingFee;
@@ -5555,7 +6538,8 @@
             // 試算表的商品明細最多 1500 字，太長時先縮短商品，確保公開意願和運費一定寫得進去
             const tailText = (consentText ? ` / 公開作品：${consentText}` : '')
                 + (shippingFee > 0 ? ` / 運費 ($${shippingFee.toLocaleString()})` : '');
-            if (tailText && itemsSummary.length + tailText.length > 1500) {
+            const summaryTooLong = itemsSummary.length + tailText.length > 1500;
+            if (tailText && summaryTooLong) {
                 itemsSummary = itemsSummary.slice(0, 1500 - tailText.length - 1) + '…';
             }
             itemsSummary += tailText;
@@ -5571,6 +6555,7 @@
                 shippingFee,
                 total,
                 itemsSummary,
+                summaryTooLong,
                 items: cart
             };
         }
@@ -5593,11 +6578,15 @@
                 text += `公開作品：${payload.consentText}\n`;
             }
             text += "--------------------------------\n";
-            cart.forEach((item, idx) => {
+            fqGroups().forEach(grp => {
+                if (grp.label) text += `【${grp.label}】\n`;
+                grp.rows.forEach(({ item, no }) => {
                 const sub = item.price * item.qty;
-                text += `${idx + 1}. ${item.name}\n`;
+                text += `${no}. ${item.name}\n`;
                 text += `   規格：${item.spec}\n`;
+                fqItemLines(item).forEach(l => { text += `   ${l.old ? '＊' : ''}${l.text}\n`; });
                 text += `   小計：NT$ ${item.price.toLocaleString()} × ${item.qty} = NT$ ${sub.toLocaleString()}\n`;
+                });
             });
             text += "--------------------------------\n";
             if (payload.shippingFee > 0) {
@@ -5624,6 +6613,7 @@
             }
 
             if (blockIfBelowMinGroup()) return;
+            if (blockIfAskMissing()) return;
 
             updateOrderPreview();
             document.getElementById('order-modal').classList.remove('hidden');
@@ -5743,9 +6733,9 @@
                 wrapCanvasLine(mCtx, line, contentWidth).forEach(w => wrappedInfo.push(w));
             });
 
-            const itemBlocks = cart.map((item, idx) => {
+            const itemBlocks = fqGroups().flatMap(grp => grp.rows.map(({ item, no }, i) => {
                 const sub = item.price * item.qty;
-                const titleLine = `${idx + 1}. ${item.name}  × ${item.qty}`;
+                const titleLine = `${no}. ${item.name}  × ${item.qty}`;
                 const specLine = `規格：${item.spec}`;
                 const priceLine = `NT$ ${item.price.toLocaleString()} × ${item.qty} ＝ NT$ ${sub.toLocaleString()}`;
                 // 品名和右側價格同一行：用實際的粗體量寬度，留出價格的位置才不會疊字
@@ -5755,12 +6745,17 @@
                 const titleLines = wrapCanvasLine(mCtx, titleLine, titleWidth);
                 mCtx.font = `14px ${activeFontFamily}`;
                 const specLines = wrapCanvasLine(mCtx, specLine, contentWidth - 10);
+                const petLines = fqItemLines(item).flatMap(l => wrapCanvasLine(mCtx, (l.old ? '＊' : '') + l.text, contentWidth - 10).map(text => ({ text, old: l.old })));
+                mCtx.font = `bold 17px ${activeFontFamily}`;
+                const groupLines = i === 0 && grp.label ? wrapCanvasLine(mCtx, grp.label, contentWidth - 24) : [];
                 return {
+                    groupLines,
                     titleLines,
                     specLines,
+                    petLines,
                     priceLine
                 };
-            });
+            }));
 
             const feeLines = payload.shippingFee > 0
                 ? [['商品小計', payload.subtotal], ['運費', payload.shippingFee]]
@@ -5768,7 +6763,8 @@
 
             let itemsHeight = 0;
             itemBlocks.forEach(blk => {
-                itemsHeight += blk.titleLines.length * 24 + blk.specLines.length * 20 + 22;
+                itemsHeight += blk.titleLines.length * 24 + (blk.specLines.length + blk.petLines.length) * 20 + 22;
+                if (blk.groupLines.length > 0) itemsHeight += blk.groupLines.length * 24 + 42;
             });
 
             const totalHeight = 132 + wrappedInfo.length * lineHeight + 44 + Math.max(itemsHeight, 60) + 112 + feeLines.length * 28;
@@ -5827,7 +6823,17 @@
             ctx.stroke();
 
             y += 32;
-            itemBlocks.forEach(blk => {
+            itemBlocks.forEach((blk, blkIdx) => {
+                if (blk.groupLines.length > 0) {
+                    const boxHeight = blk.groupLines.length * 24 + 12;
+                    if (blkIdx > 0) y += 12;
+                    ctx.fillStyle = '#F2EDE6';
+                    ctx.fillRect(paddingX, y - 24, contentWidth, boxHeight);
+                    ctx.fillStyle = '#7A6252';
+                    ctx.font = `bold 17px ${activeFontFamily}`;
+                    blk.groupLines.forEach((line, i) => ctx.fillText(line, paddingX + 12, y + i * 24));
+                    y += boxHeight + 18;
+                }
                 ctx.fillStyle = '#4A3B32';
                 ctx.font = `bold 17px ${activeFontFamily}`;
                 blk.titleLines.forEach((tLine, i) => {
@@ -5846,6 +6852,11 @@
                 ctx.font = `14px ${activeFontFamily}`;
                 blk.specLines.forEach(sLine => {
                     ctx.fillText(sLine, paddingX + 10, y);
+                    y += 20;
+                });
+                blk.petLines.forEach(line => {
+                    ctx.fillStyle = line.old ? '#B4501E' : '#7A6252';
+                    ctx.fillText(line.text, paddingX + 10, y);
                     y += 20;
                 });
 
@@ -5903,7 +6914,9 @@
                 items: payload.items,
                 hasReceiptPng: Boolean(hasReceiptPng)
             };
-            const bodyStr = JSON.stringify(bodyPayload);
+            let bodyStr = JSON.stringify(bodyPayload);
+            // 接收端一次最多收 20000 字；太長時拿掉重複的商品清單，完整內容都在 itemsSummary
+            if (bodyStr.length > 18000) bodyStr = JSON.stringify({ ...bodyPayload, items: [] });
 
             let dispatched = false;
             try {
@@ -5946,6 +6959,7 @@
             }
 
             if (blockIfBelowMinGroup()) return;
+            if (blockIfAskMissing()) return;
 
             // 訂購人和 IG 帳號必填（只打空白不算）
             for (const [id, label] of [['order-customer-name', '訂購人'], ['order-ig-account', 'IG 帳號']]) {
@@ -5971,6 +6985,11 @@
             }
 
             const payload = getOrderPayload();
+            // 試算表的商品明細放不下時不送，避免後面的內容被截掉
+            if (payload.summaryTooLong) {
+                alert('這張訂單的內容太長，店家的紀錄會放不下。\n\n請先移除幾項商品，分成兩張訂單送出。');
+                return;
+            }
             payload.items = JSON.parse(JSON.stringify(payload.items));
             const receiptPngBase64 = generateOrderPngDataUrl(payload);
             pendingOrder = { payload, hasReceiptPng: Boolean(receiptPngBase64) };
@@ -5997,6 +7016,7 @@
             silentlySyncOrderToSheet(payload, hasReceiptPng);
 
             cart = [];
+            fqLast = { pets: [], style: {} };
             localStorage.setItem('my_shop_cart', JSON.stringify(cart));
             renderCart();
 
@@ -6283,6 +7303,7 @@
                 images: Array.isArray(source.images)
                     ? source.images.map(normalizeImageEntry).filter(Boolean).map(entry => ({ url: entry.url, specTags: [...(entry.specTags || [])] }))
                     : [],
+                ask: fqClone(fqAsk(source)),
                 active: true
             };
 
@@ -6309,6 +7330,7 @@
             document.getElementById('edit-photo-url-input').value = '';
 
             setSpecGroups('edit', product.specGroups || [], product.variantPrices || {}, product.variantOutOfStock || {});
+            setAskForm('edit', fqAsk(product));
             setPhotoList('edit', product.images || []);
 
             document.getElementById('edit-modal').classList.remove('hidden');
@@ -6338,6 +7360,8 @@
             if (!product) return;
 
             const specGroups = collectFinalSpecGroups('edit');
+            const ask = collectAskForm('edit');
+            if (!ask) return;
             const variantPrices = collectFinalVariantPrices('edit', specGroups);
             const variantOutOfStock = collectFinalVariantOutOfStock('edit', specGroups);
 
@@ -6347,6 +7371,7 @@
             product.description = description;
             product.active = active;
             product.specGroups = specGroups;
+            product.ask = ask;
             product.variantPrices = variantPrices;
             product.variantOutOfStock = variantOutOfStock;
             product.images = collectFinalPhotoList('edit');
@@ -6378,6 +7403,8 @@
             const price = parseInt(document.getElementById('p-price').value, 10);
             const description = document.getElementById('p-description').value.trim();
             const specGroups = collectFinalSpecGroups('add');
+            const ask = collectAskForm('add');
+            if (!ask) return;
             const variantPrices = collectFinalVariantPrices('add', specGroups);
             const variantOutOfStock = collectFinalVariantOutOfStock('add', specGroups);
 
@@ -6391,6 +7418,7 @@
                 variantPrices,
                 variantOutOfStock,
                 images: collectFinalPhotoList('add'),
+                ask,
                 active: true
             };
 
@@ -6401,6 +7429,7 @@
             initGithubFolderInputs();
             renderCategorySelects('未分類');
             setPhotoList('add', []);
+            setAskForm('add', fqTemplate('plain', 1));
             setSpecGroups('add', [
                 { label: '款式', items: [] }
             ], {}, {});
@@ -6441,6 +7470,8 @@
         resetStoreInfoDraft();
         renderStoreInfo();
         resetMinGroupDraft();
+        resetArtDraft();
+        renderAskForm('add');
         applyAppearanceSettings();
         initGithubSyncUI();
         initGithubFolderInputs();
