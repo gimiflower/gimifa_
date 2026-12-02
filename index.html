@@ -318,6 +318,33 @@
             .ou-paw, .ou-ring { animation: none !important; }
             .ou-mark path { animation: none; stroke-dashoffset: 0; }
         }
+        /* 後台商品列表：手機寬度改成一件一張卡片，規格和按鈕都用整行寬度 */
+        @media (max-width: 767px) {
+            .apt thead { display: none; }
+            .apt, .apt tbody { display: block; width: 100%; }
+            .apt tr.apt-row {
+                display: grid;
+                grid-template-columns: auto 1fr auto;
+                grid-template-areas: "drag name status" "price price price" "spec spec spec" "act act act";
+                gap: 8px 10px;
+                padding: 16px 14px;
+            }
+            .apt tr.apt-row > td { display: block; padding: 0 !important; white-space: normal !important; text-align: left !important; }
+            .apt .apt-drag { grid-area: drag; }
+            .apt .apt-drag > span { width: 40px; height: 40px; background: #F2EDE6; border: 1px solid #E4DCD1; }
+            .apt.apt-dragging tr.apt-row { padding: 8px 14px; grid-template-areas: "drag name status"; row-gap: 0; align-items: center; }
+            .apt.apt-dragging tr.apt-row.drag-over-top { box-shadow: inset 0 4px 0 #7A6252; }
+            .apt.apt-dragging tr.apt-row.drag-over-bottom { box-shadow: inset 0 -4px 0 #7A6252; }
+            .apt.apt-dragging tr.apt-row > td.apt-spec, .apt.apt-dragging .apt-act, .apt.apt-dragging .apt-price, .apt.apt-dragging .apt-name > :not(:first-child) { display: none !important; }
+            .apt .apt-status { grid-area: status; }
+            .apt .apt-name { grid-area: name; }
+            .apt .apt-price { grid-area: price; font-size: 15px; }
+            .apt .apt-price > div { display: inline; margin-right: 8px; }
+            .apt tr.apt-row > td.apt-spec { grid-area: spec; background: #FAF8F5; border: 1px solid #E4DCD1; border-radius: 12px; padding: 10px 12px !important; }
+            .apt .apt-spec:empty { display: none; }
+            .apt .apt-act { grid-area: act; display: flex !important; flex-wrap: wrap; gap: 6px; }
+            .apt .apt-act > button { margin: 0 !important; min-height: 38px; padding-left: 14px; padding-right: 14px; }
+        }
         /* 貓咪小圖，大小和顏色跟著旁邊的文字 */
         .cat-icon {
             display: inline-block;
@@ -994,7 +1021,7 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
+                        <table class="w-full text-left border-collapse apt">
                             <thead>
                                 <tr class="bg-cream text-espresso text-xs tracking-wider border-b border-sand">
                                     <th class="py-3.5 px-3 rounded-tl-xl w-12 text-center">排序</th>
@@ -7433,6 +7460,83 @@
             renderStore();
         }
 
+        // 手機（手指）拖移商品順序：按住 ⋮⋮ 拖。拖的時候卡片先縮小，比較好排；手指靠近畫面上下緣會自動捲動
+        let productTouchDrag = null;
+        function startProductTouchDrag(e, productId) {
+            if (e.pointerType === 'mouse' || productTouchDrag) return; // 滑鼠用原本的拖移
+            const list = adminCategoryFilter === 'ALL' ? products.slice() : products.filter(p => (p.category || '未分類') === adminCategoryFilter);
+            const idx = list.findIndex(p => p.id === productId);
+            const rows = Array.from(document.querySelectorAll('#admin-product-list tr.apt-row'));
+            if (idx < 0 || rows.length !== list.length) return;
+            e.preventDefault();
+            const handle = e.currentTarget;
+            const table = handle.closest('table');
+            const row = rows[idx];
+            table.classList.add('apt-dragging');
+            row.classList.add('opacity-50');
+            const r0 = row.getBoundingClientRect();
+            window.scrollBy(0, r0.top + r0.height / 2 - e.clientY); // 縮小後把這張移回手指下面
+            // 頁面太上面捲不動時，卡片可能沒回到手指下面，記下差距，免得按一下沒動就換了位置
+            const r1 = row.getBoundingClientRect();
+            const drag = productTouchDrag = { insertAt: idx, y: e.clientY, y0: e.clientY, off: r1.top + r1.height / 2 - e.clientY, moved: false, raf: 0 };
+            const clear = () => rows.forEach(x => x.classList.remove('drag-over-top', 'drag-over-bottom'));
+            const mark = () => {
+                clear();
+                const gap = rows.filter(x => { const rc = x.getBoundingClientRect(); return drag.y + drag.off > rc.top + rc.height / 2; }).length;
+                drag.insertAt = gap > idx ? gap - 1 : gap;
+                if (drag.insertAt === idx) return;
+                if (gap < rows.length) rows[gap].classList.add('drag-over-top');
+                else rows[rows.length - 1].classList.add('drag-over-bottom');
+            };
+            const tick = () => {
+                const topEdge = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0) + 70;
+                const bottomEdge = window.innerHeight - 90;
+                let dy = 0;
+                if (!drag.moved) { /* 還沒開始拖，不自動捲 */ }
+                else if (drag.y < topEdge) dy = -Math.min(20, (topEdge - drag.y) / 3 + 4);
+                else if (drag.y > bottomEdge) dy = Math.min(20, (drag.y - bottomEdge) / 3 + 4);
+                if (dy) { window.scrollBy(0, dy); mark(); }
+                drag.raf = requestAnimationFrame(tick);
+            };
+            const onMove = ev => {
+                if (ev.pointerId !== e.pointerId) return;
+                if (!drag.moved && Math.abs(ev.clientY - drag.y0) < 8) return; // 手指只抖一下不算拖
+                drag.moved = true;
+                drag.y = ev.clientY;
+                mark();
+            };
+            const finish = ev => {
+                if (ev.pointerId !== e.pointerId) return;
+                handle.removeEventListener('pointermove', onMove);
+                handle.removeEventListener('pointerup', finish);
+                handle.removeEventListener('pointercancel', finish);
+                cancelAnimationFrame(drag.raf);
+                clear();
+                row.classList.remove('opacity-50');
+                table.classList.remove('apt-dragging');
+                productTouchDrag = null;
+                const to = drag.moved ? drag.insertAt : idx;
+                if (ev.type === 'pointerup' && to !== idx) {
+                    const order = list.slice();
+                    const [moved] = order.splice(idx, 1);
+                    order.splice(to, 0, moved);
+                    // 有篩選分類時，只在這個分類原本佔的位置裡重排，其他分類不動
+                    const slots = products.map((p, i) => (list.includes(p) ? i : -1)).filter(i => i >= 0);
+                    slots.forEach((slot, k) => { products[slot] = order[k]; });
+                    saveData();
+                    renderAdmin();
+                    renderStore();
+                }
+                const back = document.querySelector(`#admin-product-list tr[data-pid="${productId}"]`);
+                if (back) back.scrollIntoView({ block: 'center' });
+            };
+            handle.addEventListener('pointermove', onMove);
+            handle.addEventListener('pointerup', finish);
+            handle.addEventListener('pointercancel', finish);
+            try { handle.setPointerCapture(e.pointerId); } catch (err) { /* 不支援時仍可用 ↑↓ */ }
+            drag.raf = requestAnimationFrame(tick);
+        }
+
         function clearProductDragIndicators() {
             document.querySelectorAll('#admin-product-list tr').forEach(row => {
                 row.classList.remove('drag-over-top', 'drag-over-bottom', 'opacity-50');
@@ -7589,13 +7693,14 @@
                         ondragover="handleProductDragOver(event, ${p.id})"
                         ondrop="handleProductDrop(event, ${p.id})"
                         ondragend="handleProductDragEnd()"
-                        class="hover:bg-oat/70 transition bg-white">
-                        <td class="py-4 px-2 text-center align-middle">
-                            <span title="按住拖曳調整商品順序" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-taupe hover:text-espresso hover:bg-cream cursor-grab active:cursor-grabbing select-none font-bold tracking-tighter">
+                        data-pid="${p.id}"
+                        class="apt-row hover:bg-oat/70 transition bg-white">
+                        <td class="apt-drag py-4 px-2 text-center align-middle">
+                            <span title="按住拖曳調整商品順序" onpointerdown="startProductTouchDrag(event, ${p.id})" style="touch-action:none" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-taupe hover:text-espresso hover:bg-cream cursor-grab active:cursor-grabbing select-none font-bold tracking-tighter">
                                 ⋮⋮
                             </span>
                         </td>
-                        <td class="py-4 px-4 whitespace-nowrap">
+                        <td class="apt-status py-4 px-4 whitespace-nowrap">
                             <span class="inline-block px-3 py-1 rounded-full text-xs font-medium ${
                                 p.active
                                     ? 'bg-cream text-espresso border border-sand'
@@ -7604,17 +7709,17 @@
                                 ${p.active ? '上架中' : '已下架'}
                             </span>
                         </td>
-                        <td class="py-4 px-4">
+                        <td class="apt-name py-4 px-4">
                             <div class="font-medium text-espresso">${escapeHtml(p.name)}</div>
                             <div class="text-[11px] text-taupe mt-0.5">照片 ${imgCount} 張${mappedImgCount > 0 ? `（${mappedImgCount} 張已綁定規格）` : ''}</div>
                             ${descIndicator}
                             ${catSelectHtml}
                         </td>
-                        <td class="py-4 px-4 text-mocha font-medium whitespace-nowrap">${priceCellHtml}</td>
-                        <td class="py-4 px-4 text-xs text-taupe">
+                        <td class="apt-price py-4 px-4 text-mocha font-medium whitespace-nowrap">${priceCellHtml}</td>
+                        <td class="apt-spec py-4 px-4 text-xs text-taupe">
                             ${specRowsHtml}
                         </td>
-                        <td class="py-4 px-4 text-right whitespace-nowrap space-x-1">
+                        <td class="apt-act py-4 px-4 text-right whitespace-nowrap space-x-1">
                             <button type="button" onclick="moveProductStep(${p.id}, -1)" ${canMoveUp ? '' : 'disabled'} title="上移" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-oat hover:bg-cream text-espresso border border-sand transition ${canMoveUp ? 'cursor-pointer' : 'opacity-35 cursor-not-allowed'}">
                                 ↑
                             </button>
