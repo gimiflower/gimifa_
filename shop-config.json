@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T10:37:27.544Z",
+  "updatedAt": "2026-12-02T10:37:35.564Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -117,146 +117,6 @@
   },
   "webhookUrl": "https://script.google.com/macros/s/AKfycbzEuUoX1ssu7bJRzqHQJWQ1cTsr2zJc4uW0gZ7-47lrIfsgmBR0ai65iFytNXnvvvMSSA/exec",
   "products": [
-    {
-      "id": 1796207847544,
-      "name": "QQ饅頭 (副本)",
-      "category": "似顏繪",
-      "price": 380,
-      "description": "",
-      "specGroups": [
-        {
-          "label": "款式",
-          "items": [
-            {
-              "name": "只有Q大頭",
-              "priceMode": "fixed",
-              "priceValue": 380,
-              "outOfStock": false
-            },
-            {
-              "name": "全身",
-              "priceMode": "fixed",
-              "priceValue": 480,
-              "outOfStock": false
-            }
-          ]
-        },
-        {
-          "label": "背景底色",
-          "items": [
-            {
-              "name": "暖色系",
-              "priceMode": "none",
-              "priceValue": null,
-              "outOfStock": false
-            },
-            {
-              "name": "冷色系",
-              "priceMode": "none",
-              "priceValue": null,
-              "outOfStock": false
-            },
-            {
-              "name": "黑白系",
-              "priceMode": "none",
-              "priceValue": null,
-              "outOfStock": false
-            },
-            {
-              "name": "開盲盒",
-              "priceMode": "none",
-              "priceValue": null,
-              "outOfStock": false
-            }
-          ]
-        },
-        {
-          "label": "背景花紋",
-          "items": [
-            {
-              "name": "水彩暈染",
-              "priceMode": "none",
-              "priceValue": null,
-              "outOfStock": false
-            },
-            {
-              "name": "撇一筆",
-              "priceMode": "none",
-              "priceValue": null,
-              "outOfStock": false
-            },
-            {
-              "name": "影子",
-              "priceMode": "none",
-              "priceValue": null,
-              "outOfStock": false
-            },
-            {
-              "name": "無",
-              "priceMode": "none",
-              "priceValue": null,
-              "outOfStock": false
-            }
-          ]
-        }
-      ],
-      "variantPrices": {},
-      "variantOutOfStock": {},
-      "images": [
-        {
-          "url": "https://raw.githubusercontent.com/gimiflower/gimifa_/main/image/7.png",
-          "specTags": [
-            "只有Q大頭"
-          ]
-        },
-        {
-          "url": "https://raw.githubusercontent.com/gimiflower/gimifa_/main/image/8.png",
-          "specTags": [
-            "全身"
-          ]
-        },
-        {
-          "url": "https://raw.githubusercontent.com/gimiflower/gimifa_/main/image/IMG_7519.PNG",
-          "specTags": []
-        }
-      ],
-      "ask": {
-        "kind": "paint",
-        "style": "cute",
-        "part": "face",
-        "partBy": {
-          "只有Q大頭": "face",
-          "全身": "full"
-        },
-        "petMin": 1,
-        "petMax": 1,
-        "petExtra": 0,
-        "side": false,
-        "frame": false,
-        "flow": [
-          "spec:0",
-          "spec:1",
-          "spec:2",
-          "pet"
-        ],
-        "allow": {},
-        "hide": {},
-        "qs": [],
-        "labels": {},
-        "pos": {
-          "base": [
-            {
-              "name": "",
-              "part": ""
-            }
-          ],
-          "by": {},
-          "noFrame": []
-        },
-        "sizes": null
-      },
-      "active": true
-    },
     {
       "id": 1795942271270,
       "name": "羊年春聯 [舊客限定~快速通關]",
@@ -620,6 +480,146 @@
         },
         "sizes": null
       }
+    },
+    {
+      "id": 1796207847544,
+      "name": "QQ饅頭 (副本)",
+      "category": "似顏繪",
+      "price": 380,
+      "description": "",
+      "specGroups": [
+        {
+          "label": "款式",
+          "items": [
+            {
+              "name": "只有Q大頭",
+              "priceMode": "fixed",
+              "priceValue": 380,
+              "outOfStock": false
+            },
+            {
+              "name": "全身",
+              "priceMode": "fixed",
+              "priceValue": 480,
+              "outOfStock": false
+            }
+          ]
+        },
+        {
+          "label": "背景底色",
+          "items": [
+            {
+              "name": "暖色系",
+              "priceMode": "none",
+              "priceValue": null,
+              "outOfStock": false
+            },
+            {
+              "name": "冷色系",
+              "priceMode": "none",
+              "priceValue": null,
+              "outOfStock": false
+            },
+            {
+              "name": "黑白系",
+              "priceMode": "none",
+              "priceValue": null,
+              "outOfStock": false
+            },
+            {
+              "name": "開盲盒",
+              "priceMode": "none",
+              "priceValue": null,
+              "outOfStock": false
+            }
+          ]
+        },
+        {
+          "label": "背景花紋",
+          "items": [
+            {
+              "name": "水彩暈染",
+              "priceMode": "none",
+              "priceValue": null,
+              "outOfStock": false
+            },
+            {
+              "name": "撇一筆",
+              "priceMode": "none",
+              "priceValue": null,
+              "outOfStock": false
+            },
+            {
+              "name": "影子",
+              "priceMode": "none",
+              "priceValue": null,
+              "outOfStock": false
+            },
+            {
+              "name": "無",
+              "priceMode": "none",
+              "priceValue": null,
+              "outOfStock": false
+            }
+          ]
+        }
+      ],
+      "variantPrices": {},
+      "variantOutOfStock": {},
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/gimiflower/gimifa_/main/image/7.png",
+          "specTags": [
+            "只有Q大頭"
+          ]
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gimiflower/gimifa_/main/image/8.png",
+          "specTags": [
+            "全身"
+          ]
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gimiflower/gimifa_/main/image/IMG_7519.PNG",
+          "specTags": []
+        }
+      ],
+      "ask": {
+        "kind": "paint",
+        "style": "cute",
+        "part": "face",
+        "partBy": {
+          "只有Q大頭": "face",
+          "全身": "full"
+        },
+        "petMin": 1,
+        "petMax": 1,
+        "petExtra": 0,
+        "side": false,
+        "frame": false,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "spec:2",
+          "pet"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "labels": {},
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": null
+      },
+      "active": true
     },
     {
       "id": 1,
