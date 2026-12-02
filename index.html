@@ -91,6 +91,10 @@
         .fq-size { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #E4DCD1; font-size: 14px; }
         .fq-stepper { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
         .fq-stepper b { min-width: 2ch; text-align: center; }
+        .fq-num { width: 3.6em; padding: 6px 2px; border: 1px solid #E4DCD1; border-radius: 10px; background: #FFFFFF; color: #4A3B32; font-size: 16px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+        .fq-num:focus { outline: none; border-color: #7A6252; }
+        .fq-num:disabled { opacity: .5; }
+        .fq-num::-webkit-inner-spin-button, .fq-num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         .fq-drag { cursor: grab; touch-action: none; user-select: none; padding: 4px 6px; color: #9C8A7B; font-size: 18px; line-height: 1; }
         .fq-form { display: flex; flex-direction: column; gap: 10px; }
         .fq-group { background: #F2EDE6; border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #4A3B32; overflow-wrap: anywhere; }
@@ -2516,7 +2520,7 @@
                     const n = f.sizes[it.name] || 0;
                     const oos = isOptionUnavailableInCurrentContext(p, a.sizes, it, ctx);
                     return `<div class="fq-size"><span>${escapeHtml(it.name)} <small class="fq-note">${oos ? '缺貨' : `NT$ ${fqUnitPrice(p, f, it.name).toLocaleString()}／張`}</small></span>
-                        <span class="fq-stepper"><button type="button" class="fq-small" data-v="${escapeHtml(it.name)}" onclick="fqSize(this.dataset.v, -1)" aria-label="${escapeHtml(it.name)}減少" ${n ? '' : 'disabled'}>－</button><b>${n}</b><button type="button" class="fq-small" data-v="${escapeHtml(it.name)}" onclick="fqSize(this.dataset.v, 1)" aria-label="${escapeHtml(it.name)}增加" ${oos ? 'disabled' : ''}>＋</button></span></div>`;
+                        <span class="fq-stepper"><button type="button" class="fq-small" data-v="${escapeHtml(it.name)}" onclick="fqSize(this.dataset.v, -1)" aria-label="${escapeHtml(it.name)}減少" ${n ? '' : 'disabled'}>－</button><input type="number" class="fq-num" inputmode="numeric" pattern="[0-9]*" min="0" max="999" step="1" value="${n}" data-v="${escapeHtml(it.name)}" oninput="fqSizeType(this)" onchange="fqSizeDone(this)" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" aria-label="${escapeHtml(it.name)}張數" ${oos && !n ? 'disabled' : ''}><button type="button" class="fq-small" data-v="${escapeHtml(it.name)}" onclick="fqSize(this.dataset.v, 1)" aria-label="${escapeHtml(it.name)}增加" ${oos ? 'disabled' : ''}>＋</button></span></div>`;
                 }).join('')}</div>`;
             }
             if (key === 'qty') {
@@ -2669,6 +2673,20 @@
         function fqMode(m) { fqSheet.f.mode = m; fqRedraw(); }
         function fqStyle(id) { const f = fqSheet.f; f.ans.style = id; f.ans.parts = []; delete f.filled.style; fqRedraw(); }
         function fqPart(i, id) { const f = fqSheet.f; f.ans.parts = f.ans.parts || []; f.ans.parts[i] = id; fqRedraw(); }
+        // 張數也可以直接打字；打字時只更新金額和「－」，不重畫，才不會打斷輸入
+        function fqSizeVal(el) { return el.value === '' ? 0 : Math.max(0, Math.min(999, Math.floor(Number(el.value)) || 0)); }
+        function fqSizeType(el) {
+            if (!fqSheet) return;
+            const n = fqSizeVal(el);
+            fqSheet.f.sizes[el.dataset.v] = n;
+            if (el.value !== '' && String(n) !== el.value) el.value = n;
+            const minus = el.previousElementSibling;
+            if (minus) minus.disabled = !n;
+            const price = document.querySelector('#fq-modal .fq-price');
+            const p = products.find(x => x.id === fqSheet.productId);
+            if (price && p) price.textContent = `NT$ ${fqSheetTotal(p, fqSheet.f).toLocaleString()}`;
+        }
+        function fqSizeDone(el) { fqSizeType(el); el.value = fqSizeVal(el); }
         function fqSize(name, d) { const f = fqSheet.f; f.sizes[name] = Math.max(0, Math.min(999, (f.sizes[name] || 0) + d)); fqRedraw(); }
         function fqQty(d) { const f = fqSheet.f; f.qty = Math.max(1, Math.min(999, f.qty + d)); fqRedraw(); }
         function fqChoice(key, id) {
