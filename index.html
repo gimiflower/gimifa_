@@ -407,6 +407,10 @@
             <path fill-rule="evenodd" d="M10.8 1.2a9.4 9.4 0 1 1 0 18.8 9.4 9.4 0 1 1 0-18.8zM3.6 9.4c-.9-.1-1.1 1.4-.2 1.6 3.4.6 6 3.2 6.6 6.6.1.9 1.7.7 1.5-.3-.7-4-3.8-7.2-7.9-7.9zM5.9 5.3c-.9-.1-1.1 1.4-.2 1.6 4.4.6 7.9 4 8.6 8.3.1.9 1.6.7 1.5-.2-.7-5-4.8-9-9.9-9.7zM11.2 3.2c-.8-.3-1.4 1-.6 1.4 3 1.3 5.2 3.8 6.2 6.9.3.9 1.7.5 1.5-.4-1.1-3.6-3.7-6.5-7.1-7.9z"></path>
             <path d="M8.5 18.8c3.2.9 5.4-.2 7.8.5 2.2.7 1.2 3.1 3.2 3.4 1.5.2 2.6-.7 3.1-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
         </symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24">
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"></path>
+            <path fill-rule="evenodd" d="M7.4 10h9.2c2.3 0 4.1 1.8 4.1 4.1v3.8c0 2.3-1.8 4.1-4.1 4.1H7.4c-2.3 0-4.1-1.8-4.1-4.1v-3.8c0-2.3 1.8-4.1 4.1-4.1zM12 13.3a1.7 1.7 0 0 0-.9 3.1l-.4 2.2c-.05.4.2.7.6.7h1.4c.4 0 .65-.3.6-.7l-.4-2.2a1.7 1.7 0 0 0-.9-3.1z"></path>
+        </symbol>
     </svg>
     <div id="site-announcement" class="bg-espresso text-oat text-xs tracking-widest py-2 px-4 text-center">
         <svg class="cat-icon" aria-hidden="true"><use href="#icon-paw"></use></svg> 質感選物・大圖相簿檢視・一鍵複製商品與規格・即時產出 PNG 購物明細 <svg class="cat-icon" aria-hidden="true"><use href="#icon-paw"></use></svg>
@@ -2496,13 +2500,13 @@
                 const lock = fqSheet.lock && fqSheet.lock.specs.includes(gi);
                 const ctx = {};
                 f.spec.forEach((v, i) => { if (v) ctx[String(i)] = v; });
-                return `<div>${head(escapeHtml(g.label || `規格${gi + 1}`), lock ? ' 🔒' : '')}<div class="fq-chips">${fqGroupItems(p, gi).map(it =>
+                return `<div>${head(escapeHtml(g.label || `規格${gi + 1}`), lock ? ' ' + catIcon('lock') : '')}<div class="fq-chips">${fqGroupItems(p, gi).map(it =>
                     chip(it.name, `onclick="fqSpec(${gi}, this.dataset.v)" data-v="${escapeHtml(it.name)}"`, f.spec[gi] === it.name, (lock && f.spec[gi] !== it.name) || isOptionUnavailableInCurrentContext(p, gi, it, ctx), formatOptionPriceBadge(it))).join('')}</div>
                     ${lock ? '<p class="fq-note">為了做原本的商品，這項已固定</p>' : ''}</div>`;
             }
             if (key === 'pet') {
                 const max = fqPetMax(p), min = fqPetMin(p);
-                if (fqSheet.lock && fqSheet.lock.pet) return `<div>${head(escapeHtml(fqLabel(p, 'pet')), ' 🔒')}<div class="fq-chips">${f.pets.map(nm => chip(nm, '', true, true)).join('')}</div><p class="fq-note">為了做原本的商品，名字已固定</p></div>`;
+                if (fqSheet.lock && fqSheet.lock.pet) return `<div>${head(escapeHtml(fqLabel(p, 'pet')), ' ' + catIcon('lock'))}<div class="fq-chips">${f.pets.map(nm => chip(nm, '', true, true)).join('')}</div><p class="fq-note">為了做原本的商品，名字已固定</p></div>`;
                 let tip = '';
                 if (a.kind === 'frame') tip = `可以複選 ${min}～${max} 隻${a.petExtra ? `；超過 ${min} 隻，每多 1 隻 +${a.petExtra}` : ''}`;
                 else if (max > 1) tip = `可以複選 2～${max} 隻${a.side && a.petExtra ? `；擺在一起每多 1 隻 +${a.petExtra}` : ''}`;
