@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T11:56:43.207Z",
+  "updatedAt": "2026-12-02T12:02:09.385Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -1514,15 +1514,17 @@
           "spec:0",
           "spec:1",
           "pet",
-          "mode",
           "style",
-          "part",
-          "qty"
+          "mode",
+          "part"
         ],
         "allow": {},
         "hide": {},
         "qs": [],
-        "labels": {},
+        "labels": {
+          "side": "單純放在一起",
+          "frame": "合體技"
+        },
         "pos": {
           "base": [
             {
