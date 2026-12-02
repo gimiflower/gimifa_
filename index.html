@@ -2373,6 +2373,21 @@
             return lines;
         }
 
+        // 明細圖用：同一組裡，同商品、同寵物、同畫風部位、只差尺寸的（例如貼紙）合成一項
+        function fqMergeSizes(rows) {
+            const out = [];
+            rows.forEach(({ item }) => {
+                const p = products.find(x => x.id === item.productId);
+                const si = p ? fqAsk(p).sizes : null;
+                if (si == null) { out.push({ items: [item] }); return; }
+                const key = JSON.stringify([item.productId, item.pets || [], item.mode || '', item.ans || {}, fqSpecOf(item).filter((v, gi) => gi !== si)]);
+                const hit = out.find(r => r.key === key);
+                if (hit) hit.items.push(item);
+                else out.push({ key, si, items: [item] });
+            });
+            return out;
+        }
+
         // 購物車和明細都按寵物分組，每組似顏繪排前面；沒有任何寵物時維持一整組、不顯示標題
         function fqGroups() {
             const groups = [];
@@ -6948,18 +6963,34 @@
                 wrapCanvasLine(mCtx, line, contentWidth).forEach(w => wrappedInfo.push(w));
             });
 
-            const itemBlocks = fqGroups().flatMap(grp => grp.rows.map(({ item, no }, i) => {
-                const sub = item.price * item.qty;
-                const titleLine = `${no}. ${item.name}  × ${item.qty}`;
-                const specLine = `規格：${item.spec}`;
-                const priceLine = `NT$ ${item.price.toLocaleString()} × ${item.qty} ＝ NT$ ${sub.toLocaleString()}`;
+            let no = 0;
+            const itemBlocks = fqGroups().flatMap(grp => fqMergeSizes(grp.rows).map((row, i) => {
+                const item = row.items[0];
+                no++;
+                let titleLine, priceLine, specLine;
+                if (row.items.length > 1) {
+                    // 同一次選的貼紙：多個尺寸合成一項
+                    const qty = row.items.reduce((sum, it) => sum + it.qty, 0);
+                    const sub = row.items.reduce((sum, it) => sum + it.price * it.qty, 0);
+                    const pairs = item.specPairs || [];
+                    const others = pairs.filter((x, gi) => gi !== row.si).map(x => x.value).filter(Boolean);
+                    const sizeLabel = (pairs[row.si] && pairs[row.si].label) || '尺寸';
+                    titleLine = `${no}. ${item.name}  共 ${qty} 張`;
+                    priceLine = `NT$ ${sub.toLocaleString()}`;
+                    specLine = (others.length ? `規格：${others.join(' / ')}\n` : '') + `${sizeLabel}：` + row.items.map(it => `${fqSpecOf(it)[row.si]} × ${it.qty}`).join('、');
+                } else {
+                    const sub = item.price * item.qty;
+                    titleLine = `${no}. ${item.name}  × ${item.qty}`;
+                    specLine = `規格：${item.spec}`;
+                    priceLine = `NT$ ${item.price.toLocaleString()} × ${item.qty} ＝ NT$ ${sub.toLocaleString()}`;
+                }
                 // 品名和右側價格同一行：用實際的粗體量寬度，留出價格的位置才不會疊字
                 mCtx.font = `bold 16px ${activeFontFamily}`;
                 const titleWidth = Math.max(contentWidth - mCtx.measureText(priceLine).width - 20, 150);
                 mCtx.font = `bold 17px ${activeFontFamily}`;
                 const titleLines = wrapCanvasLine(mCtx, titleLine, titleWidth);
                 mCtx.font = `14px ${activeFontFamily}`;
-                const specLines = wrapCanvasLine(mCtx, specLine, contentWidth - 10);
+                const specLines = specLine.split('\n').flatMap(line => wrapCanvasLine(mCtx, line, contentWidth - 10));
                 const petLines = fqItemLines(item).flatMap(l => wrapCanvasLine(mCtx, (l.old ? '＊' : '') + l.text, contentWidth - 10).map(text => ({ text, old: l.old })));
                 mCtx.font = `bold 17px ${activeFontFamily}`;
                 const groupLines = i === 0 && grp.label ? wrapCanvasLine(mCtx, grp.label, contentWidth - 24) : [];
