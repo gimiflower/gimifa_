@@ -249,6 +249,71 @@
                 stroke-dashoffset: 0;
             }
         }
+        /* 送出訂單後：傳送中（轉圈）→ 完成（打勾）；明細圖備份沒傳到也顯示完成 */
+        .ou {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 14px;
+            border-radius: 16px;
+            background: #F2EDE6;
+        }
+        .ou-ring {
+            position: relative;
+            width: 64px;
+            height: 64px;
+        }
+        .ou-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 5px solid #E4DCD1;
+            border-top-color: #7A6252;
+            animation: ouSpin .9s linear infinite;
+        }
+        .ou-paw, .ou-mark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ou-paw {
+            color: #7A6252;
+            font-size: 22px;
+            animation: ouBob 1.2s ease-in-out infinite;
+        }
+        .ou-mark { display: none; }
+        .ou-mark svg { width: 34px; height: 34px; }
+        .ou-mark path {
+            fill: none;
+            stroke: #FFFFFF;
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 60;
+            stroke-dashoffset: 60;
+            animation: ouDraw .45s .15s ease-out forwards;
+        }
+        .ou-text { font-size: 14px; color: #4A3B32; line-height: 1.6; }
+        .ou-sub { font-size: 12px; color: #9C8A7B; line-height: 1.5; }
+        .ou[data-state="ok"] .ou-ring { animation: ouPop .35s ease-out; }
+        .ou[data-state="ok"] .ou-ring::before { animation: none; border-color: #7A6252; background: #7A6252; }
+        .ou[data-state="ok"] .ou-paw { display: none; }
+        .ou[data-state="ok"] .ou-ok { display: flex; }
+        .ou-wait { opacity: .45; pointer-events: none; }
+        #order-done-close:disabled { opacity: .55; cursor: wait; }
+        @keyframes ouSpin { to { transform: rotate(360deg); } }
+        @keyframes ouBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        @keyframes ouDraw { to { stroke-dashoffset: 0; } }
+        @keyframes ouPop { 0% { transform: scale(.8); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+        @media (prefers-reduced-motion: reduce) {
+            .ou-ring::before { animation-duration: 2.4s; }
+            .ou-paw, .ou-ring { animation: none !important; }
+            .ou-mark path { animation: none; stroke-dashoffset: 0; }
+        }
         /* 貓咪小圖，大小和顏色跟著旁邊的文字 */
         .cat-icon {
             display: inline-block;
@@ -1268,11 +1333,21 @@
     <div id="order-done-modal" class="fixed inset-0 bg-espresso/60 hidden flex items-center justify-center z-50 p-4">
         <div role="dialog" aria-modal="true" aria-labelledby="order-done-title" class="bg-white border border-sand rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 text-center">
             <h3 id="order-done-title" class="text-xl font-semibold text-espresso">訂單已送出！</h3>
-            <p class="text-sm text-espresso leading-relaxed">最後一步：請將剛才存下的明細圖<br><strong>傳送給店家 <span id="order-done-ig"></span> 確認。</strong></p>
-            <p class="text-xs text-taupe leading-relaxed">店家回覆確認收到匯款後，才算完成下單。</p>
-            <a id="order-done-link" href="#" target="_blank" rel="noopener noreferrer" class="block bg-espresso hover:bg-mocha text-white text-sm tracking-widest font-medium py-3.5 rounded-xl transition">開啟 IG 私訊店家</a>
-            <a id="order-done-profile" href="#" target="_blank" rel="noopener noreferrer" class="block text-xs text-taupe underline underline-offset-4">打不開的話，改到店家 IG 主頁</a>
-            <button type="button" onclick="closeOrderDone()" class="px-4 py-2.5 border border-sand text-espresso rounded-xl text-sm hover:bg-cream transition cursor-pointer">關閉</button>
+            <div id="order-upload" class="ou hidden" data-state="" aria-live="polite">
+                <div class="ou-ring">
+                    <span class="ou-paw" id="order-upload-paw"></span>
+                    <span class="ou-mark ou-ok"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 21 L17 28 L30 13"></path></svg></span>
+                </div>
+                <p id="order-upload-text" class="ou-text"></p>
+                <p id="order-upload-sub" class="ou-sub"></p>
+            </div>
+            <div id="order-done-ig-box" class="space-y-4">
+                <p class="text-sm text-espresso leading-relaxed">最後一步：請將剛才存下的明細圖<br><strong>傳送給店家 <span id="order-done-ig"></span> 確認。</strong></p>
+                <p class="text-xs text-taupe leading-relaxed">店家回覆確認收到匯款後，才算完成下單。</p>
+                <a id="order-done-link" href="#" target="_blank" rel="noopener noreferrer" class="block bg-espresso hover:bg-mocha text-white text-sm tracking-widest font-medium py-3.5 rounded-xl transition">開啟 IG 私訊店家</a>
+                <a id="order-done-profile" href="#" target="_blank" rel="noopener noreferrer" class="block text-xs text-taupe underline underline-offset-4">打不開的話，改到店家 IG 主頁</a>
+            </div>
+            <button type="button" id="order-done-close" onclick="closeOrderDone()" class="px-4 py-2.5 border border-sand text-espresso rounded-xl text-sm hover:bg-cream transition cursor-pointer">關閉</button>
         </div>
     </div>
 
@@ -3110,19 +3185,49 @@
 
         // 訂單送出後引導私訊；沒有設定 IG 就用文字提醒
         function showOrderDone() {
-            if (!storeInfo.ig) {
-                alert('訂單已送出！請將剛才存下的明細圖傳送給店家確認。店家回覆確認收到匯款後，才算完成下單。');
-                return;
+            const ig = storeInfo.ig;
+            document.getElementById('order-done-ig').textContent = ig ? `@${ig}` : '';
+            document.getElementById('order-done-link').classList.toggle('hidden', !ig);
+            document.getElementById('order-done-profile').classList.toggle('hidden', !ig);
+            if (ig) {
+                document.getElementById('order-done-link').href = `https://ig.me/m/${ig}`;
+                document.getElementById('order-done-profile').href = `https://www.instagram.com/${ig}/`;
             }
-            document.getElementById('order-done-ig').textContent = `@${storeInfo.ig}`;
-            document.getElementById('order-done-link').href = `https://ig.me/m/${storeInfo.ig}`;
-            document.getElementById('order-done-profile').href = `https://www.instagram.com/${storeInfo.ig}/`;
+            renderOrderUpload();
             document.getElementById('order-done-modal').classList.remove('hidden');
         }
 
         function closeOrderDone() {
+            if (orderUpload === 'up') return; // 明細圖還在上傳，先不要關
             document.getElementById('order-done-modal').classList.add('hidden');
+            orderUpload = '';
         }
+
+        // 明細圖上傳狀態：'' 不顯示、'up' 上傳中、'ok' 完成、'fail' 沒傳到
+        let orderUpload = '';
+        function renderOrderUpload() {
+            const box = document.getElementById('order-upload');
+            if (!box) return;
+            box.classList.toggle('hidden', !orderUpload);
+            box.dataset.state = orderUpload === 'fail' ? 'ok' : orderUpload; // 只有備份圖沒傳到，客人看到的和成功一樣
+            document.getElementById('order-upload-paw').innerHTML = catIcon('paw');
+            const text = {
+                up: ['訂單傳送中，請先不要關閉這個畫面', '大約 5～20 秒，完成後會打勾'],
+                ok: ['訂單傳送完成！', '可以關閉這個畫面了'],
+                fail: ['訂單傳送完成！', '可以關閉這個畫面了']
+            }[orderUpload] || ['', ''];
+            document.getElementById('order-upload-text').textContent = text[0];
+            document.getElementById('order-upload-sub').textContent = text[1];
+            document.getElementById('order-done-ig-box').classList.toggle('ou-wait', orderUpload === 'up');
+            const close = document.getElementById('order-done-close');
+            close.disabled = orderUpload === 'up';
+            close.textContent = orderUpload === 'up' ? '傳送中，請稍等…' : '關閉';
+        }
+
+        // 上傳中離開頁面會先問一次
+        window.addEventListener('beforeunload', e => {
+            if (orderUpload === 'up') { e.preventDefault(); e.returnValue = ''; }
+        });
 
         // 後台：編輯中的內容，按儲存才會套用
         function resetStoreInfoDraft() {
@@ -6835,6 +6940,7 @@
             infoLines.push(`取貨方式：${payload.pickupMethod}`);
             if (payload.note) infoLines.push(`備註說明：${payload.note}`);
             if (payload.consentText) infoLines.push(`公開作品：${payload.consentText}`);
+            if (payload.orderNo) infoLines.unshift(`訂單編號：${payload.orderNo}`);
             infoLines.push(`建立時間：${payload.createdAt}`);
 
             const wrappedInfo = [];
@@ -7006,9 +7112,89 @@
             return canvas.toDataURL('image/png');
         }
 
-        function silentlySyncOrderToSheet(payload, hasReceiptPng) {
+        // 訂單編號：日期6碼-時分（例 261202-2015）；同一分鐘重複時由試算表那邊加 -2
+        function makeOrderNo(date = new Date()) {
+            const p = n => String(n).padStart(2, '0');
+            return `${String(date.getFullYear()).slice(-2)}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}`;
+        }
+
+        // 試算表「品項」分頁用：一件一列
+        function buildOrderLines() {
+            return fqGroups().flatMap(grp => grp.rows.map(({ item }) => {
+                const p = products.find(x => x.id === item.productId);
+                const lines = fqItemLines(item);
+                return {
+                    p: (item.pets || []).length ? fqPetsKey(item.pets) : '',
+                    n: item.name, s: item.spec, q: item.qty, t: item.price * item.qty,
+                    a: lines.map(l => (l.old ? '＊' : '') + l.text).join('；'),
+                    o: lines.some(l => l.old),
+                    k: p && ['paint', 'frame', 'pet'].includes(fqKind(p)) ? 'e' : 'p'
+                };
+            }));
+        }
+
+        // 明細圖縮小成 JPEG 再送，存到店家的雲端硬碟；回傳 true＝店家那邊收到了。送不到也不影響訂單
+        function sendReceiptImage(webhookUrl, ref, pngDataUrl) {
+            return new Promise(resolve => {
+            if (!webhookUrl || !ref || !pngDataUrl) return resolve(false);
+            const img = new Image();
+            img.onerror = () => resolve(false);
+            img.onload = async () => {
+                try {
+                    const w = Math.min(960, img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = Math.round(img.height * w / img.width);
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const jpeg = canvas.toDataURL('image/jpeg', 0.85);
+                    if (jpeg.length > 1900000) return resolve(false);
+                    const body = JSON.stringify({ type: 'image', ref, image: jpeg });
+                    const deadline = Date.now() + 45000; // 最多等 45 秒，不會讓客人一直卡住
+                    for (let i = 0; i < 6 && Date.now() < deadline; i++) {
+                        if (i) await new Promise(r => setTimeout(r, 3000));
+                        const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+                        const timer = ctl ? setTimeout(() => ctl.abort(), Math.max(2000, deadline - Date.now())) : 0;
+                        try {
+                            const res = await fetch(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ctl ? ctl.signal : undefined });
+                            const data = await res.json().catch(() => ({}));
+                            if (data.status === 'ok') return resolve(true);
+                            if (data.status === 'invalid') return resolve(false);
+                            // wait（訂單還沒寫進去）、busy、rate_limited：等一下再試
+                        } catch (err) {
+                            // 網路不穩或逾時：再試一次
+                        } finally {
+                            clearTimeout(timer);
+                        }
+                    }
+                    resolve(false);
+                } catch (err) {
+                    resolve(false);
+                }
+            };
+            img.src = pngDataUrl;
+            });
+        }
+
+        // 送出訂單後開始上傳明細圖，畫面顯示轉圈 → 打勾
+        function startReceiptUpload(webhookUrl, ref, pngDataUrl) {
+            if (!webhookUrl || !ref || !pngDataUrl) { orderUpload = ''; return; }
+            orderUpload = 'up';
+            renderOrderUpload();
+            setTimeout(() => {
+                sendReceiptImage(webhookUrl, ref, pngDataUrl).then(ok => {
+                    orderUpload = ok ? 'ok' : 'fail';
+                    renderOrderUpload();
+                });
+            }, 1500); // 讓訂單先寫進試算表
+        }
+
+        function silentlySyncOrderToSheet(payload, hasReceiptPng, pngDataUrl) {
             const webhookUrl = (localStorage.getItem('my_shop_order_webhook') || '').trim();
             if (!webhookUrl) {
+                orderUpload = '';
                 return '✦ 請將下方明細圖存檔，並傳送給店家確認：';
             }
 
@@ -7021,11 +7207,18 @@
                 total: payload.total,
                 itemsSummary: payload.itemsSummary,
                 items: payload.items,
-                hasReceiptPng: Boolean(hasReceiptPng)
+                hasReceiptPng: Boolean(hasReceiptPng),
+                v: 2,
+                orderNo: payload.orderNo || '',
+                ref: payload.ref || '',
+                consentText: payload.consentText || '',
+                shippingFee: payload.shippingFee,
+                lines: payload.lines || []
             };
             let bodyStr = JSON.stringify(bodyPayload);
             // 接收端一次最多收 20000 字；太長時拿掉重複的商品清單，完整內容都在 itemsSummary
             if (bodyStr.length > 18000) bodyStr = JSON.stringify({ ...bodyPayload, items: [] });
+            if (bodyStr.length > 18000) bodyStr = JSON.stringify({ ...bodyPayload, items: [], lines: bodyPayload.lines.map(l => ({ ...l, a: String(l.a).slice(0, 80) })) });
 
             let dispatched = false;
             try {
@@ -7053,6 +7246,7 @@
                 }
             }
 
+            startReceiptUpload(dispatched ? webhookUrl : '', payload.ref, pngDataUrl);
             return dispatched
                 ? '✦ 請將下方明細圖存檔，並傳送給店家確認：'
                 : '✦ 請將下方明細圖存檔，並傳送給店家確認：';
@@ -7100,8 +7294,11 @@
                 return;
             }
             payload.items = JSON.parse(JSON.stringify(payload.items));
+            payload.orderNo = makeOrderNo();
+            payload.ref = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 20);
+            payload.lines = buildOrderLines();
             const receiptPngBase64 = generateOrderPngDataUrl(payload);
-            pendingOrder = { payload, hasReceiptPng: Boolean(receiptPngBase64) };
+            pendingOrder = { payload, hasReceiptPng: Boolean(receiptPngBase64), png: receiptPngBase64 };
 
             closeModal();
             openPngPreviewModal(receiptPngBase64);
@@ -7120,9 +7317,9 @@
                 setSaveHintVisible(true);
                 return;
             }
-            const { payload, hasReceiptPng } = pendingOrder;
+            const { payload, hasReceiptPng, png } = pendingOrder;
             pendingOrder = null; // 先清掉，連按兩下也只會送一次
-            silentlySyncOrderToSheet(payload, hasReceiptPng);
+            silentlySyncOrderToSheet(payload, hasReceiptPng, png);
 
             cart = [];
             fqLast = { pets: [], style: {} };
