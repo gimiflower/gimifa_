@@ -4944,7 +4944,9 @@
                     resolvedSpecs = groups.map((grp, idx) => {
                         const items = getGroupItems(grp);
                         const safeItems = items.length > 0 ? items : [createOptionItem('單一規格')];
-                        const matchedPrev = prevPairs.find(sp => sp.label === grp.label) || prevPairs[idx];
+                        // 規格組可能同名（例如衣服有兩組「款式」），先對同位置、同名的那一組
+                        const matchedPrev = (prevPairs[idx] && prevPairs[idx].label === grp.label && prevPairs[idx])
+                            || prevPairs.find(sp => sp.label === grp.label) || prevPairs[idx];
                         const chosenItem = (matchedPrev && safeItems.find(it => it.name === matchedPrev.value))
                             || safeItems[0];
                         return {
