@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T08:11:43.288Z",
+  "updatedAt": "2026-12-02T09:42:20.459Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -50,6 +50,36 @@
       ]
     }
   ],
+  "artSettings": {
+    "styles": [
+      {
+        "id": "cute",
+        "name": "可愛風"
+      },
+      {
+        "id": "real",
+        "name": "寫實風"
+      }
+    ],
+    "parts": [
+      {
+        "id": "face",
+        "name": "正臉"
+      },
+      {
+        "id": "full",
+        "name": "全身"
+      },
+      {
+        "id": "back",
+        "name": "後腦勺"
+      },
+      {
+        "id": "butt",
+        "name": "屁股"
+      }
+    ]
+  },
   "storeInfo": {
     "ig": "gimifa_",
     "consent": "可以公開作品嗎？（例如店家 IG）",
@@ -222,6 +252,36 @@
         "extra": 0,
         "art": false,
         "rules": []
+      },
+      "ask": {
+        "kind": "pet",
+        "style": "",
+        "part": "",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 1,
+        "petExtra": 0,
+        "side": false,
+        "frame": false,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "pet"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": null
       }
     },
     {
@@ -387,6 +447,36 @@
         "extra": 0,
         "art": false,
         "rules": []
+      },
+      "ask": {
+        "kind": "pet",
+        "style": "",
+        "part": "",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 1,
+        "petExtra": 0,
+        "side": false,
+        "frame": false,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "pet"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": null
       }
     },
     {
@@ -519,6 +609,40 @@
         "extra": 0,
         "art": false,
         "rules": []
+      },
+      "ask": {
+        "kind": "paint",
+        "style": "cute",
+        "part": "face",
+        "partBy": {
+          "只有Q大頭": "face",
+          "全身": "full"
+        },
+        "petMin": 1,
+        "petMax": 1,
+        "petExtra": 0,
+        "side": false,
+        "frame": false,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "spec:2",
+          "pet"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": null
       }
     },
     {
@@ -649,6 +773,37 @@
         "extra": 0,
         "art": false,
         "rules": []
+      },
+      "ask": {
+        "kind": "paint",
+        "style": "real",
+        "part": "face",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 1,
+        "petExtra": 0,
+        "side": false,
+        "frame": false,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "spec:2",
+          "pet"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": null
       }
     },
     {
@@ -757,6 +912,37 @@
         "extra": 0,
         "art": false,
         "rules": []
+      },
+      "ask": {
+        "kind": "paint",
+        "style": "real",
+        "part": "back",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 1,
+        "petExtra": 0,
+        "side": false,
+        "frame": false,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "spec:2",
+          "pet"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": null
       }
     },
     {
@@ -869,6 +1055,37 @@
         "extra": 0,
         "art": false,
         "rules": []
+      },
+      "ask": {
+        "kind": "paint",
+        "style": "real",
+        "part": "butt",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 1,
+        "petExtra": 0,
+        "side": false,
+        "frame": false,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "spec:2",
+          "pet"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": null
       }
     },
     {
@@ -984,6 +1201,38 @@
         "extra": 0,
         "art": true,
         "rules": []
+      },
+      "ask": {
+        "kind": "peri",
+        "style": "",
+        "part": "",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 3,
+        "petExtra": 0,
+        "side": false,
+        "frame": true,
+        "flow": [
+          "pet",
+          "mode",
+          "style",
+          "part",
+          "sizes"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": 0
       }
     },
     {
@@ -1102,6 +1351,53 @@
             ]
           }
         ]
+      },
+      "ask": {
+        "kind": "peri",
+        "style": "",
+        "part": "",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 3,
+        "petExtra": 60,
+        "side": true,
+        "frame": true,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "pet",
+          "mode",
+          "style",
+          "part",
+          "qty"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {
+            "雙面不同圖(正臉+後腦勺)": [
+              {
+                "name": "正面",
+                "part": "face"
+              },
+              {
+                "name": "背面",
+                "part": "back"
+              }
+            ]
+          },
+          "noFrame": [
+            "雙面不同圖(正臉+後腦勺)"
+          ]
+        },
+        "sizes": null
       }
     },
     {
@@ -1309,6 +1605,52 @@
             ]
           }
         ]
+      },
+      "ask": {
+        "kind": "peri",
+        "style": "",
+        "part": "",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 3,
+        "petExtra": 0,
+        "side": true,
+        "frame": true,
+        "flow": [
+          "pet",
+          "mode",
+          "spec:0",
+          "spec:1",
+          "style",
+          "part",
+          "spec:2",
+          "qty"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {
+            "雙面印刷": [
+              {
+                "name": "正面",
+                "part": ""
+              },
+              {
+                "name": "背面",
+                "part": ""
+              }
+            ]
+          },
+          "noFrame": []
+        },
+        "sizes": null
       }
     },
     {
@@ -1558,6 +1900,39 @@
         "extra": 0,
         "art": true,
         "rules": []
+      },
+      "ask": {
+        "kind": "peri",
+        "style": "",
+        "part": "",
+        "partBy": {},
+        "petMin": 1,
+        "petMax": 1,
+        "petExtra": 0,
+        "side": false,
+        "frame": false,
+        "flow": [
+          "spec:0",
+          "spec:1",
+          "pet",
+          "style",
+          "part",
+          "qty"
+        ],
+        "allow": {},
+        "hide": {},
+        "qs": [],
+        "pos": {
+          "base": [
+            {
+              "name": "",
+              "part": ""
+            }
+          ],
+          "by": {},
+          "noFrame": []
+        },
+        "sizes": null
       }
     }
   ]
