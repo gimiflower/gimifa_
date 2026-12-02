@@ -63,6 +63,7 @@
         .fq-chip { border: 1px solid #E4DCD1; background: #FAF8F5; border-radius: 12px; padding: 8px 14px; font-size: 14px; color: #4A3B32; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
         .fq-chip small { opacity: .8; margin-left: 4px; font-size: 12px; }
         .fq-chip.is-on { background: #7A6252; border-color: #7A6252; color: #fff; }
+        .fq-chip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
         .fq-chip.is-add { border-style: dashed; background: #fff; }
         .fq-chip:disabled { opacity: .45; cursor: not-allowed; }
         .fq-hint { font-size: 13px; color: #7A6252; background: #F2EDE6; border-radius: 10px; padding: 6px 10px; margin: 0; }
@@ -94,6 +95,10 @@
         .fq-form { display: flex; flex-direction: column; gap: 10px; }
         .fq-group { background: #F2EDE6; border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #4A3B32; overflow-wrap: anywhere; }
         .fq-old { color: #B4501E; }
+        .fq-foldable:not(.is-open) > :not(.fq-fold-btn) { display: none !important; }
+        .fq-fold-btn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font-size: 14px; font-weight: 600; color: #4A3B32; cursor: pointer; padding: 2px 0; }
+        .fq-fold-arrow { display: inline-block; transition: transform .15s; color: #7A6252; }
+        .fq-foldable.is-open > .fq-fold-btn .fq-fold-arrow { transform: rotate(90deg); }
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         .cart-pulse-anim {
             animation: cartPulse 0.65s ease-out;
@@ -2145,17 +2150,21 @@
             Object.entries(raw.hide && typeof raw.hide === 'object' ? raw.hide : {}).forEach(([k, v]) => { if (/^\d+$/.test(k) && +k < n) hide[k] = arr(v, 100) || []; });
             const partBy = {};
             Object.entries(raw.partBy && typeof raw.partBy === 'object' ? raw.partBy : {}).forEach(([k, v]) => { if (fqId.test(String(v))) partBy[str(k, 60)] = String(v); });
+            const labels = {};
+            ['pet', 'mode', 'style', 'part', 'sizes', 'qty', 'side', 'frame'].forEach(k => { const v = str(raw.labels && raw.labels[k], 30); if (v) labels[k] = v; });
             const sizes = raw.sizes != null && Number.isInteger(+raw.sizes) && +raw.sizes < n ? +raw.sizes : null;
             return {
                 kind, style: fqId.test(String(raw.style || '')) ? String(raw.style) : '', part: fqId.test(String(raw.part || '')) ? String(raw.part) : '',
                 partBy, petMin: int(raw.petMin, 1, 3, 1), petMax: int(raw.petMax, 1, 3, 1), petExtra: int(raw.petExtra, 0, 100000, 0),
                 side: raw.side === true, frame: raw.frame === true, flow: sizes == null ? flow.filter(k => k !== 'sizes') : flow, allow, hide, qs,
-                pos: { base: base.length ? base : [{ name: '', part: FQ_CHOOSE }], by, noFrame: arr(raw.pos && raw.pos.noFrame, 50) || [] }, sizes
+                labels, pos: { base: base.length ? base : [{ name: '', part: FQ_CHOOSE }], by, noFrame: arr(raw.pos && raw.pos.noFrame, 50) || [] }, sizes
             };
         }
 
         const fqAsk = p => (p && p.ask) || (p ? fqDefaultAsk(p) : fqTemplate('plain', 0));
         const fqKind = p => fqAsk(p).kind;
+        // 內建題目的文字可以在後台改，沒改就用預設
+        const fqLabel = (p, k) => ((fqAsk(p).labels || {})[k]) || FQ_STEP_NAMES[k] || FQ_MODE_NAMES[k] || '';
         const fqAsksPet = p => fqKind(p) !== 'plain' && fqAsk(p).flow.includes('pet');
         const fqIsPaint = p => fqKind(p) === 'paint';
         const fqHasQty = p => ['plain', 'peri'].includes(fqKind(p));
@@ -2270,7 +2279,7 @@
                     lines.push({ text: `用多寵同框圖：${fqPetsKey(f.pets)}${how(ns[0])}`, old: ns[0] && ns[0].state === 'old' });
                     if (fqLayout(p, f.spec).length > 1) lines.push({ text: '兩面都印同一張' });
                 } else if (f.ans.style) {
-                    if (f.pets.length > 1) lines.push({ text: '做法：各自的圖擺在一起' });
+                    if (f.pets.length > 1) lines.push({ text: `做法：${fqLabel(p, 'side')}` });
                     lines.push({ text: `畫風：${fqStyleName(f.ans.style)}` });
                     fqLayout(p, f.spec).forEach((pos, i) => {
                         const part = pos.part || (f.ans.parts || [])[i];
@@ -2371,26 +2380,31 @@
             }
             if (key === 'pet') {
                 const max = fqPetMax(p), min = fqPetMin(p);
-                if (fqSheet.lock && fqSheet.lock.pet) return `<div>${head('寵物名字', ' 🔒')}<div class="fq-chips">${f.pets.map(nm => chip(nm, '', true, true)).join('')}</div><p class="fq-note">為了做原本的商品，名字已固定</p></div>`;
+                if (fqSheet.lock && fqSheet.lock.pet) return `<div>${head(escapeHtml(fqLabel(p, 'pet')), ' 🔒')}<div class="fq-chips">${f.pets.map(nm => chip(nm, '', true, true)).join('')}</div><p class="fq-note">為了做原本的商品，名字已固定</p></div>`;
                 let tip = '';
                 if (a.kind === 'frame') tip = `可以複選 ${min}～${max} 隻${a.petExtra ? `；超過 ${min} 隻，每多 1 隻 +${a.petExtra}` : ''}`;
                 else if (max > 1) tip = `可以複選 2～${max} 隻${a.side && a.petExtra ? `；擺在一起每多 1 隻 +${a.petExtra}` : ''}`;
-                return `<div>${head('寵物名字', tag('pet'))}${tip ? `<p class="fq-hint">${escapeHtml(tip)}</p>` : ''}
-                    <div class="fq-chips" style="margin-top:8px">${fqNames.map((nm, i) => chip(nm, `onclick="fqPet(${i})"`, f.pets.includes(nm))).join('')}
+                return `<div>${head(escapeHtml(fqLabel(p, 'pet')), tag('pet'))}${tip ? `<p class="fq-hint">${escapeHtml(tip)}</p>` : ''}
+                    <div class="fq-chips" style="margin-top:8px">${fqNames.map((nm, i) => chip(nm, `onclick="fqPetClick(${i})" oncontextmenu="event.preventDefault();fqPetMenu(${i})" data-pet-i="${i}"`, f.pets.includes(nm))).join('')}
                     ${fqSheet.adding ? '' : '<button type="button" class="fq-chip is-add" onclick="fqShowAdd()">＋ 新增</button>'}</div>
                     ${fqSheet.adding ? `<div class="fq-row" style="margin-top:8px"><input type="text" id="fq-new-name" class="fq-input" maxlength="20" placeholder="寵物名字，例：咪咪" aria-label="新的寵物名字" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();fqAddName();}"><button type="button" class="fq-small" onclick="fqAddName()">確定</button></div>
-                    <p class="fq-note">只要打一次，之後直接點。建議和照片資料夾用同樣的名字。</p>` : ''}</div>`;
+                    <p class="fq-note">只要打一次，之後直接點。建議和照片資料夾用同樣的名字。</p>` : ''}
+                    ${fqNames.length && !fqSheet.adding ? '<p class="fq-note" style="margin-top:6px">長按名字可以改名或刪除</p>' : ''}
+                    ${fqSheet.menu != null && fqNames[fqSheet.menu] != null ? `<div class="fq-box" style="margin-top:10px"><b>「${escapeHtml(fqNames[fqSheet.menu])}」</b>
+                        <div class="fq-row" style="flex-wrap:nowrap"><input type="text" id="fq-rename" class="fq-input" maxlength="20" value="${escapeHtml(fqNames[fqSheet.menu])}" aria-label="新的名字" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();fqRenamePet(fqSheet.menu, this.value);}">
+                        <button type="button" class="fq-small" onclick="fqRenamePet(fqSheet.menu, document.getElementById('fq-rename').value)">改名</button></div>
+                        <div class="fq-row"><button type="button" class="fq-small" onclick="fqRemovePet(fqSheet.menu)">刪除這個名字</button><button type="button" class="fq-small" onclick="fqPetMenu(null)">取消</button></div></div>` : ''}</div>`;
             }
             if (key === 'mode') {
                 if (a.kind !== 'peri' || f.pets.length < 2) return '';
                 const m = fqModes(p, f);
-                return `<div>${head(`${f.pets.length} 隻要怎麼做？`)}${m.length ? `<div class="fq-chips">${m.map(x => chip(FQ_MODE_NAMES[x], `onclick="fqMode('${x}')"`, f.mode === x, false, x === 'frame' ? '一張新圖，可能交疊' : '不重疊，放旁邊')).join('')}</div>`
+                return `<div>${head(escapeHtml((a.labels || {}).mode || `${f.pets.length} 隻要怎麼做？`))}${m.length ? `<div class="fq-chips">${m.map(x => chip(fqLabel(p, x), `onclick="fqMode('${x}')"`, f.mode === x, false, x === 'frame' ? '一張新圖，可能交疊' : '不重疊，放旁邊')).join('')}</div>`
                     : '<p class="fq-err">這個規格一件只能 1 隻。</p>'}</div>`;
             }
             if (key === 'style') {
                 if (a.kind !== 'peri' || !f.pets.length) return '';
-                if (f.mode === 'frame') { const fp = fqFrameProduct(); return `<div>${head('畫風', '', false)}<p class="fq-note">多寵同框是${escapeHtml(fqStyleName(fqAsk(fp).style))}${escapeHtml(fqPartName(fqAsk(fp).part))}，不用選畫風和部位${fqLayout(p, f.spec).length > 1 ? '，兩面印同一張' : ''}。</p></div>`; }
-                return `<div>${head('畫風', tag('style'))}<div class="fq-chips">${fqAllowedStyles(p).map(s => {
+                if (f.mode === 'frame') { const fp = fqFrameProduct(); return `<div>${head(escapeHtml(fqLabel(p, 'style')), '', false)}<p class="fq-note">多寵同框是${escapeHtml(fqStyleName(fqAsk(fp).style))}${escapeHtml(fqPartName(fqAsk(fp).part))}，不用選畫風和部位${fqLayout(p, f.spec).length > 1 ? '，兩面印同一張' : ''}。</p></div>`; }
+                return `<div>${head(escapeHtml(fqLabel(p, 'style')), tag('style'))}<div class="fq-chips">${fqAllowedStyles(p).map(s => {
                     const why = fqStyleBlock(p, f.spec, s.id);
                     return chip(s.name, `onclick="fqStyle('${s.id}')"`, f.ans.style === s.id, Boolean(why), why);
                 }).join('')}</div></div>`;
@@ -2401,13 +2415,13 @@
                 const fixed = lay.filter(x => x.part);
                 const blocks = lay.map((pos, i) => pos.part ? '' : `<div>${pos.name || lay.length > 1 ? `<p class="fq-note" style="margin-bottom:6px">${escapeHtml(pos.name || '部位')}</p>` : ''}<div class="fq-chips">${fqAllowedParts(p, fqPartsOf(f.ans.style)).map(id =>
                     chip(fqPartName(id), `onclick="fqPart(${i}, '${id}')"`, (f.ans.parts || [])[i] === id)).join('')}</div></div>`).join('');
-                return `<div>${head('部位', '', Boolean(blocks))}${blocks}${fixed.length ? `<p class="fq-note">這個規格固定是：${fixed.map(x => `${escapeHtml(x.name || '圖')} ${escapeHtml(fqPartName(x.part))}`).join('、')}</p>` : ''}</div>`;
+                return `<div>${head(escapeHtml(fqLabel(p, 'part')), '', Boolean(blocks))}${blocks}${fixed.length ? `<p class="fq-note">這個規格固定是：${fixed.map(x => `${escapeHtml(x.name || '圖')} ${escapeHtml(fqPartName(x.part))}`).join('、')}</p>` : ''}</div>`;
             }
             if (key === 'sizes') {
                 if (a.sizes == null) return '';
                 const ctx = {};
                 f.spec.forEach((v, i) => { if (v) ctx[String(i)] = v; });
-                return `<div>${head('尺寸和張數')}<p class="fq-note">每個尺寸填要幾張，沒有要的留 0。</p>${fqGroupItems(p, a.sizes).map(it => {
+                return `<div>${head(escapeHtml(fqLabel(p, 'sizes')))}<p class="fq-note">每個尺寸填要幾張，沒有要的留 0。</p>${fqGroupItems(p, a.sizes).map(it => {
                     const n = f.sizes[it.name] || 0;
                     const oos = isOptionUnavailableInCurrentContext(p, a.sizes, it, ctx);
                     return `<div class="fq-size"><span>${escapeHtml(it.name)} <small class="fq-note">${oos ? '缺貨' : `NT$ ${fqUnitPrice(p, f, it.name).toLocaleString()}／張`}</small></span>
@@ -2416,7 +2430,7 @@
             }
             if (key === 'qty') {
                 if (!fqHasQty(p)) return '';
-                return `<div>${head('數量', '', false)}<span class="fq-stepper"><button type="button" class="fq-small" onclick="fqQty(-1)" aria-label="減少" ${f.qty > 1 ? '' : 'disabled'}>－</button><b>${f.qty}</b><button type="button" class="fq-small" onclick="fqQty(1)" aria-label="增加">＋</button></span></div>`;
+                return `<div>${head(escapeHtml(fqLabel(p, 'qty')), '', false)}<span class="fq-stepper"><button type="button" class="fq-small" onclick="fqQty(-1)" aria-label="減少" ${f.qty > 1 ? '' : 'disabled'}>－</button><b>${f.qty}</b><button type="button" class="fq-small" onclick="fqQty(1)" aria-label="增加">＋</button></span></div>`;
             }
             const q = fqCustom(p, key);
             if (!q) return '';
@@ -2500,6 +2514,65 @@
             if (!f.pets.includes(v)) f.pets = max === 1 ? [v] : f.pets.length < max ? [...f.pets, v] : f.pets;
             fqFixMode(p, f);
             fqSheet.adding = false;
+            fqRedraw();
+        }
+        // 長按名字（電腦按右鍵）跳出改名、刪除；只是輕點就是選擇
+        function fqPetMenu(i) {
+            fqSheet.menu = i;
+            fqRedraw();
+            if (i != null) { const el = document.getElementById('fq-rename'); if (el) el.focus(); }
+        }
+        let fqPress = null, fqPressed = false;
+        function fqPetClick(i) {
+            if (fqPressed) { fqPressed = false; return; }
+            fqPet(i);
+        }
+        document.addEventListener('pointerdown', e => {
+            const b = e.target.closest('[data-pet-i]');
+            if (!b) return;
+            fqPressed = false;
+            clearTimeout(fqPress && fqPress.t);
+            fqPress = { x: e.clientX, y: e.clientY, t: setTimeout(() => { fqPressed = true; fqPetMenu(+b.dataset.petI); }, 500) };
+        });
+        document.addEventListener('pointermove', e => { if (fqPress && Math.hypot(e.clientX - fqPress.x, e.clientY - fqPress.y) > 10) { clearTimeout(fqPress.t); fqPress = null; } });
+        ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (fqPress) { clearTimeout(fqPress.t); fqPress = null; } }));
+        // 改名：購物車、這次的答案、「以前做過」的紀錄都跟著改
+        function fqRenamePet(i, value) {
+            const from = fqNames[i], to = String(value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+            if (to === from) return;
+            if (!to || fqNames.includes(to)) { fqSheet.err = to ? '已經有這個名字了。' : '名字不能空白。'; return renderAskSheet(); }
+            const swap = list => (list || []).map(n => (n === from ? to : n));
+            const fixHad = ans => {
+                const had = ans && ans.had;
+                if (!had) return;
+                if (had[from]) { had[to] = had[from]; delete had[from]; }
+                Object.values(had).forEach(h => Object.keys(h).forEach(k => {
+                    if (!k.startsWith('frame:')) return;
+                    const nk = 'frame:' + k.slice(6).split('＋').map(n => (n === from ? to : n)).join('＋');
+                    if (nk !== k) { h[nk] = h[k]; delete h[k]; }
+                }));
+            };
+            fqNames[i] = to;
+            cart.forEach(it => { it.pets = swap(it.pets); fixHad(it.ans); });
+            fqSheet.f.pets = swap(fqSheet.f.pets);
+            fixHad(fqSheet.f.ans);
+            fqLast.pets = swap(fqLast.pets);
+            fqLast.style = {};
+            fqSheet.menu = null;
+            fqSaveNames();
+            saveData();
+            renderCart();
+            fqRedraw();
+        }
+        function fqRemovePet(i) {
+            const nm = fqNames[i];
+            if (cart.some(it => (it.pets || []).includes(nm))) { fqSheet.err = `購物車裡還有「${nm}」的商品，請先刪除或修改那些商品。`; return renderAskSheet(); }
+            fqNames.splice(i, 1);
+            fqSheet.f.pets = fqSheet.f.pets.filter(n => n !== nm);
+            fqLast.pets = fqLast.pets.filter(n => n !== nm);
+            fqSheet.menu = null;
+            if (!fqNames.length) fqSheet.adding = true;
+            fqSaveNames();
             fqRedraw();
         }
         function fqMode(m) { fqSheet.f.mode = m; fqRedraw(); }
@@ -2675,6 +2748,16 @@
             const q = (a.qs || []).find(x => 'q:' + x.id === k);
             return q ? `自訂：${q.title}` : FQ_STEP_NAMES[k];
         }
+        // 內建題目（寵物名字、畫風…）的題目可以直接改字；規格題目在上面的「商品規格組」改
+        function fqTitleCell(mode, a, groups, k, i) {
+            if (k.startsWith('spec:') || k.startsWith('q:')) return `<b style="flex:1">${i + 1}. ${escapeHtml(fqStepLabel(a, groups, k))}</b>`;
+            return `<b style="flex:1">${i + 1}. ${escapeHtml(FQ_STEP_NAMES[k])}</b>`;        }
+        // 內建題目：客人看到的題目文字，放在標題下面一整行，方便改
+        function fqTitleInput(mode, a, k) {
+            if (k.startsWith('spec:') || k.startsWith('q:')) return '';
+            const value = (a.labels || {})[k] || (k === 'mode' ? '' : FQ_STEP_NAMES[k]);
+            return `<div class="fq-row"><span style="min-width:6.5em">客人看到的題目</span><input type="text" class="fq-input" maxlength="30" value="${escapeHtml(value)}" placeholder="${k === 'mode' ? '2 隻要怎麼做？（照選的隻數顯示）' : escapeHtml(FQ_STEP_NAMES[k])}" data-k="${k}" oninput="fqAdmin('${mode}', 'label', this)" aria-label="客人看到的題目"></div>`;
+        }
         function fqChecks(mode, act, list, isOn, extra = '') {
             return `<div class="fq-chips">${list.map(([id, name]) => `<label class="fq-chip${isOn(id) ? ' is-on' : ''}"><input type="checkbox" class="sr-only" ${isOn(id) ? 'checked' : ''} data-v="${escapeHtml(id)}" ${extra} onchange="fqAdmin('${mode}', '${act}', this)">${escapeHtml(name)}</label>`).join('')}</div>`;
         }
@@ -2693,9 +2776,10 @@
                 if (a.kind === 'frame') return `<div class="fq-row">最多 ${maxSel} 隻；超過 2 隻，每多 1 隻加 NT$ ${extra}</div><p class="fq-note">2 隻的價錢就是商品的價錢。</p>`;
                 return `<div class="fq-row">最多 ${maxSel} 隻${a.petMax > 1 ? `；擺在一起每多 1 隻加 NT$ ${extra}` : ''}</div>`;
             }
-            if (k === 'mode') return `<p class="fq-note">選多隻時可以：</p>${fqChecks(mode, 'modes', [['side', '各自的圖擺在一起'], ['frame', '多寵同框']], id => on('modes', id) && (id === 'side' ? a.side : a.frame))}`;
-            if (k === 'style') return `<p class="fq-note">給客人選的畫風：</p>${fqChecks(mode, 'styles', artSettings.styles.map(s => [s.id, s.name]), id => on('styles', id))}`;
-            if (k === 'part') return `<p class="fq-note">讓客人選部位時，可以選：</p>${fqChecks(mode, 'parts', artSettings.parts.map(s => [s.id, s.name]), id => on('parts', id))}`;
+            if (k === 'mode') return `<p class="fq-note">選多隻時可以（勾選），選項文字可以改：</p>${fqChecks(mode, 'modes', [['side', (a.labels || {}).side || FQ_MODE_NAMES.side], ['frame', (a.labels || {}).frame || FQ_MODE_NAMES.frame]], id => on('modes', id) && (id === 'side' ? a.side : a.frame))}
+                ${['side', 'frame'].map(x => `<div class="fq-row"><span style="min-width:6em">${x === 'side' ? '擺在一起' : '多寵同框'}顯示成</span><input type="text" class="fq-input" maxlength="30" value="${escapeHtml((a.labels || {})[x] || FQ_MODE_NAMES[x])}" placeholder="${FQ_MODE_NAMES[x]}" data-k="${x}" oninput="fqAdmin('${mode}', 'label', this)" onchange="renderAskForm('${mode}')" aria-label="選項文字"></div>`).join('')}`;
+            if (k === 'style') return `<p class="fq-note">給客人選的畫風（畫風名稱在「畫風・部位」分頁改）：</p>${fqChecks(mode, 'styles', artSettings.styles.map(s => [s.id, s.name]), id => on('styles', id))}`;
+            if (k === 'part') return `<p class="fq-note">讓客人選部位時，可以選（部位名稱在「畫風・部位」分頁改）：</p>${fqChecks(mode, 'parts', artSettings.parts.map(s => [s.id, s.name]), id => on('parts', id))}`;
             if (k === 'qty') return '<p class="fq-note">客人可以選數量。</p>';
             const q = (a.qs || []).find(x => 'q:' + x.id === k);
             if (!q) return '';
@@ -2746,10 +2830,10 @@
                 ...(a.kind === 'peri' ? [['mode', '多隻怎麼做'], ['style', '畫風'], ['part', '部位']] : []), ...(a.sizes != null ? [['sizes', '尺寸和張數']] : []), ...(a.kind === 'peri' ? [['qty', '數量']] : [])]
                 .filter(([k]) => !a.flow.includes(k));
             html += `<p class="fq-sub">要問客人的題目（照這個順序，沒列的不會問）</p><p class="fq-note">按住左邊 ⋮⋮ 拖移可以調整順序。</p>
-                ${a.flow.map((k, i) => `<div class="fq-box" data-fq-row="${mode}"><div class="fq-row" style="flex-wrap:nowrap"><span class="fq-drag" data-fq-drag="${mode}" data-i="${i}" title="拖移調整順序">⋮⋮</span><b style="flex:1">${i + 1}. ${escapeHtml(fqStepLabel(a, groups, k))}</b>
+                ${a.flow.map((k, i) => `<div class="fq-box" data-fq-row="${mode}"><div class="fq-row" style="flex-wrap:nowrap"><span class="fq-drag" data-fq-drag="${mode}" data-i="${i}" title="拖移調整順序">⋮⋮</span>${fqTitleCell(mode, a, groups, k, i)}
                     <button type="button" class="fq-small" data-i="${i}" data-d="-1" onclick="fqAdmin('${mode}', 'move', this)" ${i === 0 ? 'disabled' : ''} aria-label="上移">↑</button>
                     <button type="button" class="fq-small" data-i="${i}" data-d="1" onclick="fqAdmin('${mode}', 'move', this)" ${i === a.flow.length - 1 ? 'disabled' : ''} aria-label="下移">↓</button>
-                    <button type="button" class="fq-small" data-i="${i}" onclick="fqAdmin('${mode}', 'stepdel', this)" aria-label="刪除這題">✕</button></div>${fqStepDetail(mode, a, groups, k)}</div>`).join('')}
+                    <button type="button" class="fq-small" data-i="${i}" onclick="fqAdmin('${mode}', 'stepdel', this)" aria-label="刪除這題">✕</button></div>${fqTitleInput(mode, a, k)}${fqStepDetail(mode, a, groups, k)}</div>`).join('')}
                 <select class="fq-input" onchange="fqAdmin('${mode}', 'stepadd', this)" aria-label="新增題目"><option value="">＋ 新增題目…</option>${avail.map(([k, n]) => `<option value="${k}">${escapeHtml(n)}</option>`).join('')}
                     <option value="new:choice">自訂選擇題（例如包裝）</option><option value="new:text">自訂文字題（例如想寫的字）</option></select>
                 ${fqRuleEditor(mode, a, groups)}`;
@@ -2765,6 +2849,7 @@
             const posList = k => (k ? a.pos.by[k] : a.pos.base);
             let redraw = true;
             switch (act) {
+                case 'label': { a.labels = a.labels || {}; const v = el.value.trim().slice(0, 30); if (v && v !== (FQ_STEP_NAMES[d.k] || FQ_MODE_NAMES[d.k])) a.labels[d.k] = v; else delete a.labels[d.k]; redraw = false; break; }
                 case 'style': a.style = el.value; break;
                 case 'part': a.part = el.value; break;
                 case 'partby': if (el.value) a.partBy[d.v] = el.value; else delete a.partBy[d.v]; break;
@@ -2856,6 +2941,30 @@
             if ((a.kind === 'paint' || a.kind === 'frame') && (!a.style || !a.part)) { alert('題目設定：似顏繪請選畫風和部位。'); return null; }
             if (a.kind !== 'plain' && !a.flow.includes('pet')) { if (!confirm('題目設定裡沒有「寵物名字」，客人就不會選寵物。確定嗎？')) return null; }
             return normalizeAsk(fqClone(a), { specGroups: fqFormGroups(mode) });
+        }
+
+        // ----- 後台：編輯商品的長區塊可以收合，預設收起來 -----
+        function initAdminFolds() {
+            ['add', 'edit'].forEach(mode => {
+                const g = id => document.getElementById(id);
+                [[g(`${mode}-spec-groups`).parentElement, '商品規格組'], [g(`${mode}-variant-matrix-box`), '各規格組合價格與缺貨設定'],
+                    [g(`${mode}-fq-form`).parentElement, '要問客人的題目（寵物、畫風、部位…）'], [g(`${mode}-photo-gallery`).parentElement, '商品照片集']].forEach(([box, title]) => {
+                    if (!box || box.classList.contains('fq-foldable')) return;
+                    box.classList.add('fq-foldable');
+                    const dup = box.firstElementChild;
+                    if (dup && dup.tagName === 'SPAN' && dup.textContent.trim() === title) dup.remove();
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'fq-fold-btn';
+                    btn.setAttribute('aria-expanded', 'false');
+                    btn.innerHTML = `<span class="fq-fold-arrow">▸</span>${escapeHtml(title)}`;
+                    btn.onclick = () => {
+                        const open = box.classList.toggle('is-open');
+                        btn.setAttribute('aria-expanded', String(open));
+                    };
+                    box.prepend(btn);
+                });
+            });
         }
 
         // ----- 後台：畫風和部位清單 -----
@@ -7471,6 +7580,7 @@
         renderStoreInfo();
         resetMinGroupDraft();
         resetArtDraft();
+        initAdminFolds();
         renderAskForm('add');
         applyAppearanceSettings();
         initGithubSyncUI();
