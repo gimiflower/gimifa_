@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T10:41:49.528Z",
+  "updatedAt": "2026-12-02T11:56:21.497Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -752,26 +752,27 @@
         }
       ],
       "ask": {
-        "kind": "paint",
+        "kind": "frame",
         "style": "cute",
-        "part": "face",
-        "partBy": {
-          "只有Q大頭": "face",
-          "全身": "full"
-        },
-        "petMin": 1,
-        "petMax": 1,
-        "petExtra": 0,
+        "part": "full",
+        "partBy": {},
+        "petMin": 2,
+        "petMax": 3,
+        "petExtra": 400,
         "side": false,
         "frame": false,
         "flow": [
+          "pet",
           "spec:0",
           "spec:1",
-          "spec:2",
-          "pet"
+          "spec:2"
         ],
         "allow": {},
-        "hide": {},
+        "hide": {
+          "0": [
+            "只有Q大頭"
+          ]
+        },
         "qs": [],
         "labels": {},
         "pos": {
