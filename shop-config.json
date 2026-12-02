@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T13:10:04.438Z",
+  "updatedAt": "2026-12-02T14:05:50.676Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -1369,7 +1369,10 @@
         "allow": {},
         "hide": {},
         "qs": [],
-        "labels": {},
+        "labels": {
+          "frame": "合體技",
+          "frameNote": "QQ饅頭合體技"
+        },
         "pos": {
           "base": [
             {
