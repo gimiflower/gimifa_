@@ -2122,6 +2122,7 @@
         const FQ_STEP_NAMES = { pet: '寵物名字', mode: '多隻怎麼做', style: '畫風', part: '部位', sizes: '尺寸和張數', qty: '數量' };
         const FQ_KIND_NAMES = { plain: '一般商品（不問寵物）', paint: '似顏繪', frame: '多寵同框', pet: '只問寵物名字（例如春聯）', peri: '周邊（要選畫風）' };
         const FQ_MODE_NAMES = { side: '各自的圖擺在一起', frame: '多寵同框' };
+        const FQ_MODE_NOTES = { side: '不重疊，放旁邊', frame: '一張新圖，可能交疊' };
         const fqDefaultArt = {
             styles: [{ id: 'cute', name: '可愛風' }, { id: 'real', name: '寫實風' }],
             parts: [{ id: 'face', name: '正臉' }, { id: 'full', name: '全身' }, { id: 'back', name: '後腦勺' }, { id: 'butt', name: '屁股' }]
@@ -2226,7 +2227,7 @@
             const partBy = {};
             Object.entries(raw.partBy && typeof raw.partBy === 'object' ? raw.partBy : {}).forEach(([k, v]) => { if (fqId.test(String(v))) partBy[str(k, 60)] = String(v); });
             const labels = {};
-            ['pet', 'mode', 'style', 'part', 'sizes', 'qty', 'side', 'frame'].forEach(k => { const v = str(raw.labels && raw.labels[k], 30); if (v) labels[k] = v; });
+            ['pet', 'mode', 'style', 'part', 'sizes', 'qty', 'side', 'frame', 'sideNote', 'frameNote'].forEach(k => { const v = str(raw.labels && raw.labels[k], 30); if (v) labels[k] = v; });
             const sizes = raw.sizes != null && Number.isInteger(+raw.sizes) && +raw.sizes < n ? +raw.sizes : null;
             return {
                 kind, style: fqId.test(String(raw.style || '')) ? String(raw.style) : '', part: fqId.test(String(raw.part || '')) ? String(raw.part) : '',
@@ -2488,7 +2489,7 @@
             if (key === 'mode') {
                 if (a.kind !== 'peri' || f.pets.length < 2) return '';
                 const m = fqModes(p, f);
-                return `<div>${head(escapeHtml((a.labels || {}).mode || `${f.pets.length} 隻要怎麼做？`))}${m.length ? `<div class="fq-chips">${m.map(x => chip(fqLabel(p, x), `onclick="fqMode('${x}')"`, f.mode === x, false, x === 'frame' ? '一張新圖，可能交疊' : '不重疊，放旁邊')).join('')}</div>`
+                return `<div>${head(escapeHtml((a.labels || {}).mode || `${f.pets.length} 隻要怎麼做？`))}${m.length ? `<div class="fq-chips">${m.map(x => chip(fqLabel(p, x), `onclick="fqMode('${x}')"`, f.mode === x, false, (a.labels || {})[x + 'Note'] || FQ_MODE_NOTES[x])).join('')}</div>`
                     : '<p class="fq-err">這個規格一件只能 1 隻。</p>'}</div>`;
             }
             if (key === 'style') {
@@ -2867,7 +2868,8 @@
                 return `<div class="fq-row">最多 ${maxSel} 隻${a.petMax > 1 ? `；擺在一起每多 1 隻加 NT$ ${extra}` : ''}</div>`;
             }
             if (k === 'mode') return `<p class="fq-note">選多隻時可以（勾選），選項文字可以改：</p>${fqChecks(mode, 'modes', [['side', (a.labels || {}).side || FQ_MODE_NAMES.side], ['frame', (a.labels || {}).frame || FQ_MODE_NAMES.frame]], id => on('modes', id) && (id === 'side' ? a.side : a.frame))}
-                ${['side', 'frame'].map(x => `<div class="fq-row"><span style="min-width:6em">${x === 'side' ? '擺在一起' : '多寵同框'}顯示成</span><input type="text" class="fq-input" maxlength="30" value="${escapeHtml((a.labels || {})[x] || FQ_MODE_NAMES[x])}" placeholder="${FQ_MODE_NAMES[x]}" data-k="${x}" oninput="fqAdmin('${mode}', 'label', this)" onchange="renderAskForm('${mode}')" aria-label="選項文字"></div>`).join('')}`;
+                ${['side', 'frame'].map(x => `<div class="fq-row"><span style="min-width:6em">${x === 'side' ? '擺在一起' : '多寵同框'}顯示成</span><input type="text" class="fq-input" maxlength="30" value="${escapeHtml((a.labels || {})[x] || FQ_MODE_NAMES[x])}" placeholder="${FQ_MODE_NAMES[x]}" data-k="${x}" oninput="fqAdmin('${mode}', 'label', this)" onchange="renderAskForm('${mode}')" aria-label="選項文字"></div>
+                <div class="fq-row"><span style="min-width:6em">　旁邊的小字</span><input type="text" class="fq-input" maxlength="30" value="${escapeHtml((a.labels || {})[x + 'Note'] || FQ_MODE_NOTES[x])}" placeholder="${FQ_MODE_NOTES[x]}" data-k="${x}Note" oninput="fqAdmin('${mode}', 'label', this)" aria-label="旁邊的小字"></div>`).join('')}`;
             if (k === 'style') return `<p class="fq-note">給客人選的畫風（畫風名稱在「畫風・部位」分頁改）：</p>${fqChecks(mode, 'styles', artSettings.styles.map(s => [s.id, s.name]), id => on('styles', id))}`;
             if (k === 'part') return `<p class="fq-note">讓客人選部位時，可以選（部位名稱在「畫風・部位」分頁改）：</p>${fqChecks(mode, 'parts', artSettings.parts.map(s => [s.id, s.name]), id => on('parts', id))}`;
             if (k === 'qty') return '<p class="fq-note">客人可以選數量。</p>';
@@ -2939,7 +2941,7 @@
             const posList = k => (k ? a.pos.by[k] : a.pos.base);
             let redraw = true;
             switch (act) {
-                case 'label': { a.labels = a.labels || {}; const v = el.value.trim().slice(0, 30); if (v && v !== (FQ_STEP_NAMES[d.k] || FQ_MODE_NAMES[d.k])) a.labels[d.k] = v; else delete a.labels[d.k]; redraw = false; break; }
+                case 'label': { a.labels = a.labels || {}; const v = el.value.trim().slice(0, 30); if (v && v !== (FQ_STEP_NAMES[d.k] || FQ_MODE_NAMES[d.k] || FQ_MODE_NOTES[d.k.replace(/Note$/, '')])) a.labels[d.k] = v; else delete a.labels[d.k]; redraw = false; break; }
                 case 'style': a.style = el.value; break;
                 case 'part': a.part = el.value; break;
                 case 'partby': if (el.value) a.partBy[d.v] = el.value; else delete a.partBy[d.v]; break;
