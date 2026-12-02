@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T12:02:09.385Z",
+  "updatedAt": "2026-12-02T12:03:11.261Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -1513,8 +1513,8 @@
         "flow": [
           "spec:0",
           "spec:1",
-          "pet",
           "style",
+          "pet",
           "mode",
           "part"
         ],
