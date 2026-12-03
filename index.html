@@ -345,6 +345,16 @@
             .apt .apt-act { grid-area: act; display: flex !important; flex-wrap: wrap; gap: 6px; }
             .apt .apt-act > button { margin: 0 !important; min-height: 38px; padding-left: 14px; padding-right: 14px; }
         }
+        /* 商品分類：分頁底線，往下捲時固定在頁首下面 */
+        .cat-tabs { position: sticky; top: var(--header-h, 96px); z-index: 30; display: flex; overflow-x: auto; scrollbar-width: none; background: #FAF8F5; border-bottom: 1px solid #E4DCD1; margin: 0 -16px 24px; padding: 0 16px; }
+        .cat-tabs::-webkit-scrollbar { display: none; }
+        #store-eyebrow:empty { display: none; }
+        /* 沒有小標時，分頁往上靠近頁首（電腦版不動，才會和右邊購物車對齊） */
+        @media (max-width: 1023px) { #store-eyebrow:empty ~ .cat-tabs { margin-top: -22px; } }
+        .cat-tab { flex: 1 0 auto; padding: 12px 10px 11px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 15px; color: #9C8A7B; white-space: nowrap; cursor: pointer; transition: color .15s; }
+        .cat-tab.is-on { color: #4A3B32; font-weight: 700; border-bottom-color: #7A6252; }
+        @media (hover: hover) { .cat-tab:hover { color: #4A3B32; } }
+        @media (min-width: 640px) { .cat-tabs { margin: 0 0 24px; padding: 0; } .cat-tab { font-size: 16px; } }
         /* 貓咪小圖，大小和顏色跟著旁邊的文字 */
         .cat-icon {
             display: inline-block;
@@ -450,15 +460,11 @@
             
             <!-- 左側：商品展示區 -->
             <div class="lg:col-span-8">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-sand">
-                    <div>
-                        <p id="store-eyebrow" class="text-xs uppercase tracking-widest text-taupe mb-1">CURATED ITEMS</p>
-                        <select id="store-category-filter" onchange="handleCategoryFilterChange(this.value)" aria-label="商品分類主標題選單" class="bg-white border border-sand hover:border-mocha rounded-xl px-3.5 py-1.5 text-xl sm:text-2xl font-bold tracking-wide text-espresso focus:outline-none focus:border-mocha cursor-pointer">
-                            <!-- 分類下拉主標題選單由 JS 動態生成 -->
-                        </select>
-                    </div>
-                    <span id="active-count" class="text-xs text-taupe bg-cream px-3 py-1 rounded-full"></span>
-                </div>
+                <p id="store-eyebrow" class="text-xs uppercase tracking-widest text-taupe mb-2">CURATED ITEMS</p>
+                <!-- 「上架中 N 款」使用者要求不顯示（程式仍會更新，留著不用） -->
+                <span id="active-count" class="hidden"></span>
+                <!-- 商品分類分頁由 JS 動態生成（renderCategoryFilterSelect）；要直接放在這一欄裡，往下捲才會固定 -->
+                <div id="store-category-tabs" class="cat-tabs" role="tablist" aria-label="商品分類"></div>
 
                 <div id="store-product-list" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <!-- 商品卡片由 JS 動態生成 -->
@@ -3422,23 +3428,26 @@
             return customHeading || '全部商品';
         }
 
+        // 前台商品分類：一排分頁，選到的加底線
         function renderCategoryFilterSelect() {
-            const selectEl = document.getElementById('store-category-filter');
-            if (!selectEl) return;
+            const tabsEl = document.getElementById('store-category-tabs');
+            if (!tabsEl) return;
 
             if (selectedCategoryFilter !== 'ALL' && !categories.includes(selectedCategoryFilter)) {
                 selectedCategoryFilter = 'ALL';
             }
 
-            const allLabel = getAllLabelText();
-            const optionsHtml = [
-                `<option value="ALL" ${selectedCategoryFilter === 'ALL' ? 'selected' : ''}>${escapeHtml(allLabel)}</option>`,
-                ...categories.map(cat =>
-                    `<option value="${escapeHtml(cat)}" ${selectedCategoryFilter === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
-                )
-            ].join('');
+            const tabs = [['ALL', getAllLabelText()], ...categories.map(cat => [cat, cat])];
+            tabsEl.innerHTML = tabs.map(([val, label]) => {
+                const on = selectedCategoryFilter === val;
+                return `<button type="button" role="tab" aria-selected="${on}" class="cat-tab${on ? ' is-on' : ''}" data-cat="${escapeHtml(val)}" onclick="handleCategoryFilterChange(this.dataset.cat)">${escapeHtml(label)}</button>`;
+            }).join('');
 
-            selectEl.innerHTML = optionsHtml;
+            // 分類太多、要左右滑時，把選到的那個捲到中間
+            const cur = tabsEl.querySelector('.is-on');
+            if (cur && tabsEl.scrollWidth > tabsEl.clientWidth) {
+                tabsEl.scrollLeft = cur.offsetLeft - (tabsEl.clientWidth - cur.offsetWidth) / 2;
+            }
         }
 
         function renderAdminCategoryFilterSelect() {
@@ -3488,8 +3497,18 @@
         }
 
         function handleCategoryFilterChange(val) {
-            selectedCategoryFilter = val;
+            selectedCategoryFilter = isValidCategoryFilter(val) ? val : 'ALL';
+            renderCategoryFilterSelect();
             renderStore();
+            // 已經往下捲、分頁固定在上面時，換分類後回到商品的最上面
+            const tabsEl = document.getElementById('store-category-tabs');
+            const listEl = document.getElementById('store-product-list');
+            if (!tabsEl || !listEl) return;
+            const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+            const listTop = listEl.getBoundingClientRect().top;
+            if (listTop < headerH + tabsEl.offsetHeight) {
+                window.scrollTo({ top: listTop + window.scrollY - headerH - tabsEl.offsetHeight - 12 });
+            }
         }
 
         function renderAdminCategories() {
