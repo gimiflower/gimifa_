@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T05:19:57.620Z",
+  "updatedAt": "2026-12-03T07:27:22.180Z",
   "categories": [
     "年節春聯",
     "似顏繪",
@@ -48,6 +48,18 @@
       "productIds": [
         1795951773512
       ]
+    }
+  ],
+  "coupons": [
+    {
+      "id": "mzcyyxl4j",
+      "hash": "6e970e406e6db457ae358cafff2bb9f2ab5e876b813312154ff3d24ff53c6c21",
+      "label": "吉吉歪歪好朋友",
+      "type": "amount",
+      "value": 100,
+      "min": 0,
+      "end": "",
+      "productIds": []
     }
   ],
   "artSettings": {
