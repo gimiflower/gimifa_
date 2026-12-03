@@ -642,6 +642,27 @@
                 </div>
             </section>
 
+            <!-- 折扣碼 -->
+            <section id="section-coupon" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
+                <p class="text-xs uppercase tracking-widest text-taupe mb-1">DISCOUNT CODES</p>
+                <h2 class="text-xl font-semibold text-espresso">折扣碼</h2>
+                <div class="mt-5 pt-5 border-t border-sand space-y-4">
+                    <p class="text-xs text-taupe leading-relaxed">客人在結帳視窗輸入折扣碼，總金額會自動扣掉。一張訂單最多用 2 個碼，但要不同種類（指定商品折扣、全部商品折扣、免運，同一種只能用一個）。英文大小寫、全形半形都算同一個。<br>為了不讓別人從網站原始檔看到，<span class="font-semibold text-espresso">折扣碼儲存後只留加密的樣子，這裡不會再顯示，請自己記下來</span>；忘記了可以填一個新的碼換掉。改完要按「儲存折扣碼」才會生效。</p>
+                    <div id="coupon-list" class="divide-y divide-sand border border-sand rounded-xl overflow-hidden bg-oat/50">
+                        <!-- 折扣碼由 JS 動態生成 -->
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="addCoupon()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">
+                            ＋ 新增折扣碼
+                        </button>
+                        <button type="button" onclick="saveCoupons()" class="px-5 py-2.5 rounded-xl text-sm tracking-wider font-medium bg-mocha hover:bg-espresso text-white transition cursor-pointer shrink-0">
+                            儲存折扣碼
+                        </button>
+                        <span id="coupon-unsaved" class="hidden text-xs text-mocha font-medium">有修改，尚未儲存</span>
+                    </div>
+                </div>
+            </section>
+
             <!-- 畫風和部位清單 -->
             <section id="section-artstyle" class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm">
                 <p class="text-xs uppercase tracking-widest text-taupe mb-1">ART STYLES</p>
@@ -1306,9 +1327,19 @@
                 </div>
             </div>
             <p id="order-notice-links" class="hidden text-xs text-taupe leading-relaxed mb-4"></p>
+            <div id="order-coupon-row" class="hidden mb-4">
+                <label for="order-coupon-input" class="block text-xs tracking-wider text-espresso font-medium mb-1.5">折扣碼（選填）</label>
+                <div id="order-coupon-form" class="flex gap-2">
+                    <input type="text" id="order-coupon-input" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyCouponCode(); }" class="flex-1 min-w-0 bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha">
+                    <button type="button" onclick="applyCouponCode()" class="px-4 py-2 rounded-xl text-sm bg-cream hover:bg-sand text-espresso border border-sand transition cursor-pointer shrink-0">使用</button>
+                </div>
+                <div id="order-coupon-applied" class="hidden space-y-2"></div>
+                <p id="order-coupon-msg" class="hidden text-xs text-mocha mt-1.5"></p>
+            </div>
             <div class="border-t border-sand pt-4 mb-4 space-y-1.5 text-sm text-espresso">
                 <div class="flex justify-between"><span class="text-taupe">商品小計</span><span id="order-sum-subtotal"></span></div>
                 <div class="flex justify-between"><span class="text-taupe">運費</span><span id="order-sum-shipping"></span></div>
+                <div id="order-sum-discounts" class="hidden space-y-1.5"></div>
                 <div class="flex justify-between font-semibold"><span>總計金額</span><span id="order-sum-total"></span></div>
             </div>
             <div class="flex flex-wrap justify-end gap-2.5">
@@ -1552,6 +1583,7 @@
                         appearance: appearanceSettings,
                         shipping: shippingMethods,
                         minGroups,
+                        coupons,
                         artSettings,
                         storeInfo,
                         webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
@@ -1696,6 +1728,7 @@
             { key: 'add', label: '新增商品', sections: ['add-product'] },
             { key: 'category', label: '分類', sections: ['category'] },
             { key: 'rules', label: '運費・滿額', sections: ['shipping', 'mingroup'], unsaved: ['shipping-unsaved', 'min-group-unsaved'] },
+            { key: 'coupon', label: '折扣碼', sections: ['coupon'], unsaved: ['coupon-unsaved'] },
             { key: 'art', label: '畫風・部位', sections: ['artstyle'], unsaved: ['art-unsaved'] },
             { key: 'store', label: '店家資訊', sections: ['storeinfo'], unsaved: ['store-info-unsaved'] },
             { key: 'look', label: '外觀', sections: ['appearance'] },
@@ -2163,6 +2196,300 @@
             alert('滿額出貨群組已儲存！');
         }
 
+        // ===== 折扣碼 =====
+        // 公開的設定檔只存「加密後的碼」（hash），別人看原始檔也不知道碼是什麼
+        const MAX_COUPONS = 30;
+        const COUPON_TYPES = { amount: '折固定金額', ship: '免運費' };
+
+        // 客人打的碼統一格式：全形變半形、去掉空白、英文變大寫
+        function normalizeCouponCode(text) {
+            return String(text || '').normalize('NFKC').replace(/\s+/g, '').toUpperCase();
+        }
+
+        function couponHash(code) {
+            return sha256Hex('gimifa-coupon:' + normalizeCouponCode(code));
+        }
+
+        function normalizeCoupons(raw) {
+            const ids = new Set();
+            const hashes = new Set();
+            const list = [];
+            (Array.isArray(raw) ? raw : []).forEach(c => {
+                if (!c || typeof c !== 'object' || list.length >= MAX_COUPONS) return;
+                const hash = String(c.hash || '').toLowerCase();
+                const label = String(c.label || '').trim().slice(0, 20);
+                const type = c.type === 'ship' ? 'ship' : 'amount';
+                const value = Math.round(Number(c.value));
+                const min = Math.round(Number(c.min)) || 0;
+                const end = /^\d{4}-\d{2}-\d{2}$/.test(String(c.end || '')) ? String(c.end) : '';
+                if (!/^[0-9a-f]{64}$/.test(hash) || hashes.has(hash) || !label) return;
+                if (type === 'amount' && (!Number.isFinite(value) || value < 1)) return;
+                let id = String(c.id || '');
+                if (!/^[a-z0-9]{1,20}$/.test(id) || ids.has(id)) id = newShippingId(ids);
+                // 指定商品；空的代表全部商品都能用
+                const productIds = [...new Set((Array.isArray(c.productIds) ? c.productIds : []).filter(pid => typeof pid === 'number' && Number.isFinite(pid)))];
+                ids.add(id);
+                hashes.add(hash);
+                list.push({ id, hash, label, type, value: type === 'amount' ? Math.min(value, MAX_MIN_AMOUNT) : 0, min: Math.max(0, Math.min(min, MAX_MIN_AMOUNT)), end, productIds });
+            });
+            return list;
+        }
+
+        let coupons = [];
+        try {
+            coupons = normalizeCoupons(JSON.parse(localStorage.getItem('my_shop_coupons')));
+        } catch (err) { /* 沒有舊設定就是沒有折扣碼 */ }
+
+        let couponDraft = [];
+        let couponDirty = false;
+
+        function todayText() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function resetCouponDraft() {
+            couponDraft = coupons.map(c => ({ ...c, code: '', value: c.type === 'amount' ? String(c.value) : '', min: c.min ? String(c.min) : '', productIds: [...c.productIds], open: false }));
+            couponDirty = false;
+            renderCouponDraft();
+        }
+
+        function renderCouponDraft() {
+            const listEl = document.getElementById('coupon-list');
+            if (!listEl) return;
+            const unsavedEl = document.getElementById('coupon-unsaved');
+            if (unsavedEl) unsavedEl.classList.toggle('hidden', !couponDirty);
+            if (couponDraft.length === 0) {
+                listEl.innerHTML = '<div class="p-4 text-xs text-taupe text-center">目前沒有折扣碼，客人的結帳視窗不會出現折扣碼欄位。</div>';
+                return;
+            }
+            const inputClass = 'bg-oat border border-sand rounded-xl px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-mocha';
+            const btnClass = 'px-2.5 py-1 rounded-lg text-xs bg-oat hover:bg-cream text-espresso border border-sand transition cursor-pointer';
+            const today = todayText();
+            listEl.innerHTML = couponDraft.map((c, idx) => `
+                <div class="px-4 py-3 bg-white space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-espresso">折扣碼${c.end && c.end < today ? '<span class="text-xs text-mocha font-medium">（已過期）</span>' : ''}</span>
+                        <button type="button" onclick="removeCoupon(${idx})" class="${btnClass}">刪除</button>
+                    </div>
+                    <label class="block text-xs text-taupe">名稱（會印在明細圖上，例如：親友優惠）
+                        <input type="text" maxlength="20" value="${escapeHtml(c.label)}" oninput="editCoupon(${idx}, 'label', this)" class="w-full mt-1 ${inputClass}">
+                    </label>
+                    <label class="block text-xs text-taupe">折扣碼（客人要輸入的字）${c.hash ? '：<span class="text-espresso font-medium">已設定，要換新的才填</span>' : ''}
+                        <input type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="${c.hash ? '不換就留空' : '例如：FRIEND100'}" value="${escapeHtml(c.code)}" oninput="editCoupon(${idx}, 'code', this)" class="w-full mt-1 ${inputClass}">
+                    </label>
+                    <div class="flex flex-wrap items-end gap-3">
+                        <label class="block text-xs text-taupe">優惠方式
+                            <select onchange="editCoupon(${idx}, 'type', this); renderCouponDraft()" class="block mt-1 ${inputClass}">
+                                ${Object.entries(COUPON_TYPES).map(([k, v]) => `<option value="${k}" ${c.type === k ? 'selected' : ''}>${v}</option>`).join('')}
+                            </select>
+                        </label>
+                        ${c.type === 'amount' ? `
+                        <label class="block text-xs text-taupe">折多少 NT$
+                            <input type="number" min="1" max="${MAX_MIN_AMOUNT}" step="1" inputmode="numeric" value="${escapeHtml(c.value)}" oninput="editCoupon(${idx}, 'value', this)" class="block mt-1 ${inputClass}" style="width:110px">
+                        </label>` : ''}
+                        <label class="block text-xs text-taupe">滿多少才能用（不限就留空）
+                            <input type="number" min="0" max="${MAX_MIN_AMOUNT}" step="1" inputmode="numeric" value="${escapeHtml(c.min)}" oninput="editCoupon(${idx}, 'min', this)" class="block mt-1 ${inputClass}" style="width:110px">
+                        </label>
+                        <label class="block text-xs text-taupe">最後一天（不限就留空）
+                            <input type="date" value="${escapeHtml(c.end)}" oninput="editCoupon(${idx}, 'end', this)" class="block mt-1 ${inputClass}">
+                        </label>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-xs text-taupe">適用商品：<span class="text-espresso font-medium">${c.productIds.length ? `只有勾選的 ${c.productIds.length} 個商品` : '全部商品（都沒勾就是全部）'}</span></p>
+                        ${products.map(p => {
+                            const checked = c.productIds.includes(p.id);
+                            if (!checked && !c.open) return '';
+                            return `
+                        <label class="flex items-center gap-2 text-sm text-espresso cursor-pointer">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCouponProduct(${idx}, ${Number(p.id)}, this.checked)" class="accent-mocha">
+                            <span>${escapeHtml(p.name)}${p.active ? '' : '（已下架）'}</span>
+                        </label>`;
+                        }).join('')}
+                        <button type="button" onclick="toggleCouponOpen(${idx})" class="${btnClass}">${c.open ? '收合商品 ▴' : '選擇商品 ▾'}</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function toggleCouponOpen(idx) {
+            couponDraft[idx].open = !couponDraft[idx].open;
+            renderCouponDraft();
+        }
+
+        function toggleCouponProduct(idx, productId, checked) {
+            const ids = couponDraft[idx].productIds.filter(id => id !== productId);
+            if (checked) ids.push(productId);
+            couponDraft[idx].productIds = ids;
+            couponDirty = true;
+            renderCouponDraft();
+        }
+
+        function editCoupon(idx, field, inputEl) {
+            couponDraft[idx][field] = inputEl.validity && inputEl.validity.badInput ? 'x' : inputEl.value;
+            couponDirty = true;
+            document.getElementById('coupon-unsaved').classList.remove('hidden');
+        }
+
+        function addCoupon() {
+            if (couponDraft.length >= MAX_COUPONS) {
+                alert(`折扣碼最多 ${MAX_COUPONS} 個。`);
+                return;
+            }
+            couponDraft.push({ id: newShippingId(new Set(couponDraft.map(c => c.id))), hash: '', code: '', label: '', type: 'amount', value: '', min: '', end: '', productIds: [], open: false });
+            couponDirty = true;
+            renderCouponDraft();
+            document.querySelector('#coupon-list > div:last-child input').focus();
+        }
+
+        function removeCoupon(idx) {
+            if (!confirm(`確定要刪除折扣碼「${couponDraft[idx].label.trim() || '未命名'}」嗎？（按儲存後才會生效）`)) return;
+            couponDraft.splice(idx, 1);
+            couponDirty = true;
+            renderCouponDraft();
+        }
+
+        async function saveCoupons() {
+            const labels = new Set();
+            const hashes = new Set();
+            const next = [];
+            for (let i = 0; i < couponDraft.length; i++) {
+                const c = couponDraft[i];
+                const label = c.label.trim();
+                const code = normalizeCouponCode(c.code);
+                const value = Number(String(c.value).trim());
+                const min = String(c.min).trim() === '' ? 0 : Number(String(c.min).trim());
+                const end = String(c.end || '').trim();
+                let problem = '';
+                if (!label) problem = `第 ${i + 1} 個折扣碼還沒填名稱。`;
+                else if (labels.has(label)) problem = `名稱「${label}」重複了，請改成不同的名稱。`;
+                else if (!code && !c.hash) problem = `「${label}」還沒填折扣碼。`;
+                else if (code && (code.length < 4 || code.length > 30)) problem = `「${label}」的折扣碼請填 4 到 30 個字（太短容易被猜到）。`;
+                else if (c.type === 'amount' && (!Number.isInteger(value) || value < 1 || value > MAX_MIN_AMOUNT)) problem = `「${label}」要折多少，請填 1 到 ${MAX_MIN_AMOUNT} 的整數。`;
+                else if (!Number.isInteger(min) || min < 0 || min > MAX_MIN_AMOUNT) problem = `「${label}」的滿額金額請填整數，不限就留空。`;
+                else if (end && !/^\d{4}-\d{2}-\d{2}$/.test(end)) problem = `「${label}」的最後一天格式不對，請重新選日期。`;
+                if (problem) {
+                    alert(problem);
+                    return;
+                }
+                const hash = code ? await couponHash(code) : c.hash;
+                if (hashes.has(hash)) {
+                    alert(`「${label}」的折扣碼和另一個重複了，請換一個。`);
+                    return;
+                }
+                labels.add(label);
+                hashes.add(hash);
+                const productIds = c.productIds.filter(id => products.some(p => p.id === id));
+                next.push({ id: c.id, hash, label, type: c.type, value: c.type === 'amount' ? value : 0, min, end, productIds });
+            }
+            coupons = normalizeCoupons(next);
+            localStorage.setItem('my_shop_coupons', JSON.stringify(coupons));
+            resetCouponDraft();
+            syncConfigToGithub({ silent: true });
+            alert('折扣碼已儲存！');
+        }
+
+        // 客人結帳時用的折扣碼（存 id；碼本身不留）。最多 2 個，而且要不同種類
+        const MAX_APPLIED_COUPONS = 2;
+        const COUPON_KIND_NAMES = { item: '指定商品折扣', all: '全部商品折扣', ship: '免運' };
+        let appliedCouponIds = [];
+        let couponMessage = '';
+
+        function couponKind(coupon) {
+            if (coupon.type === 'ship') return 'ship';
+            return coupon.productIds.length ? 'item' : 'all';
+        }
+
+        // 算出每個折扣碼可以折多少；problem 有字代表目前不能用
+        // 先算指定商品，再算全部商品；兩個加起來不會超過商品小計
+        function getCouponStates(subtotal, shippingFee, hasMethod) {
+            appliedCouponIds = appliedCouponIds.filter(id => coupons.some(c => c.id === id));
+            const order = { item: 0, all: 1, ship: 2 };
+            const list = appliedCouponIds.map(id => coupons.find(c => c.id === id)).sort((x, y) => order[couponKind(x)] - order[couponKind(y)]);
+            let room = subtotal;
+            return list.map(coupon => {
+                const state = { coupon, discount: 0, problem: '', note: '' };
+                if (coupon.end && coupon.end < todayText()) return { ...state, problem: '這個折扣碼已過期' };
+                // 指定商品的折扣碼：只算勾選商品的金額
+                const limited = coupon.productIds.length > 0;
+                const base = limited
+                    ? cart.filter(item => coupon.productIds.includes(item.productId)).reduce((acc, item) => acc + item.price * item.qty, 0)
+                    : subtotal;
+                if (limited && base <= 0) return { ...state, problem: '購物車裡沒有這個折扣碼適用的商品' };
+                if (coupon.min && base < coupon.min) {
+                    return { ...state, problem: `${limited ? '指定商品' : '商品'}滿 NT$ ${coupon.min.toLocaleString()} 才能使用，還差 NT$ ${(coupon.min - base).toLocaleString()}` };
+                }
+                if (coupon.type === 'ship') {
+                    if (!hasMethod) return { ...state, note: '選好取貨方式後會扣掉運費' };
+                    if (shippingFee <= 0) return { ...state, note: '這個取貨方式本來就不用運費' };
+                    return { ...state, discount: shippingFee, note: '免運費' };
+                }
+                const discount = Math.max(0, Math.min(coupon.value, base, room));
+                room -= discount;
+                return { ...state, discount, note: limited ? '只折指定商品' : '' };
+            });
+        }
+
+        async function applyCouponCode() {
+            const inputEl = document.getElementById('order-coupon-input');
+            const code = normalizeCouponCode(inputEl.value);
+            if (!code) {
+                couponMessage = '請先輸入折扣碼。';
+                updateOrderPreview();
+                inputEl.focus();
+                return;
+            }
+            const hash = await couponHash(code);
+            const coupon = coupons.find(c => c.hash === hash);
+            const same = coupon && appliedCouponIds.map(id => coupons.find(c => c.id === id)).find(c => c && couponKind(c) === couponKind(coupon));
+            if (!coupon) {
+                couponMessage = '找不到這個折扣碼，請確認有沒有打錯。';
+            } else if (appliedCouponIds.includes(coupon.id)) {
+                couponMessage = '這個折扣碼已經在使用了。';
+            } else if (coupon.end && coupon.end < todayText()) {
+                couponMessage = '這個折扣碼已過期。';
+            } else if (same) {
+                couponMessage = `已經用了一個「${COUPON_KIND_NAMES[couponKind(coupon)]}」的碼（${same.label}），同一種只能用一個。`;
+            } else if (appliedCouponIds.length >= MAX_APPLIED_COUPONS) {
+                couponMessage = `一張訂單最多用 ${MAX_APPLIED_COUPONS} 個折扣碼。`;
+            } else {
+                appliedCouponIds.push(coupon.id);
+                couponMessage = '';
+                inputEl.value = '';
+            }
+            updateOrderPreview();
+        }
+
+        function removeAppliedCoupon(id) {
+            appliedCouponIds = id ? appliedCouponIds.filter(x => x !== id) : [];
+            couponMessage = '';
+            updateOrderPreview();
+        }
+
+        function renderCouponArea(states) {
+            const rowEl = document.getElementById('order-coupon-row');
+            if (!rowEl) return;
+            rowEl.classList.toggle('hidden', coupons.length === 0 && states.length === 0);
+            const formEl = document.getElementById('order-coupon-form');
+            formEl.classList.toggle('hidden', states.length >= MAX_APPLIED_COUPONS);
+            formEl.style.marginTop = states.length > 0 ? '8px' : '';
+            const appliedEl = document.getElementById('order-coupon-applied');
+            appliedEl.classList.toggle('hidden', states.length === 0);
+            appliedEl.innerHTML = states.map(state => {
+                const detail = state.problem
+                    ? `<span class="text-mocha">目前不能使用：${escapeHtml(state.problem)}</span>`
+                    : state.discount > 0
+                        ? `${state.note ? escapeHtml(state.note) + '，' : ''}折 NT$ ${state.discount.toLocaleString()}`
+                        : escapeHtml(state.note);
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-oat border border-sand rounded-xl px-3.5 py-2.5">
+                        <p class="text-sm text-espresso">${state.problem ? '' : catIcon('check') + ' '}已使用「${escapeHtml(state.coupon.label)}」<br><span class="text-xs text-taupe">${detail}</span></p>
+                        <button type="button" onclick="removeAppliedCoupon('${state.coupon.id}')" class="px-3 py-1.5 rounded-lg text-xs bg-white hover:bg-cream text-espresso border border-sand transition cursor-pointer shrink-0">不使用</button>
+                    </div>`;
+            }).join('');
+            const msgEl = document.getElementById('order-coupon-msg');
+            msgEl.textContent = couponMessage;
+            msgEl.classList.toggle('hidden', !couponMessage);
+        }
         // ===== 客人的問答流程（寵物名字、畫風、部位、自訂題目） =====
         // 每個商品的 ask 設定決定要問哪些題目、照什麼順序、給哪些選項
         const FQ_CHOOSE = '';
@@ -4541,6 +4868,11 @@
                 if (persistLocal) localStorage.setItem('my_shop_min_groups', JSON.stringify(minGroups));
             }
 
+            if (Array.isArray(data.coupons)) {
+                coupons = normalizeCoupons(data.coupons);
+                if (persistLocal) localStorage.setItem('my_shop_coupons', JSON.stringify(coupons));
+            }
+
             if (data.artSettings && typeof data.artSettings === 'object') {
                 artSettings = normalizeArtSettings(data.artSettings);
                 if (persistLocal) localStorage.setItem('my_shop_art_settings', JSON.stringify(artSettings));
@@ -4587,6 +4919,7 @@
             }
 
             resetMinGroupDraft();
+            resetCouponDraft();
             resetArtDraft();
             applyAppearanceSettings();
             renderCategorySelects();
@@ -4604,6 +4937,7 @@
                 appearance: appearanceSettings,
                 shipping: shippingMethods,
                 minGroups,
+                coupons,
                 artSettings,
                 storeInfo,
                 webhookUrl: (localStorage.getItem('my_shop_order_webhook') || '').trim(),
@@ -6843,13 +7177,18 @@
             }).join(' / ')).join(' / ');
 
             const shippingFee = shippingMethod ? shippingMethod.fee : 0;
-            const total = subtotal + shippingFee;
+            const couponStates = getCouponStates(subtotal, shippingFee, Boolean(shippingMethod));
+            const discounts = couponStates.filter(s => s.discount > 0).map(s => ({ label: s.coupon.label, amount: s.discount }));
+            const discount = discounts.reduce((acc, d) => acc + d.amount, 0);
+            const couponLabel = discounts.map(d => d.label).join('、');
+            const total = Math.max(0, subtotal + shippingFee - discount);
             const consentText = storeInfo.consent
                 ? (getConsentChoice() || '尚未選擇')
                 : '';
-            // 試算表的商品明細最多 1500 字，太長時先縮短商品，確保公開意願和運費一定寫得進去
+            // 試算表的商品明細最多 1500 字，太長時先縮短商品，確保公開意願、運費和折扣一定寫得進去
             const tailText = (consentText ? ` / 公開作品：${consentText}` : '')
-                + (shippingFee > 0 ? ` / 運費 ($${shippingFee.toLocaleString()})` : '');
+                + (shippingFee > 0 ? ` / 運費 ($${shippingFee.toLocaleString()})` : '')
+                + discounts.map(d => ` / 折扣碼：${d.label} (-$${d.amount.toLocaleString()})`).join('');
             const summaryTooLong = itemsSummary.length + tailText.length > 1500;
             if (tailText && summaryTooLong) {
                 itemsSummary = itemsSummary.slice(0, 1500 - tailText.length - 1) + '…';
@@ -6865,6 +7204,10 @@
                 consentText,
                 subtotal,
                 shippingFee,
+                discount,
+                discounts,
+                couponLabel,
+                couponStates,
                 total,
                 itemsSummary,
                 summaryTooLong,
@@ -6901,10 +7244,15 @@
                 });
             });
             text += "--------------------------------\n";
-            if (payload.shippingFee > 0) {
+            if (payload.shippingFee > 0 || payload.discount > 0) {
                 text += `商品小計：NT$ ${payload.subtotal.toLocaleString()}\n`;
+            }
+            if (payload.shippingFee > 0) {
                 text += `運費：NT$ ${payload.shippingFee.toLocaleString()}\n`;
             }
+            payload.discounts.forEach(d => {
+                text += `折扣碼（${d.label}）：−NT$ ${d.amount.toLocaleString()}\n`;
+            });
             text += `總計金額：NT$ ${payload.total.toLocaleString()}\n`;
             text += `建立時間：${payload.createdAt}`;
             return text;
@@ -6912,7 +7260,12 @@
 
         function updateOrderPreview() {
             document.getElementById('order-text').value = buildOrderSummaryText();
-            const { subtotal, shippingFee, total } = getOrderPayload();
+            const { subtotal, shippingFee, total, discounts, couponStates } = getOrderPayload();
+            renderCouponArea(couponStates);
+            const discountEl = document.getElementById('order-sum-discounts');
+            discountEl.classList.toggle('hidden', discounts.length === 0);
+            discountEl.innerHTML = discounts.map(d => `
+                <div class="flex justify-between"><span class="text-taupe">折扣（${escapeHtml(d.label)}）</span><span>−NT$ ${d.amount.toLocaleString()}</span></div>`).join('');
             document.getElementById('order-sum-subtotal').textContent = `NT$ ${subtotal.toLocaleString()}`;
             document.getElementById('order-sum-shipping').textContent = getSelectedShippingMethod() ? `NT$ ${shippingFee.toLocaleString()}` : '請先選擇取貨方式';
             document.getElementById('order-sum-total').textContent = `NT$ ${total.toLocaleString()}`;
@@ -7086,9 +7439,10 @@
                 };
             }));
 
-            const feeLines = payload.shippingFee > 0
-                ? [['商品小計', payload.subtotal], ['運費', payload.shippingFee]]
-                : [];
+            const feeLines = [];
+            if (payload.shippingFee > 0 || payload.discount > 0) feeLines.push(['商品小計', payload.subtotal]);
+            if (payload.shippingFee > 0) feeLines.push(['運費', payload.shippingFee]);
+            (payload.discounts || []).forEach(d => feeLines.push([`折扣（${d.label}）`, -d.amount]));
 
             let itemsHeight = 0;
             itemBlocks.forEach(blk => {
@@ -7207,7 +7561,7 @@
                 ctx.fillText(label, paddingX, lineY);
                 ctx.fillStyle = '#4A3B32';
                 ctx.textAlign = 'right';
-                ctx.fillText(`NT$ ${amount.toLocaleString()}`, width - paddingX, lineY);
+                ctx.fillText(amount < 0 ? `−NT$ ${(-amount).toLocaleString()}` : `NT$ ${amount.toLocaleString()}`, width - paddingX, lineY);
                 ctx.textAlign = 'left';
             });
             y += feeLines.length * 28;
@@ -7327,6 +7681,8 @@
                 ref: payload.ref || '',
                 consentText: payload.consentText || '',
                 shippingFee: payload.shippingFee,
+                discount: payload.discount || 0,
+                couponLabel: payload.couponLabel || '',
                 lines: payload.lines || []
             };
             let bodyStr = JSON.stringify(bodyPayload);
@@ -7402,6 +7758,12 @@
             }
 
             const payload = getOrderPayload();
+            const badCoupon = payload.couponStates.find(s => s.problem);
+            if (badCoupon) {
+                alert(`折扣碼「${badCoupon.coupon.label}」目前不能使用：\n${badCoupon.problem}\n\n請按「不使用」，或調整購物車。`);
+                return;
+            }
+            delete payload.couponStates;
             // 試算表的商品明細放不下時不送，避免後面的內容被截掉
             if (payload.summaryTooLong) {
                 alert('這張訂單的內容太長，店家的紀錄會放不下。\n\n請先移除幾項商品，分成兩張訂單送出。');
@@ -7444,6 +7806,9 @@
             document.getElementById('order-ig-account').value = '';
             document.getElementById('order-note-input').value = '';
             document.getElementById('order-pickup-method').value = '';
+            document.getElementById('order-coupon-input').value = '';
+            appliedCouponIds = [];
+            couponMessage = '';
             clearConsentChoice();
 
             closePngPreviewModal();
@@ -7639,6 +8004,7 @@
 
         function renderAdmin() {
             renderMinGroupDraft(); // 商品增刪改名後，群組的勾選清單也要更新
+            renderCouponDraft();
             const tbody = document.getElementById('admin-product-list');
             const countEl = document.getElementById('admin-filtered-count');
             renderAdminCategoryFilterSelect();
@@ -7968,6 +8334,7 @@
         resetStoreInfoDraft();
         renderStoreInfo();
         resetMinGroupDraft();
+        resetCouponDraft();
         resetArtDraft();
         initAdminFolds();
         renderAskForm('add');
